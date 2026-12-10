@@ -191,16 +191,15 @@
       .backup-confirm .cancel { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
       .backup-empty { margin-top: 12px; border: 1px dashed var(--border); border-radius: 12px; padding: 14px; font-size: 13px; line-height: 1.8; color: var(--dim); text-align: center; }
 
-      /* ---------- 常時表示の操作（＋人を追加／印刷・PDF／メニュー） ---------- */
-      /* 普段使うものだけを図の上に残し、それ以外は「メニュー」に集約する */
+      /* ---------- 常時表示の操作（元に戻す／メニュー） ---------- */
+      /* 人の追加は場所を間違えないよう各人のタップメニューから行い、
+         印刷・PDFは「メニュー」の中に入れる（v2.57.0） */
       .main-actions { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
       .main-actions > button {
         min-height: 42px; border-radius: 11px; padding: 7px 10px;
         font-size: 14.5px; font-weight: 800;
         border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
       }
-      #btn-add { flex: 1.3 1 120px; background: var(--text); color: var(--bg); border-color: var(--text); }
-      #btn-print { flex: 1 1 100px; }
       #btn-menu { flex: 1 1 100px; background: var(--navy); color: #fff; border-color: var(--navy); }
       #btn-undo { flex: 0 1 auto; font-size: 13px; }
 
@@ -276,13 +275,16 @@
       .sheet-settings h3 { margin: 0 0 6px; font-size: 14px; }
       .sheet-settings .f-label { display: block; margin-top: 10px; }
 
-      .path-nav { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-      .path-nav .sep { color: var(--dim); }
-      .path-chip {
-        min-height: 32px; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 500;
-        border: 1px solid var(--border); background: var(--surface);
+      /* 絞り込み中は経路の道しるべを出さず、小さな「全体に戻す」
+         ボタンだけを置く（絞り込み中のみ表示。v2.57.0） */
+      .path-nav {
+        margin-top: 3px; display: flex; flex-wrap: nowrap; align-items: center;
       }
-      .path-chip.current { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 800; }
+      .path-chip.path-all {
+        min-height: 28px; border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700;
+        line-height: 1.3; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        white-space: nowrap;
+      }
 
       /* 表示フィルタ（全員／肩書き○○以上／メインラインのみ）。
          常時は現在の選択（例：表示フィルタ：全員）だけを小さく出し、
@@ -359,13 +361,9 @@
       }
       .node .face.has-photo { width: 84px; height: 84px; font-size: 29px; border-width: 4px; }
       .node .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .node.main .face { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
-      .node.pri2 .face { border-color: var(--line2); }
-      .node.pri3 .face { border-color: var(--line3); }
-      .node.pri2 .face.shape-tri, .print-node.pri2 .face.shape-tri { background: var(--line2); }
-      .node.pri3 .face.shape-tri, .print-node.pri3 .face.shape-tri { background: var(--line3); }
-      .print-node.pri2 .face { border-color: #2563eb; }
-      .print-node.pri3 .face { border-color: #059669; }
+      /* ラインの色は線（接続ライン）だけに付ける。ライン上の人の
+         ◯枠・三角・アイコンの塗りつぶし・頭文字はライン色にしない
+         （肩書きカラーの枠は従来どおり。v2.57.0） */
       .node.selected .face { box-shadow: 0 0 0 4px rgba(31, 58, 95, .35); }
       /* ---------- ライン凡例 ---------- */
       .line-legend {
@@ -424,19 +422,17 @@
       }
       .line-end-seg button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
       .line-end-seg button .le-cur { display: block; font-size: 11px; font-weight: 600; opacity: .72; }
-      .legend-row { margin-top: 6px; display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 1.5; }
+      .legend-row { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12px; line-height: 1.5; }
       .legend-swatch { flex-shrink: 0; width: 30px; height: 0; border-top: 4px solid var(--line); border-radius: 2px; }
       .legend-swatch.p1 { border-top: 5px solid var(--line1); }
       .legend-swatch.p2 { border-top: 4px solid var(--line2); }
       .legend-swatch.p3 { border-top: 4px solid var(--line3); }
       .legend-name { flex-shrink: 0; font-weight: 800; white-space: nowrap; }
+      /* 先端の人の名前は意味（コメント）と見分けられるよう太字で出す */
+      .legend-tip { font-weight: 800; word-break: break-word; }
       .legend-comment { color: var(--dim); word-break: break-word; }
       /* 未入力のときに凡例へ出す記入例は、例であることが分かるよう薄く出す */
       .legend-comment.example { opacity: .62; }
-      .print-legend { margin-top: 10px; border: 1px solid #e3e1d8; border-radius: 8px; padding: 8px 12px; }
-      .print-legend b { font-size: 13px; }
-      .print-legend .legend-row { font-size: 12px; color: #1c1c1a; }
-      .print-legend .legend-comment { color: #6f6f68; }
       /* ---------- メニュー内の凡例・ライン設定 ---------- */
       /* 凡例とライン設定はメニューの中に入れ、開いたらそのまま
          中身が見える（見出し＋内容の形） */
@@ -482,7 +478,6 @@
         display: inline-flex; align-items: center; justify-content: center;
         font-size: 11px; font-weight: 800; line-height: 1;
       }
-      .print-legend .title-chips { margin-top: 6px; }
       /* One（白）／PM（シルバー）の枠は背景に同化しないよう薄い縁取りを重ねる。
          PMは明るい金属調の銀色＋青みのある縁で、失効の濃いグレーの
          塗りつぶし（#6b7280）と見分けられるようにする */
@@ -508,14 +503,12 @@
         position: relative; border: none; border-radius: 0; background: var(--line);
         clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
       }
-      .node.main .face.shape-tri, .print-node.main .face.shape-tri { background: var(--accent); }
       .node.selected .face.shape-tri { box-shadow: none; filter: drop-shadow(0 0 4px rgba(31, 58, 95, .6)); }
       .face-in {
         position: absolute; inset: 4px; clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
         background: var(--surface); display: flex; align-items: center; justify-content: center; overflow: hidden;
       }
       .face-in img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .node.main .face-in { background: var(--accent-soft); }
       .node .name {
         margin-top: 5px; width: 100%; text-align: center;
         font-size: 16px; font-weight: 800; line-height: 1.25;
@@ -600,13 +593,6 @@
          人のタップ・選択パネル・追加はそのまま使える */
       #app.chart-full header, #app.chart-full #notice { display: none !important; }
       #app.chart-full #canvas-wrap, #app.chart-full:has(#panel.show) #canvas-wrap { min-height: 0; }
-      #btn-full-add {
-        position: absolute; top: 10px; right: 10px; z-index: 6;
-        min-height: 40px; border-radius: 999px; padding: 8px 16px;
-        font-size: 13px; font-weight: 800;
-        background: var(--text); color: var(--bg); border: 1px solid var(--text);
-        box-shadow: 0 2px 8px rgba(0,0,0,.18);
-      }
 
       .empty-state { padding: 56px 24px; text-align: center; }
       .empty-state h2 { font-size: 18px; margin: 0 0 10px; }
@@ -644,18 +630,14 @@
         font-size: 30px; font-weight: 800; overflow: hidden;
       }
       .panel-photo .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .panel-photo.main .face, .panel-nophoto.main { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
       .panel-photo-static { flex-shrink: 0; }
       .panel-photo-static .face {
         display: flex; width: 80px; height: 80px; align-items: center; justify-content: center;
         border-radius: 8px; border: 2px solid var(--line); background: var(--bg);
         font-size: 30px; font-weight: 800; overflow: hidden;
       }
-      .panel-photo-static.main .face { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
       .panel-photo .face.shape-tri, .panel-photo-static .face.shape-tri { border: none; border-radius: 0; background: var(--line); }
       .panel-photo .face-in, .panel-photo-static .face-in { background: var(--bg); }
-      .panel-photo.main .face.shape-tri, .panel-photo-static.main .face.shape-tri { background: var(--accent); }
-      .panel-photo.main .face-in, .panel-photo-static.main .face-in { background: var(--accent-soft); }
       .panel-text { min-width: 0; flex: 1; }
       .panel-text .hint { font-size: 12px; color: var(--dim); margin: 0; }
       .panel-text .memo { margin: 4px 0 0; font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
@@ -749,7 +731,6 @@
         min-height: 44px; border-radius: 10px; border: 1px solid var(--border);
         background: var(--bg); font-size: 13px; font-weight: 800; padding: 8px 4px;
       }
-      .team-seg button.on-none { background: var(--text); color: var(--bg); border-color: var(--text); }
       .team-seg button.on-left { background: var(--left); color: #fff; border-color: var(--left); }
       .team-seg button.on-right { background: var(--right); color: #fff; border-color: var(--right); }
       .team-seg.seg-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
@@ -761,6 +742,28 @@
       .manual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
       @media (max-width: 420px) { .manual-grid { grid-template-columns: 1fr; } }
       .team-seg button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+      /* メンバー編集の見出し（span の f-label も label と同じ見た目にする） */
+      span.f-label { display: block; margin-top: 16px; font-size: 13px; font-weight: 600; }
+      /* チーム未選択の既存メンバーへの案内（左右どちらか選ぶまで保存できない） */
+      .team-need-note {
+        margin-top: 8px; border: 1px solid var(--accent); border-radius: 10px;
+        background: var(--accent-soft); color: var(--accent-dark);
+        padding: 8px 12px; font-size: 12.5px; line-height: 1.7; font-weight: 700;
+      }
+      /* メンバー編集の「その他」折りたたみ（肩書き・ポイント・段数・
+         ライン先端など、入れる人が限られる項目。最初は閉じておく） */
+      .form-other { margin-top: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+      .form-other > summary {
+        cursor: pointer; list-style: none; min-height: 48px;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 10px 14px; font-size: 14px; font-weight: 800; color: var(--text);
+      }
+      .form-other > summary::-webkit-details-marker { display: none; }
+      .form-other > summary .fo-sub { font-size: 11.5px; font-weight: 600; color: var(--dim); }
+      .form-other > summary::after { content: "▸"; flex-shrink: 0; font-size: 16px; color: var(--dim); }
+      .form-other[open] > summary::after { content: "▾"; }
+      .form-other-body { padding: 0 14px 16px; }
+      .form-other-body > .f-label:first-child, .form-other-body > label.f-label:first-child { margin-top: 4px; }
 
       .check-row {
         margin-top: 16px; display: flex; min-height: 44px; align-items: center; gap: 12px;
@@ -895,11 +898,11 @@
       #print-viewport:active { cursor: grabbing; }
       #print-viewport #print-chart { margin-top: 0; }
       .print-body { margin: 0 auto; max-width: 896px; padding: 0 16px 40px; }
-      /* 縦向きのときはプレビューも縦の用紙に近い幅にして、詳細（集計・凡例）の
+      /* 縦向きのときはプレビューも縦の用紙に近い幅にして、詳細（集計）の
          折り返しが実際の出力に近くなるようにする（印刷時は下の @media print で解除） */
       .print-body.portrait { max-width: 640px; }
-      .print-body h1 { font-size: 20px; margin: 0; }
-      .print-body .print-meta { margin-top: 4px; font-size: 13px; color: #6f6f68; }
+      .print-body h1 { font-size: 20px; line-height: 1.3; margin: 0; }
+      .print-body .print-meta { margin-top: 3px; font-size: 13px; line-height: 1.4; color: #6f6f68; }
       #print-chart { position: relative; margin-top: 8px; }
       .print-node { position: absolute; width: 172px; display: flex; flex-direction: column; align-items: center; }
       /* 印刷・PDFでは顔写真（ノード）を画面表示よりさらに大きくする
@@ -913,13 +916,10 @@
       }
       .print-node .face.has-photo { width: 110px; height: 110px; font-size: 38px; border-width: 4.5px; }
       .print-node .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .print-node.main .face { border-color: #d92b2b; background: #fdecec; color: #b91c1c; }
       .print-node .face.shape-tri { border: none; border-radius: 0; background: #c8c8c0; }
-      .print-node.main .face.shape-tri { background: #d92b2b; }
       .print-node .face-in { background: #fff; }
-      .print-node.main .face-in { background: #fdecec; }
       /* 失効メンバーは写真の代わりに、グレーの塗りつぶしの丸に白文字で「失」を表示する
-         （ライン色・肩書きカラー・メイン表示より失効アイコンを優先する） */
+         （肩書きカラーより失効アイコンを優先する） */
       .node .face.expired, .print-node .face.expired,
       .panel-photo .face.expired, .panel-photo-static .face.expired,
       .lb-face.expired {
@@ -930,10 +930,13 @@
       .print-node .badge { font-size: 12.5px; padding: 2px 9px; }
       .print-node .badge.title { max-width: 92px; }
       .print-node .node-memo { font-size: 12px; line-height: 1.45; max-width: 168px; }
-      .print-details { margin-top: 28px; border-top: 2px solid #1c1c1a; padding-top: 14px; }
-      .print-details h2 { font-size: 15px; margin: 0 0 6px; }
-      .print-details .print-stats { font-size: 13px; line-height: 1.8; color: #1c1c1a; margin: 0; }
-      .print-details .print-legend { margin-top: 14px; }
+      /* 詳細（基準・集計）は図と同じ1ページ目に入れるため、余白と行間を詰める。
+         印刷時の図の縮小率はこの詳細の高さ分を差し引いて決める
+         （fitPrintScaler）。凡例（ライン・会員種別・肩書きカラー）は
+         印刷・PDFには入れず、画面のメニューにだけ出す */
+      .print-details { margin-top: 12px; border-top: 2px solid #1c1c1a; padding-top: 8px; }
+      .print-details h2 { font-size: 14px; line-height: 1.35; margin: 0 0 3px; }
+      .print-details .print-stats { font-size: 12.5px; line-height: 1.65; color: #1c1c1a; margin: 0; }
       /* 用紙の向きは印刷プレビューで切り替えられ、選んだ向きに応じて
          JS がこの @page を上書きする（初期値は横向き） */
       @page { size: A4 landscape; margin: 6mm; }
@@ -1091,7 +1094,7 @@
         #print-viewport { overflow: visible !important; max-height: none !important; border: none !important; border-radius: 0; touch-action: auto; cursor: auto; }
         .print-body, .print-body.portrait { max-width: none; padding: 0; }
         #print-chart { page-break-inside: avoid; }
-        .print-details { page-break-before: auto; }
+        .print-details { page-break-before: auto; page-break-inside: avoid; break-inside: avoid; }
         * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       }
     </style>
@@ -1235,23 +1238,20 @@
           <span class="fb-status" id="filter-status" aria-live="polite"></span>
         </div>
         <div class="main-actions">
-          <button type="button" id="btn-add">＋ 人を追加</button>
-          <button type="button" id="btn-print">印刷・PDF</button>
           <button type="button" id="btn-undo" style="display:none">↶ 元に戻す</button>
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge">組織図アプリ（連携版） v2.53.0</span>
+          <span class="ver-badge">組織図アプリ（連携版） v2.58.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
-        <nav class="path-nav" id="path-nav" aria-label="表示中の経路" style="display:none"></nav>
+        <nav class="path-nav" id="path-nav" aria-label="絞り込みの解除" style="display:none"></nav>
       </header>
 
       <p id="notice" role="alert"><span id="notice-text"></span><button type="button" id="notice-close">閉じる</button></p>
 
       <div id="canvas-wrap">
         <div id="scroll" aria-label="組織図"></div>
-        <button type="button" id="btn-full-add" style="display:none">＋ 人を追加</button>
         <div class="zoom-ctl" id="zoom-ctl" style="display:none">
           <button type="button" id="zoom-in" aria-label="拡大">＋</button>
           <button type="button" id="zoom-out" aria-label="縮小">−</button>
@@ -1262,14 +1262,18 @@
       <section id="panel" aria-label="選択中の人の操作"></section>
     </div>
 
-    <!-- メニュー：集計・凡例・ライン設定・合言葉・使い方・予備・控え・
-         表示テーマ・シート管理をここに集約する -->
+    <!-- メニュー：印刷・PDF・集計・凡例・ライン設定・合言葉・使い方・
+         予備・控え・表示テーマ・シート管理をここに集約する -->
     <div class="overlay" id="menu-overlay" role="dialog" aria-modal="true" aria-label="メニュー">
       <div class="sheet menu-sheet" id="menu-sheet">
         <div class="grab"></div>
         <div class="menu-head">
           <h2>メニュー</h2>
           <button type="button" class="menu-close-top" id="menu-close-top">✕ 閉じる</button>
+        </div>
+
+        <div class="menu-sec">
+          <button type="button" class="menu-item" id="btn-print"><span>印刷・PDF</span><span class="menu-chev" aria-hidden="true">›</span></button>
         </div>
 
         <div class="menu-sec" id="menu-sec-stats">
@@ -1441,12 +1445,17 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.53.0";
+      var APP_VERSION = "2.58.0";
       var APP_UPDATED = "2026-12-11";
       var APP_UPDATED_LABEL = "2026年12月11日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.58.0", date: "2026年12月11日", note: "メンバー編集を見やすくしました。名前など未入力でも、会員種別にかかわらず保存できるようにしました（名前が空の人は「（名前なし）」と表示されます）。入力の順番を「名前 → 紹介者（上位の人）→ チーム → 情報（旧メモ）→ 会員種別」にし、肩書き・配下の左右ポイント・段数・ライン先端・チーム変更時の配下の扱いは「その他」の折りたたみ（最初は閉じています）の中に入れました。チームの「未設定」はなくし、必ず左チームか右チームのどちらか（2系列）になるようにしました（追加時は紹介者のチームを引き継いで初期選択します。既存の未設定の人は、編集・保存のときに左右どちらか選ぶよう案内し、上位者から引き継いでいた場合はその側を初期選択して表示位置は変えません）。間に人を入れる場合は、下の人をタップして「この人の上に人を追加」する方が入れやすい旨の説明も追加しました（既存データの保存キーとファイル形式はそのままです）" },
+        { version: "2.57.0", date: "2026年12月11日", note: "画面上部を整理しました。絞り込み表示中の道しるべ（経路チップ）は出さず、小さな「全体に戻す」ボタンだけを置くようにしました（絞り込み中のみ表示）。上部の「＋ 人を追加」ボタン（全画面表示中の追加ボタンも含む）は、変な場所に追加されてしまうため削除しました（人の追加は、人をタップしたときの「この人の下に追加」「この人の上に人を追加」から行えます。まだ誰もいないときの「最初の1人を追加する」はそのままです）。「印刷・PDF」は上部から外して「メニュー」の中に入れました。また、ライン（メインライン等の色付きライン）は線だけに色を付けるようにし、ライン上の人の◯枠・三角・アイコンの塗りつぶし・頭文字までライン色（赤など）にならないようにしました（画面・印刷・PDF共通。肩書きの色枠は従来どおりです。既存データの保存キーとファイル形式はそのままです）" },
+        { version: "2.56.0", date: "2026年12月11日", note: "印刷・PDFから「ラインの凡例」も外しました（画面のメニューの凡例はそのままです）。また、詳細（基準（メインの人）・集計の行）が2ページ目にあふれないよう、図と詳細を合わせて選んだ向きのA4 1ページに収まるように縮小率を調整しました（ブラウザ印刷・PDF保存とも同じ扱いです。既存データの保存キーとファイル形式はそのままです）" },
+        { version: "2.55.0", date: "2026年12月11日", note: "絞り込み表示中の道しるべ（「表示中：全体を表示」と経路のチップ）を小さく1行にまとめました。文字とチップを小さくし、経路が長いときは途中を「…」に省略して2段にならないようにしました。タップで全体表示に戻れる・経路の人をタップして移動できる機能はそのままです（既存データの保存キーとファイル形式はそのままです）" },
+        { version: "2.54.0", date: "2026年12月11日", note: "印刷・PDFの詳細（2ページ目）から「会員種別の凡例」を外しました（画面のメニューの凡例はそのままです）。また、ラインの凡例（画面・印刷・PDF共通）で、左／右それぞれに選択されている先端の人の名前を「先端：○○さん」と正しく表示するようにし、ラインの意味は「意味：…」と付けて併記して、人の名前と混同しないようにしました（既存データの保存キーとファイル形式はそのままです）" },
         { version: "2.53.0", date: "2026年12月11日", note: "秘密の質問で自分で復元できるようにしました。初回登録時（任意・おすすめ）や「メニュー」の「合言葉」から、秘密の質問（小学校の名前／地元の地名／好きな食べ物／最初に飼ったペットの名前／好きな言葉）と答えを設定でき、既存の方で未設定の場合は開いたときに設定を案内します（スキップ可能）。合言葉を忘れたときは、最初の画面の「合言葉を忘れた場合」から、お名前・質問・答えで照合して新しい合言葉に付け替え、そのまま開けます。答えそのものは端末にもサーバーにも保存されず、暗号化した値（ハッシュ）だけがサーバーに保存されます。空白やカタカナ・ひらがな、全角・半角の違いは吸収します（既存データの保存キーとファイル形式はそのままです）" },
         { version: "2.52.0", date: "2026年12月11日", note: "シート設定の初期値を「集計方法：自動計算」「集計の表示：表示する」「段数の表示：表示する」にそろえました（新規シートの初期値で、既存シートで変更済みの設定はそのまま維持されます）。誤って押すと合言葉を入力し直すまで開けなくなる「この端末で合言葉を忘れる」ボタンを削除し（切り替えは「別の合言葉に切り替える」でできます）、「使い方・引き継ぎ・共有」に「合言葉を忘れた場合」の節を作って対処手順を明記しました（データとファイル形式はそのままです）" },
         { version: "2.51.0", date: "2026年12月11日", note: "段数の表示をメインの人基準に換算できるようにしました。段数を手入力した人は図のノードに「○段目」と表示され（画面・印刷・PDF共通）、メインの人に段数が入力されているときはメインの人を1段目として換算して表示します（例：メインが2段目の人なら、その配下で3段目と入力した人は2段目と表示。メインの人より上の人は段数を表示しません）。メイン未選択、またはメインの人に段数が無いときは入力値そのまま表示します。段数の入力値自体とファイル形式はそのままです" },
@@ -2039,7 +2048,8 @@
 
       // 肩書きカラー：肩書きがあるメンバーは、丸／三角の枠の色を肩書きごとに
       // 色分けする（One〜PDCMのランク順）。対象外の肩書き（旧データのPDなど）は
-      // 色分けせず、従来どおりライン色／通常色の枠で表示する（表示自体は消さない）
+      // 色分けせず、通常色の枠で表示する（表示自体は消さない。
+      // ラインの色は線だけに付け、人の枠には付けない）
       var TITLE_ORDER = ["One", "PM", "GM", "ECM", "DCM", "PDCM"];
       // 色の対応：One=白、GM=オレンジ、PM=シルバー、ECM=グリーン、
       // DCM=パープル、PDCM=ブルー。
@@ -2125,7 +2135,7 @@
         if (isExpired(m)) return 0;
         return (m.member_type === "K" || m.member_type === "KS") ? 0.5 : 1;
       }
-      // 会員種別の凡例（画面・印刷で共用。PDFはキャンバス描画側で同じ内容を描く）
+      // 会員種別の凡例（画面のメニューのみ。印刷・PDFには入れない）
       function memberTypeChipsHTML() {
         return '<span class="title-chip"><span class="ring"></span>P ○ 1pt</span>' +
           '<span class="title-chip"><span class="ring"></span>PS ○ 1pt</span>' +
@@ -2317,7 +2327,8 @@
           .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       }
-      function initialOf(name) { return Array.from(name || "")[0] || ""; }
+      // 名前が空欄の人（未入力でも保存できる）は、顔の頭文字を「？」にする
+      function initialOf(name) { return Array.from(name || "")[0] || "？"; }
       function teamLabel(team) { return team === "left" ? "左チーム" : team === "right" ? "右チーム" : ""; }
       function el(id) { return document.getElementById(id); }
 
@@ -2436,8 +2447,8 @@
       });
       applyTheme();
       // ================= メニュー =================
-      // 集計・凡例・ライン設定・合言葉・使い方・予備・控え・表示テーマ・
-      // シート管理はメニューの中。項目をタップするとその場で開閉し、
+      // 印刷・PDF・集計・凡例・ライン設定・合言葉・使い方・予備・控え・
+      // 表示テーマ・シート管理はメニューの中。項目をタップするとその場で開閉し、
       // 別の画面を開く項目はメニューを閉じてから開く
       function openMenu() {
         el("menu-overlay").classList.add("show");
@@ -2735,9 +2746,10 @@
         var below = counts.get(m.id) || 0;
         var mLines = opts.paths ? linesOfMember(opts.paths, m.id) : [];
         var lp = mLines.length ? mLines[0] : 0;
-        var tc = titleColorOf(m);
-        // 肩書きカラーがある人は枠色が肩書き優先。無い人は従来どおりライン色の枠
-        var cls = (opts.print ? "print-node" : "node") + (!tc && lp === 1 ? " main" : "") + (!tc && lp === 2 ? " pri2" : "") + (!tc && lp === 3 ? " pri3" : "") + (!opts.print && m.id === selectedId ? " selected" : "");
+        // ラインの色は線（接続ライン）だけに付ける。人の◯枠・三角・
+        // 塗りつぶしはライン色にせず、肩書きカラーがある人だけ枠が
+        // 肩書き色になる（faceHTML のインライン指定）
+        var cls = (opts.print ? "print-node" : "node") + (!opts.print && m.id === selectedId ? " selected" : "");
         var fh = n.faceHalf || (opts.print ? printFaceSize(m) : faceSize(m)) / 2;
         var halfNodeW = opts.print ? 86 : 84;
         var style = "left:" + (n.x + (opts.xOffset || 0) - halfNodeW) + "px;top:" + (n.y - fh) + "px;";
@@ -2763,10 +2775,10 @@
         var memoHtml = m.memo ? '<span class="node-memo">' + esc(m.memo) + "</span>" : "";
         var inner =
           '<span class="photo-box">' + face + "</span>" +
-          '<span class="name">' + esc(m.name) + "</span>" + badges + depthHtml + memoHtml;
+          '<span class="name">' + esc(m.name && m.name.trim() !== "" ? m.name : (isExpired(m) ? "" : "（名前なし）")) + "</span>" + badges + depthHtml + memoHtml;
         if (opts.print) return '<div class="' + cls + '" style="' + style + '">' + inner + "</div>";
         return '<button type="button" class="' + cls + '" style="' + style + '" data-node-id="' + m.id + '" aria-label="' +
-          esc(displayName(m) + (isExpired(m) ? "、失効 ○ 0pt" : "") + (m.title ? "（" + m.title + "）" : "") + (eff.team ? "、" + teamLabel(eff.team) + (eff.inherited ? "（上位から継承）" : "") : "") + (lp > 0 ? "、" + linesText(mLines) + "通過" : "") + (typeof depthVal === "number" ? "、" + depthVal + "段目" : "") + "、その先" + below + "人" + (m.memo ? "、メモ：" + m.memo : "")) + '">' + inner + "</button>";
+          esc(displayName(m) + (isExpired(m) ? "、失効 ○ 0pt" : "") + (m.title ? "（" + m.title + "）" : "") + (eff.team ? "、" + teamLabel(eff.team) + (eff.inherited ? "（上位から継承）" : "") : "") + (lp > 0 ? "、" + linesText(mLines) + "通過" : "") + (typeof depthVal === "number" ? "、" + depthVal + "段目" : "") + "、その先" + below + "人" + (m.memo ? "、情報：" + m.memo : "")) + '">' + inner + "</button>";
       }
       function chartHTML(layout, counts, contentW, xOffset, opts) {
         var html = "";
@@ -2883,20 +2895,13 @@
         renderTitleLegend();
         renderLineSettingsPanel();
 
-        // 経路ナビ
+        // 絞り込み中は経路の道しるべを出さず、小さな「全体に戻す」
+        // ボタンだけを置く（絞り込み中のみ表示）
         var nav = el("path-nav");
         if (focusId != null && byId(focusId)) {
-          var path = ancestorPath(members, focusId);
-          var navHtml = '<span style="font-size:12px;font-weight:800">表示中：</span><button type="button" class="path-chip" id="path-all">全体を表示（絞り込みを解除）</button>';
-          path.forEach(function (m, i) {
-            navHtml += '<span class="sep">›</span><button type="button" class="path-chip' + (i === path.length - 1 ? " current" : "") + '" data-path-id="' + m.id + '">' + esc(displayName(m)) + "</button>";
-          });
-          nav.innerHTML = navHtml;
+          nav.innerHTML = '<button type="button" class="path-chip path-all" id="path-all" aria-label="全体に戻す（絞り込みを解除）" title="全体に戻す（絞り込みを解除）">全体に戻す</button>';
           nav.style.display = "";
           el("path-all").addEventListener("click", function () { setFocus(null); });
-          nav.querySelectorAll("[data-path-id]").forEach(function (b) {
-            b.addEventListener("click", function () { setFocus(Number(b.getAttribute("data-path-id"))); });
-          });
         } else {
           nav.style.display = "none";
           nav.innerHTML = "";
@@ -2993,18 +2998,45 @@
         try { var shU = sheet(); if (shU) paths = computeLinePaths(shU.members, shU); } catch (e) { paths = {}; }
         return LINE_SLOTS.filter(function (slot) { return !!paths[slot]; });
       }
+      // ライン凡例1行分の内容：ライン名・先端の人の名前・ラインの意味。
+      // 先端の人は左右スロットごとに line_ends から引く（意味欄の文字を
+      // 人の名前として出さない。意味はライン番号ごとに共通のため、左右で
+      // 同じ文になる）。意味には「意味：」を付けて、人の名前と混同しない
+      // 形で併記する。凡例は画面のメニューにだけ出し、印刷・PDFには入れない
+      function lineLegendRowData(entry) {
+        var sh = sheet();
+        var members = sh ? sh.members : [];
+        var legends = normalizeLineLegends(sh ? sh.line_legends : null);
+        var isSlot = typeof entry === "string";
+        var p = isSlot ? Number(entry.charAt(0)) : entry;
+        var slots = isSlot ? [entry] : [String(p) + "L", String(p) + "R"];
+        var tipNames = [];
+        slots.forEach(function (slot) {
+          var endId = sh && sh.line_ends ? sh.line_ends[slot] : null;
+          if (typeof endId !== "number") return;
+          var tip = null;
+          members.forEach(function (m) { if (m.id === endId) tip = m; });
+          if (!tip) return;
+          var nm = displayName(tip);
+          if (tipNames.indexOf(nm) === -1) tipNames.push(nm);
+        });
+        var meaning = legends[String(p)];
+        return {
+          p: p,
+          label: isSlot ? lineSlotLabel(entry) : lineLabel(p),
+          tipText: tipNames.length ? "先端：" + tipNames.join("／") + "さん" : "",
+          meaningText: meaning ? "意味：" + meaning : "意味：（例）" + LINE_LEGEND_EXAMPLES[String(p)],
+          meaningIsExample: !meaning
+        };
+      }
       function legendRowsHTML(printMode, usedList) {
-        var legends = normalizeLineLegends(sheet() ? sheet().line_legends : null);
         var list = Array.isArray(usedList) ? usedList : usedLineSlots(sheet() ? sheet().members : []);
         return list.map(function (entry) {
-          var isSlot = typeof entry === "string";
-          var p = isSlot ? Number(entry.charAt(0)) : entry;
-          var c = legends[String(p)];
-          return '<div class="legend-row"><span class="legend-swatch p' + p + '"' + (printMode ? ' style="border-top-color:' + lineColor(p, true) + '"' : "") + '></span>' +
-            '<span class="legend-name">' + (isSlot ? lineSlotLabel(entry) : lineLabel(p)) + '</span>' +
-            (c
-              ? '<span class="legend-comment">' + esc(c) + "</span>"
-              : '<span class="legend-comment example">（例）' + esc(LINE_LEGEND_EXAMPLES[String(p)]) + "</span>") + "</div>";
+          var r = lineLegendRowData(entry);
+          return '<div class="legend-row"><span class="legend-swatch p' + r.p + '"' + (printMode ? ' style="border-top-color:' + lineColor(r.p, true) + '"' : "") + '></span>' +
+            '<span class="legend-name">' + esc(r.label) + '</span>' +
+            (r.tipText ? '<span class="legend-tip">' + esc(r.tipText) + "</span>" : "") +
+            '<span class="legend-comment' + (r.meaningIsExample ? " example" : "") + '">' + esc(r.meaningText) + "</span></div>";
         }).join("");
       }
       function renderLegend() {
@@ -3049,7 +3081,7 @@
         var legends = normalizeLineLegends(sheet().line_legends);
         el("legend-sheet").innerHTML =
           '<div class="grab"></div><h2>ライン凡例のコメント編集</h2>' +
-          '<p class="lead">シート「' + esc(sheet().name) + '」の凡例です。線の色ごとに、そのラインの意味を自由に書けます。ここで書いたコメントは画面と印刷の凡例に表示され、このシートに保存されます。空欄のままのラインは、入力欄に記入例が薄く表示され、凡例にも「（例）」と付けて例が表示されます。</p>' +
+          '<p class="lead">シート「' + esc(sheet().name) + '」の凡例です。線の色ごとに、そのラインの意味を自由に書けます。凡例には左／右それぞれの先端の人の名前が「先端：○○さん」と自動で表示され、ここで書いたコメントは「意味：…」と付けて併記されます（凡例は画面のメニューにだけ表示され、印刷・PDFには入りません）。コメントはこのシートに保存されます。空欄のままのラインは、入力欄に記入例が薄く表示され、凡例にも「（例）」と付けて例が表示されます。</p>' +
           [1, 2, 3].map(function (p) {
             return '<label class="f-label" for="lg-' + p + '"><span class="legend-swatch p' + p + '" style="display:inline-block;vertical-align:middle;margin-right:8px"></span>' + lineLabel(p) + 'の意味</label>' +
               '<input class="f-input" id="lg-' + p + '" type="text" placeholder="例：' + esc(LINE_LEGEND_EXAMPLES[String(p)]) + '" value="' + esc(legends[String(p)]) + '" />';
@@ -3384,17 +3416,15 @@
 
       // ================= 全画面（図だけ）モード =================
       // ヘッダーを隠して図を画面いっぱいに広げる。
-      // ズームはそのまま引き継ぎ、人のタップ・選択パネルからの追加も使える。
-      // 上部の「＋ 人を追加」が隠れる代わりに、図の右上に同じボタンを出す
+      // ズームはそのまま引き継ぎ、人のタップ・選択パネルからの追加も使える
+      // （場所を間違えないよう、全画面でも一括の追加ボタンは出さない）
       var chartFull = false;
       function setChartFull(on) {
         chartFull = on;
         el("app").classList.toggle("chart-full", on);
         el("zoom-full").textContent = on ? "通常表示に戻る" : "全画面で表示";
-        el("btn-full-add").style.display = on ? "" : "none";
       }
       el("zoom-full").addEventListener("click", function () { setChartFull(!chartFull); });
-      el("btn-full-add").addEventListener("click", function () { openForm({ kind: "add", parentId: focusId != null ? focusId : mainId }); });
 
       // 追加した人が画面内に見えるよう、必要なら拡大して中心へスクロールする。
       // 図の中のスクロールだけでは不十分なことがある：上の案内・ボタン類が
@@ -3474,9 +3504,9 @@
         var panelTop = panelLines.length ? panelLines[0] : 0;
         var panelEnds = LINE_SLOTS.filter(function (slot) { return sheet().line_ends && sheet().line_ends[slot] === m.id; });
         if (m.photo && !isExpired(m)) {
-          photoHtml = '<button type="button" class="panel-photo' + (panelTop === 1 ? " main" : "") + '" id="panel-photo" aria-label="' + esc(displayName(m)) + 'の写真を大きく見る">' + faceHTML(m, displayName(m) + "の顔写真") + "</button>";
+          photoHtml = '<button type="button" class="panel-photo" id="panel-photo" aria-label="' + esc(displayName(m)) + 'の写真を大きく見る">' + faceHTML(m, displayName(m) + "の顔写真") + "</button>";
         } else {
-          photoHtml = '<span class="panel-photo-static' + (panelTop === 1 ? " main" : "") + '">' + faceHTML(m, "") + "</span>";
+          photoHtml = '<span class="panel-photo-static">' + faceHTML(m, "") + "</span>";
         }
 
         var deleteHtml = "";
@@ -3506,7 +3536,7 @@
           (sheet().tally_mode === "manual" ? '<p class="hint">集計はシート設定「手入力」：この人の入力値（左 ' + fmtPt(manualPointValue(m.manual_left_points)) + "pt／右 " + fmtPt(manualPointValue(m.manual_right_points)) + "pt）が、基準にしたときの集計に使われます</p>" : '<p class="hint">集計はシート設定「自動計算」：メインの人から見て、図の左の枝と右の枝で数えます</p>') +
           (mainId === m.id ? '<p class="hint"><b>この人がメインの人です。</b>上の集計は、この人の配下だけ（本人は含めない）を、メインの人から見た図の左・右で分けた人数とポイントです。メインにしても図の表示は全体のまま変わりません。</p>' : "") +
           (focusId === m.id && mainId !== m.id ? '<p class="hint">この人から先だけを表示中です（集計の基準＝メインの人とは別の操作です）。</p>' : "") +
-          (m.memo ? '<p class="memo">' + esc(m.memo) + "</p>" : '<p class="memo none">メモはまだありません（「編集する」から追加できます）</p>') +
+          (m.memo ? '<p class="memo">' + esc(m.memo) + "</p>" : '<p class="memo none">情報はまだありません（「編集する」から追加できます）</p>') +
           "</div></div>" +
           '<div class="panel-actions">' +
           (mainId === m.id
@@ -3519,6 +3549,7 @@
           '<button type="button" class="btn-act" id="act-add-above">この人の上に人を追加</button>' +
           '<button type="button" class="btn-act" id="act-edit">編集する</button>' +
           "</div>" +
+          '<p class="hint" style="margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--dim)"><b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b>新しい人がその人の上に入り、つながりは自動でつなぎ直されます。</p>' +
           '<p class="hint" style="margin:12px 0 0;font-size:12px;color:var(--dim)">ライン：' +
           (panelLines.length
             ? "<b>" + esc(linesText(panelLines)) + "通過</b>" + (panelEnds.length ? "（" + panelEnds.map(function (slot) { return lineSlotLabel(slot) + "の先端"; }).join("・") + "）" : "")
@@ -3802,9 +3833,32 @@
         var initTitleNorm = editing ? normTitle(editing.title) : "";
         var initTitleTab = (initTitleNorm === "One" || initTitleNorm === "GM" || initTitleNorm === "PM") ? initTitleNorm : "";
         var titleFreeInitial = editing && !initTitleTab ? editing.title : "";
+        // チームは必ず左／右のどちらか（2系列）。「未設定」は選べない。
+        // - 追加時：つながる人（紹介者／下の人）の実効チームを初期選択する
+        //   （決まらないときは左チームを初期選択し、切り替えられる）
+        // - 既存の未設定メンバー：上位者から引き継いでいた側を初期選択して
+        //   表示位置を壊さず、保存でその側に確定する。引き継ぎも無い人は
+        //   未選択のまま開き、左右どちらか選ぶまで保存できないよう案内する
+        var initTeam = "", teamInherited = "";
+        if (editing) {
+          if (editing.team === "left" || editing.team === "right") initTeam = editing.team;
+          else {
+            teamInherited = effectiveTeam(sheet().members, editing.id);
+            initTeam = teamInherited;
+          }
+        } else if (aboveTarget) {
+          initTeam = effectiveTeam(sheet().members, aboveTarget.id) || "left";
+        } else if (mode.kind === "add" && mode.parentId != null) {
+          initTeam = effectiveTeam(sheet().members, mode.parentId) || "left";
+        } else {
+          initTeam = "left";
+        }
         formState = {
           mode: mode,
-          team: editing ? editing.team : "",
+          team: initTeam,
+          teamTouched: false,
+          teamWasUnset: !!(editing && editing.team !== "left" && editing.team !== "right"),
+          teamInherited: teamInherited,
           teamWithDesc: true,
           titleTab: initTitleTab,
           memberType: editing ? memberTypeOf(editing) : "P",
@@ -3827,7 +3881,8 @@
           aboveNote = '<p class="info-box">' + esc(displayName(aboveTarget)) + "さんの上に新しい人を追加します。" +
             (origParent
               ? "元の紹介者（" + esc(displayName(origParent)) + "さん）の下に付き、" + esc(displayName(aboveTarget)) + "さんはこの新しい人の下につながります。"
-              : esc(displayName(aboveTarget)) + "さんはトップではなくなり、この新しい人がトップになります。") + "</p>";
+              : esc(displayName(aboveTarget)) + "さんはトップではなくなり、この新しい人がトップになります。") +
+            "<br/><b>間に人を入れる場合は、このように下の人から「上に人を追加」する方が入れやすいです。</b></p>";
         }
 
         var photoFace = formState.preview
@@ -3849,7 +3904,8 @@
           '<input type="file" id="f-file" accept="image/*" style="display:none" aria-label="顔写真を選ぶ" />' +
 
           '<label class="f-label" for="f-name">名前</label>' +
-          '<input class="f-input" id="f-name" type="text" placeholder="名前を入力してください" value="' + (editing ? esc(editing.name) : "") + '" />' +
+          '<input class="f-input" id="f-name" type="text" placeholder="名前（空欄でも保存できます）" value="' + (editing ? esc(editing.name) : "") + '" />' +
+          '<p class="f-note">名前など未入力でも保存できます（会員種別にかかわらず。あとから編集で入れられます）。</p>' +
 
           (!aboveTarget ?
             '<label class="f-label" for="f-parent">紹介者（上位の人）</label>' +
@@ -3859,22 +3915,28 @@
               var sel = editing ? editing.parent_id === m.id : (mode.kind === "add" && mode.parentId === m.id);
               return '<option value="' + m.id + '"' + (sel ? " selected" : "") + ">" + esc(displayName(m)) + (m.title ? "（" + esc(m.title) + "）" : "") + "</option>";
             }).join("") + "</select>" +
-            (editing ? '<p class="f-note">紹介者を変更すると、この人の配下全員も、つながりを保ったまま一緒に移動します（配下との関係は変わりません）。</p>' : "") : "") +
+            (editing
+              ? '<p class="f-note">紹介者を変更すると、この人の配下全員も、つながりを保ったまま一緒に移動します（配下との関係は変わりません）。</p>'
+              : '<p class="f-note"><b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b></p>') : "") +
 
-          '<span class="f-label">チーム</span>' +
-          '<div class="team-seg" role="group" aria-label="チーム">' +
-          '<button type="button" data-team="" aria-pressed="' + (formState.team === "") + '">未設定</button>' +
+          '<span class="f-label" id="f-team-label">チーム</span>' +
+          '<div class="team-seg seg-2" role="group" aria-label="チーム">' +
           '<button type="button" data-team="left" aria-pressed="' + (formState.team === "left") + '">左チーム</button>' +
           '<button type="button" data-team="right" aria-pressed="' + (formState.team === "right") + '">右チーム</button>' +
           "</div>" +
+          (formState.teamWasUnset && !formState.teamInherited
+            ? '<p class="team-need-note" id="f-team-need">この人はまだ左／右が決まっていません。ポジションは必ず左チームか右チームのどちらか（2系列）になるため、どちらか選んでから保存してください。</p>'
+            : formState.teamWasUnset && formState.teamInherited
+              ? '<p class="f-note">これまでは上位の人から引き継いで' + teamLabel(formState.teamInherited) + 'でした。そのまま保存すると' + teamLabel(formState.teamInherited) + 'として確定し、表示位置は変わりません。変える場合は反対側を選んでください。</p>'
+              : !editing
+                ? '<p class="f-note">ポジションは必ず左チームか右チームのどちらか（2系列）になります。初期選択はつながる人のチームに合わせています。必要なら切り替えてください。</p>'
+                : "") +
+          (editing && editDescCount > 0
+            ? '<p class="f-note">チームを変えたときの配下の扱いは、下の「その他」で変更できます（初期値：配下もまとめて移行）。</p>' : "") +
 
-          (editing && editDescCount > 0 ?
-            '<span class="f-label">チーム変更時の配下の扱い</span>' +
-            '<div class="team-seg seg-2" role="group" aria-label="チーム変更時の配下の扱い">' +
-            '<button type="button" data-team-desc="all">配下もまとめて移行</button>' +
-            '<button type="button" data-team-desc="self">この人だけ変更</button>' +
-            "</div>" +
-            '<p class="f-note">上でチーム（左／右）を変更したとき、「配下もまとめて移行」を選ぶと、この人の配下 ' + editDescCount + ' 人全員のチーム設定も同じチームに書き換えます（初期値は「配下もまとめて移行」です）。「この人だけ変更」では、配下の人のチーム設定はそのまま残ります（直接設定がない配下の人は、上の人から引き継いだチームのままになります）。</p>' : "") +
+          '<label class="f-label" for="f-memo">情報（任意）</label>' +
+          '<textarea class="f-input" id="f-memo" rows="3" placeholder="例：福岡在住／次回セミナー声かけ予定">' + (editing ? esc(editing.memo) : "") + "</textarea>" +
+          '<p class="f-note">情報は組織図でも印刷でも、その人の名前の下に表示されます（他の人や線と重ならないよう、図の間隔は自動で広がります）。</p>' +
 
           '<span class="f-label">会員種別</span>' +
           '<div class="team-seg seg-5" role="group" aria-label="会員種別">' +
@@ -3884,7 +3946,19 @@
           '<button type="button" data-mtype="KS" aria-pressed="false">KS △ 0.5pt</button>' +
           '<button type="button" data-mtype="失効" aria-pressed="false">失効 ○ 0pt</button>' +
           "</div>" +
-          '<p class="f-note">会員種別で顔写真の形とポイントが決まります（P・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸に「失」で0pt）。基本はP会員です。<b>「失効」を選ぶと、名前が空欄でも、他の項目が未入力でも保存できます</b>（集計の人数にもポイントにも数えません）。</p>' +
+          '<p class="f-note">会員種別で顔写真の形とポイントが決まります（P・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸に「失」で0pt）。基本はP会員です。名前など未入力でも、どの会員種別でも保存できます（失効は集計の人数にもポイントにも数えません）。</p>' +
+
+          '<details class="form-other" id="f-other">' +
+          '<summary><span>その他</span><span class="fo-sub">肩書き・ポイント・段数・ライン先端など</span></summary>' +
+          '<div class="form-other-body">' +
+
+          (editing && editDescCount > 0 ?
+            '<span class="f-label">チーム変更時の配下の扱い</span>' +
+            '<div class="team-seg seg-2" role="group" aria-label="チーム変更時の配下の扱い">' +
+            '<button type="button" data-team-desc="all">配下もまとめて移行</button>' +
+            '<button type="button" data-team-desc="self">この人だけ変更</button>' +
+            "</div>" +
+            '<p class="f-note">チーム（左／右）を変更したとき、「配下もまとめて移行」を選ぶと、この人の配下 ' + editDescCount + ' 人全員のチーム設定も同じチームに書き換えます（初期値は「配下もまとめて移行」です）。「この人だけ変更」では、配下の人のチーム設定はそのまま残ります（直接設定がない配下の人は、上の人から引き継いだチームのままになります）。</p>' : "") +
 
           '<span class="f-label">肩書き（任意）</span>' +
           '<div class="team-seg" role="group" aria-label="肩書き">' +
@@ -3896,10 +3970,6 @@
           '<input class="f-input" id="f-title" type="text" placeholder="例：ECM / DCM / PDCM / 50 など" list="title-suggestions" value="' + esc(titleFreeInitial) + '" />' +
           '<datalist id="title-suggestions">' + TITLE_SUGGESTIONS.map(function (t) { return '<option value="' + t + '"></option>'; }).join("") + "</datalist>" +
           '<p class="f-note">肩書きは上のタブ（One／GM／PM）をタップして選ぶか、下の欄に自由に入力してください。タブを選ぶと自由入力は空になり、自由入力するとタブは未選択になります（選んだタブは色が付いて分かります。もう一度タップすると未選択に戻ります）。One／PM／GM／ECM／DCM／PDCMは、組織図で丸／三角の枠が肩書きごとに色分けされます（One＝白、GM＝オレンジ、PM＝シルバー、ECM＝グリーン、DCM＝パープル、PDCM＝ブルー。メニューの「凡例」で「肩書きカラーの凡例」を見られます。印刷・PDFには肩書きの凡例は入りません）。</p>' +
-
-          '<label class="f-label" for="f-memo">メモ（任意）</label>' +
-          '<textarea class="f-input" id="f-memo" rows="3" placeholder="例：福岡在住／次回セミナー声かけ予定">' + (editing ? esc(editing.memo) : "") + "</textarea>" +
-          '<p class="f-note">メモは組織図でも印刷でも、その人の名前の下に表示されます（他の人や線と重ならないよう、図の間隔は自動で広がります）。</p>' +
 
           '<span class="f-label">配下の左右ポイント（手入力用）</span>' +
           '<p class="f-note">集計方法はシート全体の設定です（「シート管理」で切り替え）。シート設定が「手入力」のとき、この人を基準にした集計に、ここで入力した左／右ポイントを使います。「自動計算」のときは使いません。</p>' +
@@ -3916,6 +3986,7 @@
           '<p class="f-note">段数は自動計算しません。ここに入力した人だけに、その段数が表示されます（画面・印刷・PDF共通）。空欄の人には段数は一切表示されません。メインの人に段数が入力されているときは、メインの人を1段目として換算して表示します（例：メインが2段目の人なら、その配下で3段目と入力した人は2段目と表示）。メインの人より上の人は段数が表示されません。換算は表示だけで、ここに入力した値自体は変わりません。</p>' +
 
           formLineEndHTML(editing) +
+          "</div></details>" +
 
           '<p class="form-error" id="f-error" role="alert"></p>' +
           '<div class="btn-row"><button type="button" class="btn-cancel" id="f-cancel">キャンセル</button>' +
@@ -3930,9 +4001,21 @@
         el("form-sheet").querySelectorAll("[data-team]").forEach(function (b) {
           b.addEventListener("click", function () {
             formState.team = b.getAttribute("data-team") || "";
+            formState.teamTouched = true;
             paintTeamSeg();
           });
         });
+        // 追加時、紹介者を変えたら（チームを自分で選んでいない間は）
+        // チームの初期選択も新しい紹介者のチームに合わせる
+        var parentSelEl = el("f-parent");
+        if (parentSelEl && !editing && !aboveTarget) {
+          parentSelEl.addEventListener("change", function () {
+            if (formState.teamTouched) return;
+            var pid = parentSelEl.value !== "" ? Number(parentSelEl.value) : null;
+            formState.team = (pid != null ? effectiveTeam(sheet().members, pid) : "") || "left";
+            paintTeamSeg();
+          });
+        }
         el("form-sheet").querySelectorAll("[data-team-desc]").forEach(function (b) {
           b.addEventListener("click", function () {
             formState.teamWithDesc = b.getAttribute("data-team-desc") === "all";
@@ -4015,9 +4098,16 @@
       function paintTeamSeg() {
         el("form-sheet").querySelectorAll("[data-team]").forEach(function (b) {
           var v = b.getAttribute("data-team") || "";
-          b.className = v === formState.team ? (v === "left" ? "on-left" : v === "right" ? "on-right" : "on-none") : "";
+          b.className = v === formState.team ? (v === "left" ? "on-left" : "on-right") : "";
           b.setAttribute("aria-pressed", v === formState.team ? "true" : "false");
         });
+        // 左右を選んだら「選んでください」の案内は消す
+        var need = el("f-team-need");
+        if (need) need.style.display = formState.team ? "none" : "";
+        if (formState.team) {
+          var err = el("f-error");
+          if (err && err.textContent.indexOf("左チームか右チーム") !== -1) { err.textContent = ""; err.classList.remove("show"); }
+        }
       }
       function paintTypeSeg() {
         if (!formState) return;
@@ -4026,13 +4116,9 @@
           b.className = v === formState.memberType ? (v === "失効" ? "on-expired" : "on") : "";
           b.setAttribute("aria-pressed", v === formState.memberType ? "true" : "false");
         });
-        // 失効のときは名前が空欄でも保存できることを、名前欄にも示す
+        // 名前は会員種別にかかわらず空欄でも保存できることを名前欄にも示す
         var nameInput = el("f-name");
-        if (nameInput) nameInput.placeholder = formState.memberType === "失効" ? "失効のときは空欄でもOKです" : "名前を入力してください";
-        if (formState.memberType === "失効") {
-          var err = el("f-error");
-          if (err) { err.textContent = ""; err.classList.remove("show"); }
-        }
+        if (nameInput) nameInput.placeholder = "名前（空欄でも保存できます）";
       }
       function paintTitleSeg() {
         if (!formState) return;
@@ -4082,10 +4168,18 @@
           if (removeBtn) removeBtn.remove();
         }
       }
-      function formError(msg) {
+      // エラー表示。直す場所（targetId）が「その他」の中なら開いてから、
+      // その場所が見えるようフォーム内をスクロールする
+      // （上の「保存する」から押したときも案内が見えるように）
+      function formError(msg, targetId) {
         var e = el("f-error");
         e.textContent = msg;
         e.classList.add("show");
+        var target = targetId ? el(targetId) : e;
+        if (!target) target = e;
+        var other = el("f-other");
+        if (other && other.contains(target)) other.open = true;
+        try { target.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (err) { /* スクロールできなくてもエラー表示は残る */ }
       }
       function submitForm() {
         if (!formState) return;
@@ -4093,13 +4187,18 @@
         var editing = mode.kind === "edit" ? mode.member : null;
         var aboveTarget = mode.kind === "above" ? mode.target : null;
         var name = el("f-name").value.trim();
-        // 名前必須は失効のときだけ外す（他の項目も未入力のまま保存できる）
-        if (!name && formState.memberType !== "失効") { formError("名前を入力してください（会員種別が「失効」のときは空欄でも保存できます）"); return; }
+        // 名前など未入力でも、会員種別にかかわらず保存できる。
+        // ただしチームだけは必ず左／右のどちらか（2系列）にするため、
+        // 既存の未設定メンバーでまだ選んでいない場合は選ぶよう案内する
+        if (formState.team !== "left" && formState.team !== "right") {
+          formError("チームは左チームか右チームのどちらかを選んでください（ポジションは必ず左／右の2系列のどちらかになります）", "f-team-label");
+          return;
+        }
         var depthText = el("f-depth").value.trim();
         var depthValue = null;
         if (depthText !== "") {
           var n = Number(depthText);
-          if (!Number.isInteger(n) || n < 1 || n > 99) { formError("段数は1〜99の数字で入力してください（空欄なら段数は表示されません）"); return; }
+          if (!Number.isInteger(n) || n < 1 || n > 99) { formError("段数は1〜99の数字で入力してください（空欄なら段数は表示されません）", "f-depth"); return; }
           depthValue = n;
         }
         // 肩書き：自由入力があればそれを優先し、なければタブ選択を使う
@@ -4119,8 +4218,8 @@
         var mrText = mrEl ? mrEl.value.trim() : "";
         var manualLeftValue = mlText === "" ? 0 : Number(mlText);
         var manualRightValue = mrText === "" ? 0 : Number(mrText);
-        if (!isFinite(manualLeftValue) || !isFinite(manualRightValue) || manualLeftValue < 0 || manualRightValue < 0) { formError("手入力ポイントは0以上の数字で入力してください"); return; }
-        if (Math.abs(manualLeftValue * 2 - Math.round(manualLeftValue * 2)) > 1e-9 || Math.abs(manualRightValue * 2 - Math.round(manualRightValue * 2)) > 1e-9) { formError("手入力ポイントは0.5単位で入力してください"); return; }
+        if (!isFinite(manualLeftValue) || !isFinite(manualRightValue) || manualLeftValue < 0 || manualRightValue < 0) { formError("手入力ポイントは0以上の数字で入力してください", "f-manual-left"); return; }
+        if (Math.abs(manualLeftValue * 2 - Math.round(manualLeftValue * 2)) > 1e-9 || Math.abs(manualRightValue * 2 - Math.round(manualRightValue * 2)) > 1e-9) { formError("手入力ポイントは0.5単位で入力してください", "f-manual-left"); return; }
         var photo = formState.pendingPhoto != null ? formState.pendingPhoto : (formState.photoRemoved ? null : (editing ? editing.photo : null));
         snapshot();
         var newId;
@@ -4132,13 +4231,15 @@
           editing.parent_id = parentSel && parentSel.value !== "" ? Number(parentSel.value) : null;
           editing.is_main_line = isMain;
           editing.line_priority = linePri;
-          var oldTeam = editing.team;
+          var oldEffectiveTeam = effectiveTeam(sheet().members, editing.id);
           editing.team = formState.team;
-          // チームを変更し、「配下もまとめて移行」が選ばれているときは、
-          // 配下全員のチーム設定も同じチームに書き換える。
+          // チームの側が実際に変わり、「配下もまとめて移行」が選ばれている
+          // ときは、配下全員のチーム設定も同じチームに書き換える。
+          // 既存の未設定メンバーが引き継いでいた側のまま確定する場合や、
+          // 初めて側を決める場合は、配下の表示位置を壊さないよう移行しない。
           // 紹介者（親）の変更は、配下の parent_id を変えないため、
           // 配下全員がつながったまま一緒に移動する（サブツリーごと移動）
-          if (formState.teamWithDesc && oldTeam !== formState.team) {
+          if (formState.teamWithDesc && oldEffectiveTeam && oldEffectiveTeam !== formState.team) {
             var teamDescIds = descendantIds(sheet().members, editing.id);
             sheet().members.forEach(function (x) { if (teamDescIds.has(x.id)) x.team = formState.team; });
           }
@@ -4207,7 +4308,6 @@
         formState = null;
       }
       el("form-overlay").addEventListener("click", function (e) { if (e.target === el("form-overlay")) closeForm(); });
-      el("btn-add").addEventListener("click", function () { openForm({ kind: "add", parentId: focusId != null ? focusId : mainId }); });
 
       // ================= シート管理 =================
       function switchSheet(id) {
@@ -4830,11 +4930,12 @@
               }
             }
             if (!Array.isArray(list)) throw new Error("bad format");
-            // 名前が空欄でも、会員種別が「失効」のメンバーは取り込む（それ以外の名前なしは従来どおり除外）。
+            // 名前が空欄でも、会員種別にかかわらず取り込む
+            // （名前など未入力でも保存できるため、書き出し→読み込みで消えないようにする）。
             // 除外した人数・引き継げなかった写真は数えて、確認画面で必ず知らせる
             var photoCountInFile = 0;
             var lostPhotosInList = 0;
-            var keptList = list.filter(function (m) { return m && typeof m === "object" && ((typeof m.name === "string" && m.name.trim() !== "") || m.member_type === "失効"); });
+            var keptList = list.filter(function (m) { return m && typeof m === "object"; });
             var droppedMembers = droppedFromFile + (list.length - keptList.length);
             var cleaned = keptList.map(function (m, i) {
               // 写真は photo／photo_url／photo_base64 のどの形式でも拾う
@@ -4894,7 +4995,7 @@
         var parts = [];
         if (!p) return parts;
         if (p.lostPhotos > 0) parts.push("写真" + p.lostPhotos + "件は引き継げませんでした（元の写真の形式が対応していないため）");
-        if (p.droppedMembers > 0) parts.push("名前が入っていないメンバー" + p.droppedMembers + "人は取り込めませんでした（失効の人を除きます）");
+        if (p.droppedMembers > 0) parts.push("メンバー" + p.droppedMembers + "人は取り込めませんでした（ファイルの中身が読めない形式のため）");
         if (p.brokenParents > 0) parts.push("紹介者のつながり" + p.brokenParents + "件は、紹介者がファイルにいないため外れました");
         if (p.lostLineEnds > 0) parts.push("ライン設定" + p.lostLineEnds + "件は、先端の人がファイルにいないため引き継げませんでした");
         return parts;
@@ -5034,20 +5135,20 @@
 
         '<div class="help-sec"><h3>基本の使い方</h3>' +
         "<ol>" +
-        "<li>「＋ 人を追加」でトップの人を登録し、人をタップしてその下への追加・写真・メモの編集をします。</li>" +
-        "<li>「この先だけ表示」で、その人から先だけに図を絞れます（集計の基準＝メインの人とは別の操作です）。</li>" +
+        "<li>まだ誰もいないときは「最初の1人を追加する」でトップの人を登録します。人の追加は、場所を間違えないよう、人をタップしたときの「この人の下に追加」「この人の上に人を追加」から行います（写真・情報の編集も人をタップして行います）。<b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b>名前など未入力でも、会員種別にかかわらず保存できます。</li>" +
+        "<li>「この先だけ表示」で、その人から先だけに図を絞れます（集計の基準＝メインの人とは別の操作です。戻るときは図の上の小さな「全体に戻す」をタップします）。</li>" +
         "<li>図の上の<b>表示フィルタ</b>（「表示フィルタ：全員」をタップして展開。全員／One以上／GM以上／PM以上／ECM以上／メインラインのみ）で、見せる相手に合わせて表示を絞れます。集計は全体のままです。</li>" +
         "<li>ラインは「ライン設定」で第1〜第3×左右の先端を選ぶと、トップまでの経路が自動でその色になります。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。人物の編集画面からも、その人をどのラインの先端にも設定できます。重なった区間は第1＞第2＞第3を優先します。</li>" +
-        "<li>「メニュー」の「凡例」の「ラインの凡例」で各ラインの意味を編集できます（設定中のラインだけ表示されます）。</li>" +
-        "<li>印刷・PDFは「印刷・PDF」→<b>「PDFで保存」</b>が確実です。A4 1ページに自動で収め、用紙の向き（横／縦）も選べます。</li>" +
-        "<li>左／右チームは配下に引き継がれます。変更時は「配下もまとめて移行」か「この人だけ変更」を選べ、紹介者の変更では配下ごと移動します。</li>" +
+        "<li>「メニュー」の「凡例」の「ラインの凡例」で各ラインの意味を編集できます（設定中のラインだけ表示されます。凡例は画面のメニューにだけ表示され、印刷・PDFには入りません）。</li>" +
+        "<li>印刷・PDFは「メニュー」の「印刷・PDF」→<b>「PDFで保存」</b>が確実です。図と詳細（基準・集計）を合わせてA4 1ページに自動で収め、用紙の向き（横／縦）も選べます。</li>" +
+        "<li>チームは必ず左チームか右チームのどちらか（2系列）です（「未設定」はありません）。追加時は紹介者のチームが初期選択され、既存の未設定の人は編集・保存のときに左右どちらか選ぶよう案内されます。変更時の配下の扱い（「配下もまとめて移行」か「この人だけ変更」）は編集画面の「その他」で選べ、紹介者の変更では配下ごと移動します。</li>" +
         "<li>表示テーマは「メニュー」の「表示テーマ」でライト／ダーク／自動を切り替えられます（印刷・PDFは常に白背景です）。</li>" +
         "<li>間違えたときは「↶ 元に戻す」で直前の操作を取り消せます（最大20回）。</li>" +
-        "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えず、名前が空でも保存できます）。</li>" +
+        "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えません）。名前など未入力でも、どの会員種別でも保存できます。編集画面の入力順は「名前 → 紹介者（上位の人）→ チーム → 情報 → 会員種別」で、肩書き・ポイント・段数・ライン先端などは「その他」を開いて入力します。</li>" +
         "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。</li>" +
         "<li>集計方法（自動計算／手入力）はシート全体の設定で、「シート管理」で切り替えます。</li>" +
-        "<li>ノードには顔・名前・肩書き・段数（手入力した人だけ。メインの人に段数があるときはメインの人を1段目に換算して表示）・メモ（最大3行）が出ます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
-        "<li>集計・凡例・ライン設定・合言葉・予備・控え（保存データ／ファイル）・表示テーマ・シート管理は、「メニュー」から開けます。</li>" +
+        "<li>ノードには顔・名前・肩書き・段数（手入力した人だけ。メインの人に段数があるときはメインの人を1段目に換算して表示）・情報（最大3行）が出ます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
+        "<li>印刷・PDF・集計・凡例・ライン設定・合言葉・予備・控え（保存データ／ファイル）・表示テーマ・シート管理は、「メニュー」から開けます。</li>" +
         "</ol></div>" +
 
         '<div class="help-sec"><h3>シートを分ける</h3>' +
@@ -5196,7 +5297,7 @@
       // 選んだ向きは端末に記憶する（UI_KEY の printOrient）。
       // pdfW/pdfH はPDFのページサイズ（pt）、printAvailW/H はブラウザ印刷時に
       // 図を収める範囲（CSS px。タイトル・日付行の分を高さから引いてある）、
-      // detailsW はPDFの詳細（集計・凡例）を描く幅（向きに合わせる）
+      // detailsW はPDFの詳細（基準・集計）を描く幅（向きに合わせる）
       function printPageGeom() {
         if (printOrientation === "portrait") {
           // A4縦 210×297mm・余白6mm → 印字範囲 198×285mm（高さはタイトル・日付行の分を引く）
@@ -5268,22 +5369,17 @@
               (bs.totalPoints > 0 ? " ・ 配下合計 " + fmtPt(bs.totalPoints) + "pt" : "");
           }
         }
-        // 凡例は、表示中の図で実際に使われているラインだけを出す（作っていないラインは出さない）
         var printPaths = computeLinePaths(members, sheet());
-        var printUsed = LINE_SLOTS.filter(function (slot) { return printPaths[slot] && layout.nodes.some(function (n) { return printPaths[slot].has(n.member.id); }); });
-        var printLegendHtml = printUsed.length
-          ? '<div class="print-legend"><b>ラインの凡例</b>' + legendRowsHTML(true, printUsed) + "</div>"
-          : "";
-        // 肩書きカラーの凡例は印刷・PDFには入れない（画面のメニューのみ）。
-        // 詳細（集計・凡例）は図の下にまとめて記載する。
+        // 凡例（ライン・会員種別・肩書きカラー）は印刷・PDFには入れない
+        // （画面のメニューのみ）。詳細（基準・集計）は図の下に記載し、
+        // 図と合わせてA4 1ページに収める（fitPrintScaler / PDF生成側）。
         // メモは一覧を作らず、各メンバーのノード（ポジション）のところに記載する
-        var printTypeLegendHtml = '<div class="print-legend"><b>会員種別の凡例</b><div class="title-chips">' + memberTypeChipsHTML() + "</div></div>";
-        var detailsHtml =
-          '<section class="print-details"><h2>詳細</h2>' +
-          (printStatsText ? '<p class="print-stats">' + printStatsText + "</p>" : "") +
-          printTypeLegendHtml + printLegendHtml + "</section>";
+        var detailsHtml = printStatsText
+          ? '<section class="print-details"><h2>詳細</h2>' +
+            '<p class="print-stats">' + printStatsText + "</p></section>"
+          : "";
         el("print-view").innerHTML =
-          '<div class="print-bar"><p>印刷プレビューです（現在：<span id=\"pv-orient-label\">A4横</span>）。図は選んだ向きのA4 1ページに自動で収めます（顔が判別できないほど小さい場合のみ複数ページ）。<b>「PDFで保存」が一番確実です。</b>プレビューは＋／−やピンチで拡大でき、印刷結果には影響しません。</p>' +
+          '<div class="print-bar"><p>印刷プレビューです（現在：<span id=\"pv-orient-label\">A4横</span>）。図と詳細（基準・集計）を合わせて、選んだ向きのA4 1ページに自動で収めます。<b>「PDFで保存」が一番確実です。</b>プレビューは＋／−やピンチで拡大でき、印刷結果には影響しません。</p>' +
           '<div class="print-orient" role="group" aria-label="用紙の向き">' +
           '<span class="po-label">用紙の向き</span>' +
           '<button type="button" id="pv-orient-landscape" aria-pressed="true">横向き</button>' +
@@ -5307,15 +5403,13 @@
         el("print-view").classList.add("show");
         window.scrollTo(0, 0);
         openPrint._layout = layout;
-        // PDF生成用に、プレビューと同じ内容（図・集計・凡例）を保持する
+        // PDF生成用に、プレビューと同じ内容（図・詳細の集計）を保持する
         // （メモは一覧ではなく、図の各ノードに描画する）
         openPrint._pdf = {
           layout: layout, counts: counts, members: members, paths: printPaths,
           title: "組織図 ― " + sheet().name,
           meta: dateLabel + "時点 ・ シート全体 " + members.length + "人" + filterMeta,
           statsText: printStatsText,
-          legendUsed: printUsed,
-          hasTypeLegend: true,
           depths: depthMap(members),
           showDepth: sheet().show_depth !== false,
           memos: []
@@ -5339,11 +5433,26 @@
           });
         }
       }
+      // 詳細（基準・集計）の高さ（上余白込み）を、印刷時の用紙幅で
+      // 折り返した場合の高さとして測る。プレビューの幅のままだと
+      // 折り返し行数が変わるため、一時的に用紙幅にして測って戻す
+      function printDetailsHeight(printWidth) {
+        var det = el("print-view").querySelector(".print-details");
+        if (!det) return 0;
+        var prevWidth = det.style.width;
+        det.style.width = printWidth + "px";
+        var h = det.offsetHeight;
+        try { h += parseFloat(getComputedStyle(det).marginTop) || 0; } catch (e) { /* 測れなければ余白なしで扱う */ }
+        det.style.width = prevWidth;
+        return h;
+      }
       // 印刷図を、選んだ向きのA4 1ページに収まるよう自動で縮小する。
       // forPrint=true のときは、その向きの印字範囲（printPageGeom の
-      // printAvailW/H）を基準に、幅と高さの両方を見て、はみ出し・切れなく
-      // 全体が1ページ目に収まる倍率を選ぶ（拡大はしない）。
-      // 詳細（集計・凡例）は図の下に続き、入りきらない分は次のページに流れる
+      // printAvailW/H。タイトル・日付行の分は高さから引いてある）から、
+      // さらに詳細（基準・集計）の高さと安全余白を差し引いた範囲に、
+      // 幅と高さの両方を見て図全体が収まる倍率を選ぶ（拡大はしない）。
+      // これで図と詳細が合わせて1ページ目に入り、詳細が2ページ目に
+      // あふれない
       function fitPrintScaler(layout, forPrint) {
         var body = el("print-view").querySelector(".print-body");
         var scaler = el("print-scaler");
@@ -5352,7 +5461,9 @@
         var geom = printPageGeom();
         var avail = forPrint ? geom.printAvailW : (body ? body.clientWidth - 32 : 0);
         if (!avail || avail <= 0) avail = geom.printAvailW;
-        var availH = forPrint ? geom.printAvailH : Infinity;
+        var availH = forPrint
+          ? Math.max(120, geom.printAvailH - printDetailsHeight(geom.printAvailW) - 14)
+          : Infinity;
         var k = Math.min(1, avail / layout.width, availH / layout.height);
         scaler.style.transform = k < 1 ? "scale(" + k + ")" : "";
         chartBox.style.width = layout.width * k + "px";
@@ -5461,7 +5572,8 @@
       // アプリ内ブラウザではブラウザの印刷機能や印刷メニューが使えない
       // ことがあるため、プレビューと同じ内容をこの場で描画して本物のPDFファイル
       // を作り、保存（対応端末では共有シート）できるようにする。PDFは
-      // 選んだ向きのA4で、図が先、詳細（集計・凡例）は後ろのページに入る。
+      // 選んだ向きのA4 1ページで、図の下に詳細（基準・集計）を入れる
+      // （凡例は入れない）。
       // メモは一覧ではなく、図の各ノード（ポジション）に描く。
       function roundRectPath(ctx, x, y, w, h, r) {
         ctx.beginPath();
@@ -5510,18 +5622,17 @@
       }
       function drawChartNodePdf(ctx, n, data, imgMap) {
         var m = n.member;
-        var pdfLines = data.paths ? linesOfMember(data.paths, m.id) : [];
-        var lp = pdfLines.length ? pdfLines[0] : 0;
         var ts = titleStyleOf(m);
         var tc = ts ? ts.frame : null;
         var size = printFaceSize(m);
         var half = size / 2;
         var cx = n.x, faceTop = n.y - half, cy = n.y;
         var shape = memberShape(m);
-        // 枠の色：肩書きがある人は肩書きカラー優先、無い人は従来どおりライン色
-        var borderCol = tc || (lp === 1 ? "#d92b2b" : lp === 2 ? "#2563eb" : lp === 3 ? "#059669" : "#c8c8c0");
-        var faceBg = !tc && lp === 1 ? "#fdecec" : "#ffffff";
-        var faceFg = !tc && lp === 1 ? "#b91c1c" : "#1c1c1a";
+        // 枠の色：肩書きがある人は肩書きカラー、無い人は通常色。
+        // ラインの色は線だけに付け、人の枠・塗りつぶし・頭文字には付けない
+        var borderCol = tc || "#c8c8c0";
+        var faceBg = "#ffffff";
+        var faceFg = "#1c1c1a";
         var img = m.photo ? imgMap[m.photo] : null;
         function drawPhotoCover(x, y, w, h) {
           var s = Math.min(img.width, img.height);
@@ -5591,7 +5702,7 @@
         ctx.font = "800 18px sans-serif";
         ctx.fillStyle = "#1c1c1a";
         ctx.textAlign = "center"; ctx.textBaseline = "top";
-        ctx.fillText(truncateToWidth(ctx, m.name, 168), cx, faceTop + size + 5);
+        ctx.fillText(truncateToWidth(ctx, m.name && m.name.trim() !== "" ? m.name : (isExpired(m) ? "" : "（名前なし）"), 168), cx, faceTop + size + 5);
         // バッジは肩書きだけ（左／右・種別・ライン・3口目・先○は出さない）。
         // 肩書きバッジの色も枠と同じ肩書きカラーにする
         var badgeY = faceTop + size + 30;
@@ -5708,11 +5819,10 @@
       }
       function buildDetailsCanvasPdf(data, imgMap) {
         var hasStats = !!data.statsText;
-        var hasLegend = !!(data.legendUsed && data.legendUsed.length);
-        var hasTypeLegend = !!data.hasTypeLegend;
         var hasMemo = !!(data.memos && data.memos.length);
-        // 肩書きカラーの凡例はPDFにも入れない（会員種別・ラインの凡例のみ）
-        if (!hasStats && !hasLegend && !hasTypeLegend && !hasMemo) return null;
+        // 凡例（ライン・会員種別・肩書きカラー）はPDFにも入れない
+        // （画面のメニューのみ）。詳細は基準・集計だけを描く
+        if (!hasStats && !hasMemo) return null;
         // 詳細の幅は用紙の向きに合わせる（横向きは広く、縦向きは縦の用紙幅で
         // 折り返す）。図の大きさには引きずられないので、文字が極端に小さくならない
         var W = printPageGeom().detailsW;
@@ -5723,91 +5833,17 @@
         ctx.scale(S, S);
         ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, 6000);
         ctx.textAlign = "left"; ctx.textBaseline = "top";
-        var y = 6;
-        ctx.fillStyle = "#1c1c1a"; ctx.fillRect(0, y, W, 2); y += 14;
-        ctx.font = "800 15px sans-serif"; ctx.fillText("詳細", 0, y); y += 26;
+        var y = 4;
+        ctx.fillStyle = "#1c1c1a"; ctx.fillRect(0, y, W, 2); y += 10;
+        ctx.font = "800 14px sans-serif"; ctx.fillText("詳細", 0, y); y += 22;
         if (hasStats) {
-          ctx.font = "13px sans-serif"; ctx.fillStyle = "#1c1c1a";
-          wrapLines(ctx, data.statsText, W).forEach(function (ln) { ctx.fillText(ln, 0, y); y += 23; });
-        }
-        if (hasTypeLegend) {
-          y += 10;
-          var mPad = 12;
-          var mItems = [["P ○ 1pt", "circle"], ["PS ○ 1pt", "circle"], ["K △ 0.5pt", "tri"], ["KS △ 0.5pt", "tri"], ["失効 ○ 0pt", "expired"]];
-          ctx.font = "800 12px sans-serif";
-          var mWidths = mItems.map(function (item) { return 26 + ctx.measureText(item[0]).width; });
-          // 縦向きなど幅が狭いときは、入りきらないチップを次の行へ折り返す
-          var mRows = 1, mRowX = mPad;
-          mWidths.forEach(function (w) {
-            if (mRowX > mPad && mRowX + w > W - mPad) { mRows++; mRowX = mPad; }
-            mRowX += w + 22;
-          });
-          var mBoxH = mPad + 22 + mRows * 26 + mPad - 6;
-          roundRectPath(ctx, 0, y, W, mBoxH, 8);
-          ctx.strokeStyle = "#e3e1d8"; ctx.lineWidth = 1; ctx.stroke();
-          ctx.font = "800 13px sans-serif"; ctx.fillStyle = "#1c1c1a"; ctx.textAlign = "left"; ctx.textBaseline = "top";
-          ctx.fillText("会員種別の凡例", mPad, y + mPad);
-          var mChipX = mPad, mChipY = y + mPad + 26;
-          mItems.forEach(function (item, idx) {
-            if (mChipX > mPad && mChipX + mWidths[idx] > W - mPad) { mChipX = mPad; mChipY += 26; }
-            var label = item[0], kind = item[1];
-            if (kind === "expired") {
-              ctx.beginPath(); ctx.arc(mChipX + 10, mChipY + 10, 10, 0, Math.PI * 2);
-              ctx.fillStyle = "#6b7280"; ctx.fill();
-              ctx.fillStyle = "#ffffff"; ctx.font = "800 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-              ctx.fillText("失", mChipX + 10, mChipY + 10.5);
-            } else if (kind === "tri") {
-              ctx.beginPath(); ctx.moveTo(mChipX + 10, mChipY + 2); ctx.lineTo(mChipX + 19, mChipY + 18); ctx.lineTo(mChipX + 1, mChipY + 18); ctx.closePath();
-              ctx.fillStyle = "#c8c8c0"; ctx.fill();
-            } else {
-              ctx.beginPath(); ctx.arc(mChipX + 10, mChipY + 10, 9, 0, Math.PI * 2);
-              ctx.fillStyle = "#ffffff"; ctx.fill();
-              ctx.strokeStyle = "#c8c8c0"; ctx.lineWidth = 3.5; ctx.stroke();
-            }
-            ctx.font = "800 12px sans-serif"; ctx.fillStyle = "#1c1c1a"; ctx.textAlign = "left"; ctx.textBaseline = "top";
-            ctx.fillText(label, mChipX + 26, mChipY + 4);
-            mChipX += mWidths[idx] + 22;
-          });
-          y += mBoxH;
-        }
-        if (hasLegend) {
-          var legends = normalizeLineLegends(sheet() ? sheet().line_legends : null);
-          y += 10;
-          var boxX = 0, boxW = W, pad = 12;
-          var rowData = data.legendUsed.map(function (entry) {
-            var isSlot = typeof entry === "string";
-            var p = isSlot ? Number(entry.charAt(0)) : entry;
-            var label = isSlot ? lineSlotLabel(entry) : lineLabel(p);
-            var comment = legends[String(p)] ? legends[String(p)] : "（例）" + LINE_LEGEND_EXAMPLES[String(p)];
-            ctx.font = "800 12px sans-serif";
-            var nameW = ctx.measureText(label).width;
-            var commentX = boxX + pad + 30 + 8 + nameW + 8;
-            ctx.font = "12px sans-serif";
-            var lines = wrapLines(ctx, comment, boxX + boxW - pad - commentX);
-            return { p: p, label: label, nameW: nameW, commentX: commentX, lines: lines, h: Math.max(18, lines.length * 18) };
-          });
-          var boxH = pad + 22 + rowData.reduce(function (a, r) { return a + r.h + 6; }, 0) - 6 + pad;
-          roundRectPath(ctx, boxX, y, boxW, boxH, 8);
-          ctx.strokeStyle = "#e3e1d8"; ctx.lineWidth = 1; ctx.stroke();
-          ctx.font = "800 13px sans-serif"; ctx.fillStyle = "#1c1c1a";
-          ctx.fillText("ラインの凡例", boxX + pad, y + pad);
-          var ry = y + pad + 24;
-          rowData.forEach(function (r) {
-            ctx.beginPath();
-            ctx.strokeStyle = lineColor(r.p, true); ctx.lineWidth = r.p === 1 ? 5 : 4; ctx.lineCap = "round";
-            ctx.moveTo(boxX + pad, ry + 9); ctx.lineTo(boxX + pad + 30, ry + 9); ctx.stroke();
-            ctx.font = "800 12px sans-serif"; ctx.fillStyle = "#1c1c1a";
-            ctx.fillText(r.label, boxX + pad + 38, ry + 2);
-            ctx.font = "12px sans-serif"; ctx.fillStyle = "#6f6f68";
-            r.lines.forEach(function (ln, i) { ctx.fillText(ln, r.commentX, ry + 2 + i * 18); });
-            ry += r.h + 6;
-          });
-          y += boxH;
+          ctx.font = "12.5px sans-serif"; ctx.fillStyle = "#1c1c1a";
+          wrapLines(ctx, data.statsText, W).forEach(function (ln) { ctx.fillText(ln, 0, y); y += 20; });
         }
         if (hasMemo) {
           y += 22;
           ctx.font = "800 15px sans-serif"; ctx.fillStyle = "#1c1c1a";
-          ctx.fillText("メモ一覧", 0, y); y += 20;
+          ctx.fillText("情報一覧", 0, y); y += 20;
           ctx.fillRect(0, y, W, 2); y += 10;
           data.memos.forEach(function (mm) {
             var top = y;
@@ -5843,8 +5879,9 @@
             var tx = 48;
             ctx.textAlign = "left"; ctx.textBaseline = "top";
             ctx.font = "800 13px sans-serif"; ctx.fillStyle = "#1c1c1a";
-            ctx.fillText(mm.name, tx, y);
-            var nameW = ctx.measureText(mm.name).width;
+            var mmName = mm.name && mm.name.trim() !== "" ? mm.name : "（名前なし）";
+            ctx.fillText(mmName, tx, y);
+            var nameW = ctx.measureText(mmName).width;
             if (mm.tags) {
               ctx.font = "11px sans-serif"; ctx.fillStyle = "#6f6f68";
               var tagText = "（" + mm.tags + "）";
@@ -5877,35 +5914,40 @@
         return arr;
       }
       var PDF_M = 17; // PDFの余白（pt。約6mm）。ページサイズは向きで変わる（printPageGeom）
-      // 図のキャンバスは、段数（世代）が多くても全体が選んだ向きのA4
-      // 1ページに収まるよう、幅・高さ両方に合わせて自動縮小し、原則
-      // 1ページに収める（はみ出し・切れなし。ページ中央に配置する）。
-      // ただし縮小しすぎて顔が判別できなくなるほど小さい場合（目安：顔が
-      // 約9pt未満）だけは、従来どおり複数ページに分割する
-      function fitChartToOnePage(canvas, layout) {
+      // 図と詳細（基準・集計）を、選んだ向きのA4 1ページに合成する。
+      // 詳細は用紙幅いっぱいに読みやすい大きさで図の下に置き、その高さと
+      // 図との間隔を差し引いた残りの範囲に図全体が収まるよう、図を
+      // 幅・高さ両方に合わせて自動縮小する。これで詳細が2ページ目に
+      // あふれず、図と同じ1ページ目に入る（はみ出し・切れなし）
+      function composePdfOnePage(chartCanvas, detailsCanvas) {
         var geom = printPageGeom();
-        var availW = geom.pdfW - PDF_M * 2, availH = geom.pdfH - PDF_M * 2;
-        var k = Math.min(availW / canvas.width, availH / canvas.height);
-        var pw = canvas.width * k, ph = canvas.height * k;
-        var facePt = printFaceSize({ photo: true }) * (pw / layout.width);
-        if (facePt < 9) return sliceCanvasToPages(canvas);
-        return [{ jpeg: jpegBytes(canvas.toDataURL("image/jpeg", 0.92)), w: canvas.width, h: canvas.height, pw: pw, ph: ph, x: (geom.pdfW - pw) / 2, yTop: (geom.pdfH - ph) / 2 }];
-      }
-      function sliceCanvasToPages(canvas) {
-        var geom = printPageGeom();
-        var availW = geom.pdfW - PDF_M * 2, availH = geom.pdfH - PDF_M * 2;
-        var bandH = Math.max(1, Math.floor(canvas.width * availH / availW));
-        var pages = [];
-        for (var y = 0; y < canvas.height; y += bandH) {
-          var h = Math.min(bandH, canvas.height - y);
-          var c = document.createElement("canvas");
-          c.width = canvas.width; c.height = h;
-          var cx = c.getContext("2d");
-          cx.fillStyle = "#ffffff"; cx.fillRect(0, 0, c.width, c.height);
-          cx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
-          pages.push({ jpeg: jpegBytes(c.toDataURL("image/jpeg", 0.92)), w: c.width, h: h, pw: availW, ph: availW * h / canvas.width });
+        var S = 4; // pt → px（A4で約288dpi相当）
+        var pageW = Math.round(geom.pdfW * S), pageH = Math.round(geom.pdfH * S);
+        var margin = PDF_M * S;
+        var availW = pageW - margin * 2, availH = pageH - margin * 2;
+        var gap = detailsCanvas ? 12 * S : 0;
+        var detH = detailsCanvas ? detailsCanvas.height * (availW / detailsCanvas.width) : 0;
+        // 詳細が極端に高い場合（メモ一覧など）でも図の場所を残すため、
+        // 詳細は印字範囲の高さの45%までに収まるよう縮小する
+        var detW = availW;
+        if (detH > availH * 0.45) {
+          var dk = (availH * 0.45) / detH;
+          detH *= dk; detW *= dk;
         }
-        return pages;
+        var chartAvailH = Math.max(40 * S, availH - detH - gap);
+        var k = Math.min(availW / chartCanvas.width, chartAvailH / chartCanvas.height);
+        var chartW = chartCanvas.width * k, chartH = chartCanvas.height * k;
+        var blockH = chartH + gap + detH;
+        var y0 = margin + Math.max(0, (availH - blockH) / 2);
+        var canvas = document.createElement("canvas");
+        canvas.width = pageW; canvas.height = pageH;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, pageW, pageH);
+        ctx.drawImage(chartCanvas, margin + (availW - chartW) / 2, y0, chartW, chartH);
+        if (detailsCanvas) {
+          ctx.drawImage(detailsCanvas, margin + (availW - detW) / 2, y0 + chartH + gap, detW, detH);
+        }
+        return [{ jpeg: jpegBytes(canvas.toDataURL("image/jpeg", 0.92)), w: canvas.width, h: canvas.height, pw: geom.pdfW, ph: geom.pdfH, x: 0, yTop: 0 }];
       }
       function assemblePdf(pages) {
         var geom = printPageGeom();
@@ -5944,10 +5986,9 @@
         data.layout.nodes.forEach(function (n) { if (n.member.photo) srcs.push(n.member.photo); });
         data.memos.forEach(function (mm) { if (mm.photo) srcs.push(mm.photo); });
         return loadPdfImages(srcs).then(function (imgMap) {
-          var pages = fitChartToOnePage(buildChartCanvasPdf(data, imgMap), data.layout);
+          var chartCanvas = buildChartCanvasPdf(data, imgMap);
           var det = buildDetailsCanvasPdf(data, imgMap);
-          if (det) pages = pages.concat(sliceCanvasToPages(det));
-          return assemblePdf(pages);
+          return assemblePdf(composePdfOnePage(chartCanvas, det));
         });
       }
       function downloadPdfBlob(blob, fname, status) {
@@ -6000,7 +6041,7 @@
         el("print-view").innerHTML = "";
         el("app").style.display = "";
       }
-      el("btn-print").addEventListener("click", openPrint);
+      el("btn-print").addEventListener("click", function () { closeMenu(); openPrint(); });
 
       // ================= ファイルに保存／ファイルから戻す（メニューの予備・控え） =================
       // 「ファイルに保存」は既存の書き出しと同じ処理を1タップで実行し、

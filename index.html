@@ -390,6 +390,40 @@
         font-size: 12px; font-weight: 800; border: 1px solid var(--border); background: var(--bg);
       }
       .line-set-actions button.danger { color: var(--accent); border-color: var(--accent); }
+      /* 先端候補ピッカー：検索＋候補リスト（その側の枝の全員から選ぶ） */
+      .line-pick-toggle {
+        margin-top: 8px; width: 100%; min-height: 44px; border-radius: 10px;
+        border: 1px solid var(--border); background: var(--bg); color: var(--text);
+        font-size: 13px; font-weight: 800; padding: 8px 12px; text-align: left;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      }
+      .line-picker { margin-top: 8px; }
+      .line-picker .f-input { margin-top: 0; }
+      .line-cand-count { margin: 6px 0 0; font-size: 11.5px; color: var(--dim); }
+      .line-cand-list {
+        margin-top: 6px; max-height: 280px; overflow-y: auto;
+        border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+      }
+      .line-cand {
+        display: block; width: 100%; text-align: left; padding: 9px 12px;
+        border: 0; border-bottom: 1px solid var(--border); background: transparent;
+        color: var(--text); min-height: 44px;
+      }
+      .line-cand:last-child { border-bottom: 0; }
+      .line-cand.on { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+      .line-cand-name { font-size: 14px; font-weight: 800; }
+      .line-cand-cur { font-size: 11px; font-weight: 800; color: var(--accent); margin-left: 6px; }
+      .line-cand-meta { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.6; color: var(--dim); }
+      .line-cand-empty { margin: 0; padding: 12px; font-size: 12.5px; color: var(--dim); line-height: 1.7; }
+      /* 人物の編集画面：この人をライン先端にする選択（第1〜第3×左右） */
+      .line-end-seg { margin-top: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .line-end-seg button {
+        min-height: 48px; border-radius: 10px; border: 1px solid var(--border);
+        background: var(--bg); color: var(--text); font-size: 12.5px; font-weight: 800;
+        padding: 7px 8px; line-height: 1.45; text-align: left;
+      }
+      .line-end-seg button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+      .line-end-seg button .le-cur { display: block; font-size: 11px; font-weight: 600; opacity: .72; }
       .legend-row { margin-top: 6px; display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 1.5; }
       .legend-swatch { flex-shrink: 0; width: 30px; height: 0; border-top: 4px solid var(--line); border-radius: 2px; }
       .legend-swatch.p1 { border-top: 5px solid var(--line1); }
@@ -1008,6 +1042,31 @@
         margin-top: 22px; padding: 12px 14px; border: 1px dashed var(--border);
         border-radius: 12px; font-size: 13px; line-height: 1.8; background: var(--surface);
       }
+      /* 秘密の質問（合言葉を忘れたときの復元用） */
+      .recovery-box {
+        margin-top: 16px; padding: 14px; border: 1.5px solid var(--border);
+        border-radius: 12px; background: var(--surface);
+        font-size: 13.5px; line-height: 1.8;
+      }
+      .recovery-box > p { margin: 0; }
+      .gate-select {
+        width: 100%; min-height: 50px; border-radius: 10px; padding: 10px 12px;
+        border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+        font-size: 16px;
+      }
+      .gate-forgot-btn {
+        width: 100%; min-height: 50px; margin-top: 14px; border-radius: 12px;
+        border: 1.5px dashed var(--navy); background: var(--surface); color: var(--text);
+        font-size: 15px; font-weight: 800; line-height: 1.4; padding: 8px 12px;
+      }
+      .recovery-found {
+        padding: 10px 12px; border-radius: 10px; font-weight: 700;
+        background: var(--accent-soft); border: 1px solid var(--border);
+      }
+      .recovery-settings { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+      .recovery-settings .gate-select, .recovery-settings .gate-input { background: var(--bg); }
+      #recovery-prompt-overlay { z-index: 80; }
+      #recovery-prompt-sheet .gate-select, #recovery-prompt-sheet .gate-input { background: var(--bg); }
       .gate-migrate p { margin: 4px 0 0; }
       #save-status.syncing .ss-dot { background: #d97706; }
       #save-status.offline { color: #b45309; }
@@ -1051,7 +1110,7 @@
         <form id="gate-form-new" class="gate-form" autocomplete="off">
           <label class="gate-label" for="gate-name">お名前</label>
           <input id="gate-name" class="gate-input" type="text" autocomplete="name" placeholder="例：山田 太郎" />
-          <p class="gate-hint">合言葉を忘れたとき、管理者があなたのデータを探せるようにするためです。</p>
+          <p class="gate-hint">合言葉を忘れたときの復元（秘密の質問）と、管理者があなたのデータを探すために使います。</p>
           <label class="gate-label" for="gate-code-new">合言葉（自分で決めてください）</label>
           <input id="gate-code-new" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="自分で決めた合言葉" />
           <p class="gate-hint"><b>4文字以上から登録できます</b>（短いほど推測されやすいので、8文字以上で数字や言葉と組み合わせるのがおすすめです）。合言葉そのものはサーバーに送られません。思いつかないときは、下の質問に答えるだけで候補を作れます。</p>
@@ -1088,16 +1147,66 @@
           </details>
           <label class="gate-label" for="gate-code-new2">合言葉（確認のため、もう一度）</label>
           <input id="gate-code-new2" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="同じ合言葉をもう一度" />
-          <p class="gate-warn"><b>決めた合言葉は必ずメモしておいてください。</b>この端末には覚えさせるので普段は入力不要ですが、機種変更やパソコンで開くときは合言葉が必要です。忘れてしまうと、データを取り戻せないことがあります。</p>
+          <div class="recovery-box" id="gate-recovery-box">
+            <p><b>秘密の質問（合言葉を忘れたときの復元用・任意）</b></p>
+            <p class="gate-hint" style="margin-top:4px">設定しておくと、合言葉を忘れても、お名前と答えで新しい合言葉に付け替えて<b>自分で復元</b>できます。<b>設定がおすすめ</b>です（あとから「メニュー」の「合言葉」でも設定・変更できます）。答えそのものは保存も送信もされず、暗号化した値だけがサーバーに保存されます。</p>
+            <label class="gate-label" for="gate-recovery-q">秘密の質問</label>
+            <select id="gate-recovery-q" class="gate-select">
+              <option value="">設定しない（あとで設定する）</option>
+              <option value="school">小学校の名前（ひらがなで）</option>
+              <option value="region">地元の地名（ひらがなで）</option>
+              <option value="food">好きな食べ物</option>
+              <option value="pet">最初に飼ったペットの名前</option>
+              <option value="word">好きな言葉</option>
+            </select>
+            <label class="gate-label" for="gate-recovery-a">答え</label>
+            <input id="gate-recovery-a" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="答えを入れてください" />
+            <p class="gate-hint">復元のときは、登録したお名前（同じ表記）と、選んだ質問の答えが必要です。空白やカタカナ・ひらがなの違いは吸収しますが、答えの言葉そのものは覚えておいてください。</p>
+          </div>
+          <p class="gate-warn"><b>決めた合言葉は必ずメモしておいてください。</b>この端末には覚えさせるので普段は入力不要ですが、機種変更やパソコンで開くときは合言葉が必要です。秘密の質問を設定しておくと、忘れたときも自分で復元できます。</p>
           <button type="submit" class="gate-submit" id="gate-submit-new">この合言葉ではじめる</button>
         </form>
 
         <form id="gate-form-existing" class="gate-form" autocomplete="off" style="display:none">
           <label class="gate-label" for="gate-code-existing">合言葉</label>
           <input id="gate-code-existing" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="決めた合言葉を入れてください" />
-          <p class="gate-hint">合言葉を忘れてしまったら、まず今まで使っていた端末でアプリを開き、「メニュー」の「合言葉」から合言葉を確認してください。それもできない場合は、管理者（配布した人）に相談してください（お名前からデータを特定して救済できる場合があります）。</p>
+          <p class="gate-hint">合言葉を忘れてしまったら、下の「合言葉を忘れた場合」から秘密の質問で復元できます。今まで使っていた端末で開ける場合は、「メニュー」の「合言葉」から合言葉の確認もできます。</p>
           <button type="submit" class="gate-submit" id="gate-submit-existing">開く</button>
         </form>
+
+        <button type="button" id="gate-forgot-toggle" class="gate-forgot-btn" aria-expanded="false" aria-controls="gate-recovery-panel">合言葉を忘れた場合（秘密の質問で復元）</button>
+        <div id="gate-recovery-panel" class="recovery-box" style="display:none">
+          <p><b>秘密の質問で復元する</b></p>
+          <p class="gate-hint" style="margin-top:4px">秘密の質問を設定済みの方は、登録したお名前・質問・答えを入れると、新しい合言葉に付け替えてそのまま開けます。</p>
+          <form id="gate-recovery-form" autocomplete="off">
+            <label class="gate-label" for="rec-name">お名前（登録したときの表記で）</label>
+            <input id="rec-name" class="gate-input" type="text" autocomplete="name" placeholder="例：山田 太郎" />
+            <label class="gate-label" for="rec-q">秘密の質問</label>
+            <select id="rec-q" class="gate-select">
+              <option value="">質問を選んでください</option>
+              <option value="school">小学校の名前（ひらがなで）</option>
+              <option value="region">地元の地名（ひらがなで）</option>
+              <option value="food">好きな食べ物</option>
+              <option value="pet">最初に飼ったペットの名前</option>
+              <option value="word">好きな言葉</option>
+            </select>
+            <label class="gate-label" for="rec-a">答え</label>
+            <input id="rec-a" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="設定した答えを入れてください" />
+            <p class="gate-hint">空白やカタカナ・ひらがな、全角・半角の違いは吸収します。</p>
+            <button type="submit" class="gate-submit" id="rec-submit">照合する</button>
+          </form>
+          <form id="gate-recovery-new-form" autocomplete="off" style="display:none">
+            <p class="recovery-found" id="rec-found"></p>
+            <label class="gate-label" for="rec-code">新しい合言葉（自分で決めてください）</label>
+            <input id="rec-code" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="新しい合言葉（4文字以上）" />
+            <label class="gate-label" for="rec-code2">新しい合言葉（確認のため、もう一度）</label>
+            <input id="rec-code2" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="同じ合言葉をもう一度" />
+            <p class="gate-hint">付け替えると、古い合言葉では開けなくなります。新しい合言葉は必ずメモしてください。</p>
+            <button type="submit" class="gate-submit" id="rec-new-submit">新しい合言葉で開く</button>
+            <button type="button" class="gate-cancel" id="rec-back">やめる（最初に戻る）</button>
+          </form>
+          <p class="gate-hint">見つからない場合は、お名前の表記（登録時と同じか）・選んだ質問・答えを確認してください。秘密の質問を設定していない場合や、答えを思い出せない場合は、管理者（配布した人）に相談してください（お名前からデータを特定して救済できる場合があります）。</p>
+        </div>
 
         <p id="gate-error" class="gate-error" role="alert" style="display:none"></p>
         <p id="gate-loading" class="gate-loading" style="display:none">読み込んでいます…</p>
@@ -1132,7 +1241,7 @@
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge">組織図アプリ（連携版） v2.49.0</span>
+          <span class="ver-badge">組織図アプリ（連携版） v2.53.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
         <nav class="path-nav" id="path-nav" aria-label="表示中の経路" style="display:none"></nav>
@@ -1279,6 +1388,11 @@
       <div class="sheet" id="help-sheet"></div>
     </div>
 
+    <!-- 秘密の質問が未設定の既存ユーザーへの案内（スキップ可能） -->
+    <div class="overlay center" id="recovery-prompt-overlay" role="dialog" aria-modal="true" aria-label="秘密の質問の設定">
+      <div class="sheet" id="recovery-prompt-sheet"></div>
+    </div>
+
     <!-- ライン凡例の編集 -->
     <div class="overlay" id="legend-overlay" role="dialog" aria-modal="true" aria-label="ライン凡例の編集">
       <div class="sheet" id="legend-sheet"></div>
@@ -1327,12 +1441,16 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.49.0";
+      var APP_VERSION = "2.53.0";
       var APP_UPDATED = "2026-12-11";
       var APP_UPDATED_LABEL = "2026年12月11日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.53.0", date: "2026年12月11日", note: "秘密の質問で自分で復元できるようにしました。初回登録時（任意・おすすめ）や「メニュー」の「合言葉」から、秘密の質問（小学校の名前／地元の地名／好きな食べ物／最初に飼ったペットの名前／好きな言葉）と答えを設定でき、既存の方で未設定の場合は開いたときに設定を案内します（スキップ可能）。合言葉を忘れたときは、最初の画面の「合言葉を忘れた場合」から、お名前・質問・答えで照合して新しい合言葉に付け替え、そのまま開けます。答えそのものは端末にもサーバーにも保存されず、暗号化した値（ハッシュ）だけがサーバーに保存されます。空白やカタカナ・ひらがな、全角・半角の違いは吸収します（既存データの保存キーとファイル形式はそのままです）" },
+        { version: "2.52.0", date: "2026年12月11日", note: "シート設定の初期値を「集計方法：自動計算」「集計の表示：表示する」「段数の表示：表示する」にそろえました（新規シートの初期値で、既存シートで変更済みの設定はそのまま維持されます）。誤って押すと合言葉を入力し直すまで開けなくなる「この端末で合言葉を忘れる」ボタンを削除し（切り替えは「別の合言葉に切り替える」でできます）、「使い方・引き継ぎ・共有」に「合言葉を忘れた場合」の節を作って対処手順を明記しました（データとファイル形式はそのままです）" },
+        { version: "2.51.0", date: "2026年12月11日", note: "段数の表示をメインの人基準に換算できるようにしました。段数を手入力した人は図のノードに「○段目」と表示され（画面・印刷・PDF共通）、メインの人に段数が入力されているときはメインの人を1段目として換算して表示します（例：メインが2段目の人なら、その配下で3段目と入力した人は2段目と表示。メインの人より上の人は段数を表示しません）。メイン未選択、またはメインの人に段数が無いときは入力値そのまま表示します。段数の入力値自体とファイル形式はそのままです" },
+        { version: "2.50.0", date: "2026年12月11日", note: "ライン先端の選び方を改善しました。ライン設定では、メインの人から見てその側（左／右）の枝にいる全員（左の枝の先で右チームの人なども含む）と中央の人の中から、名前・肩書き・紹介者で検索して選べます。また、人物の編集画面からも、その人を第1〜第3ライン左／右の先端に設定・解除できるようにしました（データとファイル形式はそのままです）" },
         { version: "2.49.0", date: "2026年12月11日", note: "ファイル保存を強化しました。アプリの中の画面（LINE・Museアプリ内など）で保存先を選ぶ画面が出ないときは、共有シート（「ファイル」「ドライブ」などへ）→ダウンロード→データのコピーの順に案内し、成功・失敗・キャンセルを必ず画面に出すようにしました（データとファイル形式はそのままです）" },
         { version: "2.47.0", date: "2026年12月10日", note: "画面をメニュー方式にしました。常時表示はシート名・表示フィルタ・「＋ 人を追加」・「印刷・PDF」・保存状態と「メニュー」だけにし、集計・凡例・ライン設定・合言葉・使い方・予備・控え・表示テーマ・シート管理は「メニュー」から開くようにし、表示フィルタは現在の選択だけ出す折りたたみにして、図の表示領域を広くしました（機能とデータはそのままです）" },
         { version: "2.46.0", date: "2026年12月10日", note: "説明文と項目を整理しました。保存データとファイル保存は「予備・控え（保存データ／ファイル）」にまとめ、使い方と更新履歴を短くしました（機能とデータはそのままです）" },
@@ -1426,6 +1544,7 @@
         });
         return out;
       }
+      // 新規シートの初期値：集計方法＝自動計算、集計の表示＝表示する、段数の表示＝表示する
       function newSheet(name) { return { id: genSheetId(), name: name, members: [], nextId: 1, line_legends: normalizeLineLegends(null), line_ends: {}, tally_mode: "auto", show_stats: true, show_depth: true }; }
       var state = { version: DATA_VERSION, sheets: [], activeSheetId: null };
       (function initSheets() {
@@ -1483,7 +1602,8 @@
           nextId: Math.max(typeof s.nextId === "number" ? s.nextId : 1, maxId + 1),
           line_legends: normalizeLineLegends(s.line_legends),
           line_ends: lineEnds,
-          // シート全体の設定：集計方法（auto=全ポジションから計算／manual=基準の人の入力値）と、上部の集計表示の有無
+          // シート全体の設定。既存シートで変更済みの値（手入力／表示しない）はそのまま維持し、
+          // 設定が無いシートだけ初期値（自動計算／集計を表示する／段数を表示する）にする
           tally_mode: s.tally_mode === "manual" ? "manual" : "auto",
           show_stats: s.show_stats === false ? false : true,
           show_depth: s.show_depth === false ? false : true
@@ -2109,11 +2229,31 @@
       }
       // 段数：自動計算はしない。手入力の段数上書き（depth_override）がある
       // メンバーだけが対象で、その値だけを表示する。入力していないメンバーは
-      // このマップに含まれず、画面・印刷・PDFのどこにも段数は表示されない
+      // このマップに含まれず、画面・印刷・PDFのどこにも段数は表示されない。
+      // メインの人が設定されていて、その人に段数が入力されているときは、
+      // メインの人を1段目として換算して表示する
+      // （表示段数 ＝ 本人の段数 − メインの人の段数 ＋ 1）。
+      // 換算結果が1未満になる人（メインの人より上）は表示しない。
+      // メイン未選択、またはメインの人に段数が無いときは入力値そのまま。
+      // これは表示だけの換算で、保存データの入力値は変更しない。
+      // 画面・印刷・PDF・レイアウト見積もりはすべてこのマップを使うため、
+      // 換算は全表示に共通して反映される
       function depthMap(members) {
         var out = new Map();
+        var mainDepth = null;
+        if (typeof mainId !== "undefined" && mainId != null) {
+          for (var i = 0; i < members.length; i++) {
+            if (members[i].id === mainId && typeof members[i].depth_override === "number" && isFinite(members[i].depth_override)) {
+              mainDepth = members[i].depth_override;
+              break;
+            }
+          }
+        }
         members.forEach(function (m) {
-          if (typeof m.depth_override === "number" && isFinite(m.depth_override)) out.set(m.id, m.depth_override);
+          if (typeof m.depth_override !== "number" || !isFinite(m.depth_override)) return;
+          var shown = mainDepth == null ? m.depth_override : m.depth_override - mainDepth + 1;
+          if (mainDepth != null && shown < 1) return;
+          out.set(m.id, shown);
         });
         return out;
       }
@@ -2775,7 +2915,7 @@
             "入力は<b>サーバーに自動で保存されます</b>。LINE・ブラウザ・パソコン・機種変更後でも、同じ合言葉で開けば同じデータと写真が出ます。" +
             "配布版で「ファイルに保存」したファイルを、「メニュー」の「予備・控え（保存データ／ファイル）」を開いて「ファイルから戻す」で選んでください。読み込んだ内容はそのままサーバーに保存されます。</div>" +
             '<div class="empty-note recovery"><b>前に入力したのに、空っぽに見えるとき</b>' +
-            "合言葉が前回と違う可能性があります。設定画面（「メニュー」の「合言葉」）で今の合言葉を確認し、<b>いつもの合言葉</b>で開き直してください（「別の合言葉に切り替える」）。合言葉を忘れてしまったら、今まで使っていた端末の設定画面で確認するか、管理者（配布した人）に相談してください。バックアップのJSONファイルがある場合は、下のボタンから読み込めば復元できます。" +
+            "合言葉が前回と違う可能性があります。設定画面（「メニュー」の「合言葉」）で今の合言葉を確認し、<b>いつもの合言葉</b>で開き直してください（「別の合言葉に切り替える」）。合言葉を忘れてしまったら、最初の画面の「合言葉を忘れた場合」から秘密の質問で復元するか、今まで使っていた端末の設定画面で確認するか、管理者（配布した人）に相談してください。バックアップのJSONファイルがある場合は、下のボタンから読み込めば復元できます。" +
             '<br/><label class="rec-btn" for="import-file">バックアップを読み込む</label></div>' +
             "</div>";
           el("empty-add").addEventListener("click", function () { openForm({ kind: "add", parentId: null }); });
@@ -2935,8 +3075,100 @@
       // ラインごとに先端（末端）の人を1人選ぶ。選んだ人から上へ紹介者を
       // たどり、シートのトップまでの経路全体がそのラインになる。
       // 変更は選んだ時点で保存され、図にすぐ反映される。
-      function openLineSettings() { paintLineSettings(); el("line-overlay").classList.add("show"); }
+      //
+      // 先端の候補は「その人のチーム選択（実効チーム）」では絞らない。
+      // メインの人（基準の人）から見て、その側（左／右）の枝にいる全員を
+      // 候補にする。左の枝の先にいて右チームになっている人（左の先の右の人）
+      // も、左側の先端として選べる。中央（メインの真下）・メインより上・
+      // メインの配下以外の人は、左右どちらの候補にも出す。
+      // 反対側の枝の人を先端にしたいときは、その人の編集画面から設定できる
+      // （編集画面では位置に関係なく第1〜第3×左右のどれにも設定できる）。
+      function openLineSettings() { linePickerOpen = { slot: null, query: "" }; paintLineSettings(); el("line-overlay").classList.add("show"); }
       function closeLineSettings() { el("line-overlay").classList.remove("show"); }
+      // 開いている候補ピッカー（スロットと検索文字）。再描画しても開いたままにする
+      var linePickerOpen = { slot: null, query: "" };
+      // メインの人（基準の人）と、その人から見た左右の枝の判定
+      function branchContext(members) {
+        var base = baselineMember(members);
+        var sides = base ? sidesFromMain(members, base) : {};
+        var baseAncestors = new Set();
+        if (base) ancestorPath(members, base.id).forEach(function (x) { if (x.id !== base.id) baseAncestors.add(x.id); });
+        return { base: base, sides: sides, baseAncestors: baseAncestors };
+      }
+      // その人が図のどこにいるかの説明（候補リストと編集画面で共用）
+      function memberPositionLabel(members, m, ctx) {
+        ctx = ctx || branchContext(members);
+        var parts = [];
+        if (ctx.base && m.id === ctx.base.id) {
+          parts.push(mainId === m.id ? "メインの人（基準）" : "トップ（基準）");
+        } else if (ctx.sides[m.id] === "left") {
+          parts.push("メインから見て左の枝");
+        } else if (ctx.sides[m.id] === "right") {
+          parts.push("メインから見て右の枝");
+        } else if (Object.prototype.hasOwnProperty.call(ctx.sides, m.id)) {
+          parts.push("メインの真下（中央）");
+        } else if (ctx.baseAncestors.has(m.id)) {
+          parts.push("メインより上");
+        } else if (ctx.base) {
+          parts.push("メインの配下以外");
+        }
+        var eff = effectiveTeam(members, m.id);
+        if (eff) parts.push(teamLabel(eff));
+        var parent = m.parent_id != null ? members.filter(function (x) { return x.id === m.parent_id; })[0] : null;
+        parts.push(parent ? "紹介者：" + displayName(parent) + "さん" : "トップ");
+        return parts.join(" ・ ");
+      }
+      // その側（"L"／"R"）の先端候補：その側の枝の全員＋中央・メインより上・
+      // 配下以外の人＋現在の先端の人。並びは組織図の上から下への順（深さ優先）
+      function lineEndCandidates(members, side, currentEndId) {
+        var ctx = branchContext(members);
+        var want = side === "L" ? "left" : "right";
+        var order = new Map();
+        var seq = 0;
+        (function walk(nodes) {
+          nodes.forEach(function (n) { order.set(n.member.id, seq++); walk(n.children); });
+        })(buildForest(members));
+        return members.filter(function (mm) {
+          if (currentEndId != null && mm.id === currentEndId) return true;
+          if (ctx.base && mm.id === ctx.base.id) return true;
+          var s = ctx.sides[mm.id];
+          return s === want || s === "" || s == null;
+        }).sort(function (a, b) {
+          return (order.has(a.id) ? order.get(a.id) : 1e9) - (order.has(b.id) ? order.get(b.id) : 1e9);
+        });
+      }
+      // 検索用の文字そろえ：空白を除き、カタカナをひらがなに寄せる
+      function searchFold(s) {
+        return String(s == null ? "" : s).toLowerCase().replace(/[\s　]+/g, "")
+          .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+      }
+      function lineCandidateListHTML(slot, query) {
+        var members = sheet().members;
+        var side = slot.charAt(1);
+        var endId = sheet().line_ends ? sheet().line_ends[slot] : null;
+        var ctx = branchContext(members);
+        var q = searchFold(query);
+        var cands = lineEndCandidates(members, side, endId).filter(function (mm) {
+          if (!q) return true;
+          var parent = mm.parent_id != null ? members.filter(function (x) { return x.id === mm.parent_id; })[0] : null;
+          var hay = searchFold(displayName(mm) + " " + (mm.title || "") + " " + memberTypeLabel(mm) + " " +
+            (parent ? displayName(parent) : "") + " " + memberPositionLabel(members, mm, ctx));
+          return hay.indexOf(q) !== -1;
+        });
+        if (!cands.length) {
+          return '<p class="line-cand-empty">「' + esc(query) + '」に合う候補がいません。検索の文字を減らすか、消して全員から選んでください。</p>';
+        }
+        return cands.map(function (mm) {
+          var isCur = endId != null && mm.id === endId;
+          return '<button type="button" class="line-cand' + (isCur ? " on" : "") + '" data-line-choose="' + slot +
+            '" data-member-id="' + mm.id + '" aria-pressed="' + isCur + '">' +
+            '<span class="line-cand-name">' + esc(displayName(mm)) + "</span>" +
+            (mm.title ? '<span class="badge title"' + titleBadgeStyleAttr(mm, "font-size:11px;padding:2px 8px;margin-left:6px") + ">" + esc(mm.title) + "</span>" : "") +
+            (isCur ? '<span class="line-cand-cur">現在の先端</span>' : "") +
+            '<span class="line-cand-meta">' + esc(memberTypeLabel(mm)) + " ・ " + esc(memberPositionLabel(members, mm, ctx)) + "</span>" +
+            "</button>";
+        }).join("");
+      }
       // ライン設定の中身（第1〜第3ライン×左右の先端選択）は、モーダルと
       // メニュー内のライン設定パネルで共用する。idPrefix でIDの重複を避ける
       function lineSettingsRowsHTML(idPrefix) {
@@ -2958,7 +3190,10 @@
             var pathSet = paths[slot] || null;
             var meta;
             if (endMember && pathSet) {
-              meta = "先端：" + esc(displayName(endMember)) + "さん ・ 経路 " + pathSet.size + "人（トップまで）";
+              meta = "先端：" + esc(displayName(endMember)) + "さん" +
+                (endMember.title ? "（" + esc(endMember.title) + "）" : "") +
+                " ・ " + esc(memberPositionLabel(members, endMember)) +
+                " ・ 経路 " + pathSet.size + "人（トップまで）";
               var overlaps = [];
               LINE_SLOTS.forEach(function (os) {
                 if (os === slot || !paths[os]) return;
@@ -2970,20 +3205,22 @@
             } else {
               meta = "未設定（このラインはまだありません）";
             }
-            // 先端の候補は、その側の実効チームの人と左／右未定の人。
-            // 現在の先端の人は、チームが変わっていても必ず候補に含める
-            var cands = members.filter(function (mm) {
-              var t = effectiveTeam(members, mm.id);
-              return side === "L" ? (t === "left" || t === "") : (t === "right" || t === "");
-            });
-            if (endMember && !cands.some(function (mm) { return mm.id === endMember.id; })) cands.push(endMember);
+            var candCount = lineEndCandidates(members, side, endId != null ? endId : null).length;
+            var isOpen = linePickerOpen.slot === slot;
             html += '<p class="line-set-meta" style="margin-top:12px"><b>' + sideName + '側</b>　' + meta + "</p>" +
-              '<label class="f-label" for="' + idPrefix + slot + '" style="margin-top:6px">' + sideName + '側の先端の人</label>' +
-              '<select class="f-input" id="' + idPrefix + slot + '" data-line-end="' + slot + '">' +
-              '<option value="">未設定（ラインなし）</option>' +
-              cands.map(function (mm) {
-                return '<option value="' + mm.id + '"' + (endMember && mm.id === endMember.id ? " selected" : "") + ">" + esc(displayName(mm)) + (mm.title ? "（" + esc(mm.title) + "）" : "") + "</option>";
-              }).join("") + "</select>" +
+              '<button type="button" class="line-pick-toggle" data-line-pick="' + slot + '" aria-expanded="' + isOpen + '">' +
+              "<span>" + sideName + "側の先端の人を" + (endMember ? "変更する" : "選ぶ") +
+              "（" + sideName + "の枝の全員ほか " + candCount + "人から）</span>" +
+              '<span aria-hidden="true">' + (isOpen ? "▴" : "▾") + "</span></button>" +
+              (isOpen
+                ? '<div class="line-picker">' +
+                  '<label class="f-label" for="' + idPrefix + slot + '-search" style="margin-top:8px">' + sideName + '側の先端の人を検索</label>' +
+                  '<input class="f-input" id="' + idPrefix + slot + '-search" type="search" data-line-search="' + slot +
+                  '" placeholder="名前・肩書き・紹介者で検索" value="' + esc(linePickerOpen.query) + '" />' +
+                  '<p class="line-cand-count">候補は、メインの人から見て' + sideName + 'の枝にいる全員と、中央・メインより上の人です（その人の左／右チームは関係ありません）。反対側の枝の人は、その人の編集画面から先端に設定できます。</p>' +
+                  '<div class="line-cand-list" data-line-list="' + slot + '">' + lineCandidateListHTML(slot, linePickerOpen.query) + "</div>" +
+                  "</div>"
+                : "") +
               (endMember ? '<div class="line-set-actions"><button type="button" class="danger" data-line-clear="' + slot + '">このライン（' + sideName + '側）を解除する</button></div>' : "");
           });
           html += "</div>";
@@ -2991,16 +3228,40 @@
         return html;
       }
       function attachLineSettingsHandlers(container, repaint) {
-        container.querySelectorAll("[data-line-end]").forEach(function (sel) {
-          sel.addEventListener("change", function () {
-            var p = sel.getAttribute("data-line-end");
+        container.querySelectorAll("[data-line-pick]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var slot = b.getAttribute("data-line-pick");
+            if (linePickerOpen.slot === slot) { linePickerOpen.slot = null; linePickerOpen.query = ""; }
+            else { linePickerOpen.slot = slot; linePickerOpen.query = ""; }
+            repaint();
+          });
+        });
+        container.querySelectorAll("[data-line-search]").forEach(function (input) {
+          input.addEventListener("input", function () {
+            var slot = input.getAttribute("data-line-search");
+            linePickerOpen.slot = slot;
+            linePickerOpen.query = input.value;
+            var list = container.querySelector('[data-line-list="' + slot + '"]');
+            if (list) list.innerHTML = lineCandidateListHTML(slot, input.value);
+          });
+        });
+        // 候補リストは検索で中身だけ差し替わるため、クリックは委譲で受ける
+        container.querySelectorAll("[data-line-list]").forEach(function (list) {
+          list.addEventListener("click", function (e) {
+            var b = e.target.closest ? e.target.closest("[data-line-choose]") : null;
+            if (!b || !list.contains(b)) return;
+            var slot = b.getAttribute("data-line-choose");
+            var memberId = Number(b.getAttribute("data-member-id"));
+            var member = byId(memberId);
+            if (!member) return;
             snapshot();
             if (!sheet().line_ends) sheet().line_ends = {};
-            if (sel.value === "") delete sheet().line_ends[p];
-            else sheet().line_ends[p] = Number(sel.value);
+            sheet().line_ends[slot] = memberId;
+            linePickerOpen.slot = slot;
             saveState();
             repaint();
             render();
+            showToast(lineSlotLabel(slot) + "の先端を" + displayName(member) + "さんに設定しました。", 4000);
           });
         });
         container.querySelectorAll("[data-line-clear]").forEach(function (b) {
@@ -3015,7 +3276,7 @@
       }
       function paintLineSettings() {
         var html = '<div class="grab"></div><h2>ライン設定</h2>' +
-          '<p class="lead">ラインごとに、左側と右側で別々に先端（末端）の人を選べます（第1〜第3ライン×左右で最大6本）。選んだ人から上へ紹介者をたどり、シートのトップ（自分）までの経路全体が、そのラインとして自動でつながります。先端の候補には、その側のチームの人と、左／右が未定の人が出ます。ライン同士が重なる区間は、優先順位の高いライン（第1＞第2＞第3）の色で表示されます。先端の人の変更と、ラインの解除（クリア）もここからできます。</p>' +
+          '<p class="lead">ラインごとに、左側と右側で別々に先端（末端）の人を選べます（第1〜第3ライン×左右で最大6本）。選んだ人から上へ紹介者をたどり、シートのトップ（自分）までの経路全体が、そのラインとして自動でつながります。先端の候補は、メインの人から見てその側（左／右）の枝にいる全員と、中央・メインより上の人です。その人の左／右チームは関係ないので、左の枝の先で右チームの人も左側の先端に選べます。候補は名前・肩書き・紹介者で検索できます。反対側の枝の人を先端にしたいときは、その人の編集画面から設定してください。ライン同士が重なる区間は、優先順位の高いライン（第1＞第2＞第3）の色で表示されます。</p>' +
           lineSettingsRowsHTML("line-end-") +
           '<div class="btn-row"><button type="button" class="btn-cancel" id="line-comment">凡例のコメントを編集</button>' +
           '<button type="button" class="btn-save" id="line-close">閉じる</button></div>';
@@ -3030,7 +3291,7 @@
         var box = el("line-settings-panel");
         if (!box) return;
         box.innerHTML = '<div class="line-set-panel">' +
-          '<p class="lead">ラインごとに、左側と右側で別々に先端（末端）の人を選べます（第1〜第3ライン×左右で最大6本）。選ぶと、その人からトップまでの経路全体がそのラインになります。ライン同士が重なっても大丈夫で、表示は優先順位の高いライン（第1＞第2＞第3）の色が優先されます。</p>' +
+          '<p class="lead">ラインごとに、左側と右側で別々に先端（末端）の人を選べます（第1〜第3ライン×左右で最大6本）。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。選ぶと、その人からトップまでの経路全体がそのラインになります。ライン同士が重なっても大丈夫で、表示は優先順位の高いライン（第1＞第2＞第3）の色が優先されます。</p>' +
           lineSettingsRowsHTML("ils-end-") +
           '<div class="line-legend-actions"><button type="button" id="ils-comment">凡例のコメントを編集</button></div>' +
           "</div>";
@@ -3050,7 +3311,7 @@
         el("scroll").scrollTo({ left: 0, top: 0 });
       }
       // メインの人（集計の基準）の設定・解除。図の表示範囲・ズーム・
-      // スクロール位置は変えず、上の集計だけを切り替える
+      // スクロール位置は変えず、上の集計と段数の表示換算だけを切り替える
       function setMain(id) {
         mainId = id;
         confirmDelete = false;
@@ -3262,7 +3523,7 @@
           (panelLines.length
             ? "<b>" + esc(linesText(panelLines)) + "通過</b>" + (panelEnds.length ? "（" + panelEnds.map(function (slot) { return lineSlotLabel(slot) + "の先端"; }).join("・") + "）" : "")
             : "どのラインにも入っていません") +
-          "<br/>ラインは「ライン設定」で先端の人を選ぶと、その人からトップまでの経路が自動でつながります。</p>" +
+          "<br/>ラインは「ライン設定」で先端の人を選ぶか、「編集する」画面でこの人を先端に設定すると、その人からトップまでの経路が自動でつながります。</p>" +
           '<button type="button" class="btn-act" id="act-lines" style="width:100%;margin-top:8px">ライン設定を開く</button>' + deleteHtml;
 
         panel.className = "show";
@@ -3499,6 +3760,39 @@
       var formState = null; // { mode, team, pendingPhoto(dataUrl|null), photoRemoved, previewUrl }
       var TITLE_SUGGESTIONS = ["One", "PM", "GM", "ECM", "DCM", "PDCM", "50"];
 
+      // 人物の編集画面の「ライン先端」選択。位置（左の枝／右の枝／中央）や
+      // チームに関係なく、第1〜第3ライン×左右のどれの先端にも設定できる。
+      // 選択は保存ボタンを押したときに line_ends へ反映する（キャンセルでは変わらない）
+      function formLineEndHTML(editing) {
+        if (!editing) {
+          return '<span class="f-label">ライン先端</span>' +
+            '<p class="f-note">ライン（第1＝赤の太線／第2＝青／第3＝緑）の先端は、追加したあと、その人の編集画面か「メニュー」の「ライン設定」で設定できます。先端の人からトップまでの経路全体が自動でそのラインになります。</p>';
+        }
+        var ends = sheet().line_ends || {};
+        var btns = LINE_SLOTS.map(function (slot) {
+          var curId = ends[slot];
+          var cur = curId != null ? byId(curId) : null;
+          var on = formState && formState.lineEndSlots.indexOf(slot) !== -1;
+          var curText = cur && cur.id === editing.id ? "現在：この人が先端です"
+            : cur ? "現在：" + displayName(cur) + "さんが先端です"
+            : "現在：未設定です";
+          return '<button type="button" data-line-end-slot="' + slot + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : "") + ">" +
+            "この人を" + lineSlotLabel(slot) + "の先端にする" +
+            '<span class="le-cur">' + esc(curText) + "</span></button>";
+        }).join("");
+        return '<span class="f-label">ライン先端（この人を先端にする）</span>' +
+          '<p class="f-note">この人は「' + esc(memberPositionLabel(sheet().members, editing)) + '」です。位置や左／右チームに関係なく、どのラインの先端にも設定できます。タップで選び、「保存する」を押すと反映されます。もう一度タップすると解除の予約になります。他の人が先端になっているラインを選ぶと、そのラインの先端はこの人に変わります。先端の人からトップまでの経路全体が自動でそのラインになり、重なる区間は優先順位の高いライン（第1＞第2＞第3）の色で表示されます。各ラインの意味は、「メニュー」の「凡例」の「ラインの凡例」で編集できます。</p>' +
+          '<div class="line-end-seg" role="group" aria-label="この人をライン先端にする">' + btns + "</div>";
+      }
+      function paintLineEndSeg() {
+        if (!formState) return;
+        el("form-sheet").querySelectorAll("[data-line-end-slot]").forEach(function (b) {
+          var on = formState.lineEndSlots.indexOf(b.getAttribute("data-line-end-slot")) !== -1;
+          b.className = on ? "on" : "";
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+
       function openForm(mode) {
         var editing = mode.kind === "edit" ? mode.member : null;
         var aboveTarget = mode.kind === "above" ? mode.target : null;
@@ -3514,6 +3808,8 @@
           teamWithDesc: true,
           titleTab: initTitleTab,
           memberType: editing ? memberTypeOf(editing) : "P",
+          // この人を先端にするライン（第1〜第3×左右）。保存時に line_ends へ反映する
+          lineEndSlots: editing ? LINE_SLOTS.filter(function (slot) { return sheet().line_ends && sheet().line_ends[slot] === editing.id; }) : [],
           manualLeft: editing ? manualPointValue(editing.manual_left_points) : 0,
           manualRight: editing ? manualPointValue(editing.manual_right_points) : 0,
           pendingPhoto: null,
@@ -3617,10 +3913,9 @@
 
           '<label class="f-label" for="f-depth">段数（任意・手入力）</label>' +
           '<input class="f-input" id="f-depth" type="text" inputmode="numeric" placeholder="空欄なら段数は表示されません" value="' + (editing && editing.depth_override != null ? editing.depth_override : "") + '" />' +
-          '<p class="f-note">段数は自動計算しません。ここに入力した人だけに、その段数が表示されます（画面・印刷・PDF共通）。空欄の人には段数は一切表示されません。</p>' +
+          '<p class="f-note">段数は自動計算しません。ここに入力した人だけに、その段数が表示されます（画面・印刷・PDF共通）。空欄の人には段数は一切表示されません。メインの人に段数が入力されているときは、メインの人を1段目として換算して表示します（例：メインが2段目の人なら、その配下で3段目と入力した人は2段目と表示）。メインの人より上の人は段数が表示されません。換算は表示だけで、ここに入力した値自体は変わりません。</p>' +
 
-          '<span class="f-label">ラインについて</span>' +
-          '<p class="f-note">ライン（第1＝赤の太線／第2＝青／第3＝緑）は、メンバーごとには設定しません。「メニュー」の「ライン設定」で各ラインの左側・右側それぞれの先端（末端）の人を選ぶと、その人からトップまでの経路全体が自動でそのラインになります。複数のラインが重なる区間は、優先順位の高いラインの色で表示されます。各ラインの意味は、「メニュー」の「凡例」の「ラインの凡例」で編集できます。</p>' +
+          formLineEndHTML(editing) +
 
           '<p class="form-error" id="f-error" role="alert"></p>' +
           '<div class="btn-row"><button type="button" class="btn-cancel" id="f-cancel">キャンセル</button>' +
@@ -3667,6 +3962,17 @@
             formState.titleTab = "";
             paintTitleSeg();
           }
+        });
+        // ライン先端：タップでこの人を先端にする／解除するを切り替える
+        // （実際の line_ends への反映は保存時。キャンセルでは変わらない）
+        el("form-sheet").querySelectorAll("[data-line-end-slot]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var slot = b.getAttribute("data-line-end-slot");
+            var i = formState.lineEndSlots.indexOf(slot);
+            if (i === -1) formState.lineEndSlots.push(slot);
+            else formState.lineEndSlots.splice(i, 1);
+            paintLineEndSeg();
+          });
         });
         el("f-pick").addEventListener("click", function () { el("f-file").click(); });
         el("f-file").addEventListener("change", function (e) {
@@ -3841,6 +4147,15 @@
           editing.manual_right_points = manualRightValue;
           editing.depth_override = depthValue;
           editing.photo = photo;
+          // ライン先端の選択を line_ends へ反映する（形式は従来どおり
+          // "1L"〜"3R" → 先端メンバーID。選んだスロットはこの人が先端になり、
+          // 外したスロットは、この人が先端だった場合だけ解除する。
+          // 他の人が先端のスロットは触らない）
+          if (!sheet().line_ends) sheet().line_ends = {};
+          LINE_SLOTS.forEach(function (slot) {
+            if (formState.lineEndSlots.indexOf(slot) !== -1) sheet().line_ends[slot] = editing.id;
+            else if (sheet().line_ends[slot] === editing.id) delete sheet().line_ends[slot];
+          });
           newId = editing.id;
         } else if (aboveTarget) {
           newId = sheet().nextId++;
@@ -3958,7 +4273,7 @@
           '<button type="button" data-sheet-depth="show"' + (cur.show_depth !== false ? ' class="on"' : "") + '>表示する</button>' +
           '<button type="button" data-sheet-depth="hide"' + (cur.show_depth === false ? ' class="on"' : "") + '>表示しない</button>' +
           "</div>" +
-          '<p class="f-note">段数は自動計算しません。「表示する」にしても、編集画面で段数を手入力したメンバーだけに、その段数が小さく表示されます。手入力していないメンバーには段数は出ません。画面と印刷・PDFの両方とも同じ扱いです。</p>' +
+          '<p class="f-note">段数は自動計算しません。「表示する」にしても、編集画面で段数を手入力したメンバーだけに、その段数が小さく表示されます。手入力していないメンバーには段数は出ません。メインの人に段数が入力されているときは、メインの人を1段目として換算して表示し、メインの人より上の人は表示されません（入力値自体は変わりません）。画面と印刷・PDFの両方とも同じ扱いです。</p>' +
           "</div>";
         state.sheets.forEach(function (s) {
           var active = s.id === state.activeSheetId;
@@ -4669,7 +4984,7 @@
 
         '<div class="help-sec code-settings" id="help-code-settings"><h3>合言葉と連携（設定）</h3>' +
         "<p>この組織図はサーバーに保存されています。<b>合言葉はこの端末に覚えさせているので、普段は入力不要です。</b>機種変更やパソコンで開くときは合言葉が必要です。LINE・ブラウザ・パソコンのどこでも、同じ合言葉で同じデータと写真が出ます。</p>" +
-        "<p>お名前：<b>" + esc(ownerName || "（未登録）") + "</b>（合言葉を忘れたとき、管理者があなたのデータを探すためのものです）</p>" +
+        "<p>お名前：<b>" + esc(ownerName || "（未登録）") + "</b>（合言葉を忘れたときの復元と、管理者があなたのデータを探すために使います）</p>" +
         '<div class="code-row"><input id="help-owner-input" class="gate-input" style="flex:1 1 180px;min-height:44px;font-size:15px" type="text" value="' + esc(ownerName || "") + '" placeholder="お名前" aria-label="お名前" />' +
         '<button type="button" id="help-owner-save" style="min-height:44px;border-radius:10px;padding:8px 16px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-weight:800">お名前を変更する</button></div>' +
         '<div class="data-btns">' +
@@ -4677,9 +4992,27 @@
         '<div id="help-code-value" class="code-value" style="display:none"></div>' +
         '<button type="button" id="help-copy-code" style="display:none">合言葉をコピーする</button>' +
         '<button type="button" id="help-switch-code">別の合言葉に切り替える</button>' +
-        '<span id="help-forget-slot"><button type="button" id="help-forget-code">この端末で合言葉を忘れる</button></span>' +
         "</div>" +
-        "<p><b>合言葉を忘れてしまったら</b>、まず今まで使っていた端末でこの設定を開き、「合言葉を表示する」で確認してください。それもできない場合は、管理者（配布した人）に相談してください（お名前からデータを特定して救済できる場合があります）。</p></div>" +
+        '<div class="recovery-settings" id="help-recovery-settings">' +
+        "<h3>秘密の質問（合言葉を忘れたときの復元用）</h3>" +
+        '<p id="help-recovery-status">' + recoveryStatusHtml() + "</p>" +
+        "<p>設定しておくと、合言葉を忘れても、最初の画面の「合言葉を忘れた場合」から、お名前と答えで新しい合言葉に付け替えて自分で復元できます。答えそのものは保存も送信もされず、暗号化した値だけがサーバーに保存されます。設定はサーバーへの保存が完了して有効になります（画面上の保存状態をご確認ください）。</p>" +
+        '<label class="gate-label" for="help-recovery-q">秘密の質問</label>' +
+        '<select id="help-recovery-q" class="gate-select">' + recoveryOptionsHtml("質問を選んでください") + "</select>" +
+        '<label class="gate-label" for="help-recovery-a">答え</label>' +
+        '<input id="help-recovery-a" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="答えを入れてください" />' +
+        '<p id="help-recovery-error" class="qa-error" role="alert" style="display:none"></p>' +
+        '<div class="data-btns"><button type="button" id="help-recovery-save">' + (recoveryHash ? "秘密の質問を変更する" : "秘密の質問を設定する") + "</button></div>" +
+        "<p>復元のときは、登録したお名前（同じ表記）と答えが必要です。空白やカタカナ・ひらがな、全角・半角の違いは吸収します。<b>お名前を変更したときは、秘密の質問も設定し直してください。</b></p>" +
+        "</div></div>" +
+
+        '<div class="help-sec" id="help-forgot-code"><h3>合言葉を忘れた場合</h3>' +
+        "<ol>" +
+        "<li><b>秘密の質問を設定済みの場合（まずこちら）：</b>最初の画面で「合言葉を忘れた場合（秘密の質問で復元）」を開き、登録したお名前・質問・答えを入れると、新しい合言葉に付け替えてそのまま開けます（古い合言葉では開けなくなります）。</li>" +
+        "<li>今まで使っていた端末で開ける場合は、この画面（「使い方・引き継ぎ・共有」の「合言葉と連携（設定）」）の「合言葉を表示する」で確認してください。</li>" +
+        "<li>秘密の質問が未設定の場合や、答えを思い出せない場合は、管理者（配布した人）に相談してください。登録したお名前からデータを特定して、新しい合言葉に付け替えて復元できる場合があります。</li>" +
+        "</ol>" +
+        "<p>データ自体はサーバーに残っています。秘密の質問は上の「秘密の質問（合言葉を忘れたときの復元用）」からいつでも設定・変更できます。別の合言葉で開きたいときは、上の「別の合言葉に切り替える」を使ってください。</p></div>" +
 
         '<div class="backup-callout"><h3>保存・引き継ぎ・バックアップ</h3>' +
         "<p><b>普段の保存はサーバーへの自動保存です。</b>画面の上に「サーバーに保存済み 時刻」と出ます。「保存中…」は送信中、「オフラインのため端末に保持中」のときは、接続が戻ると自動で保存されます。合言葉そのものはサーバーに送られません（ハッシュ化した値だけを使います）。</p>" +
@@ -4704,7 +5037,7 @@
         "<li>「＋ 人を追加」でトップの人を登録し、人をタップしてその下への追加・写真・メモの編集をします。</li>" +
         "<li>「この先だけ表示」で、その人から先だけに図を絞れます（集計の基準＝メインの人とは別の操作です）。</li>" +
         "<li>図の上の<b>表示フィルタ</b>（「表示フィルタ：全員」をタップして展開。全員／One以上／GM以上／PM以上／ECM以上／メインラインのみ）で、見せる相手に合わせて表示を絞れます。集計は全体のままです。</li>" +
-        "<li>ラインは「ライン設定」で第1〜第3×左右の先端を選ぶと、トップまでの経路が自動でその色になります。重なった区間は第1＞第2＞第3を優先します。</li>" +
+        "<li>ラインは「ライン設定」で第1〜第3×左右の先端を選ぶと、トップまでの経路が自動でその色になります。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。人物の編集画面からも、その人をどのラインの先端にも設定できます。重なった区間は第1＞第2＞第3を優先します。</li>" +
         "<li>「メニュー」の「凡例」の「ラインの凡例」で各ラインの意味を編集できます（設定中のラインだけ表示されます）。</li>" +
         "<li>印刷・PDFは「印刷・PDF」→<b>「PDFで保存」</b>が確実です。A4 1ページに自動で収め、用紙の向き（横／縦）も選べます。</li>" +
         "<li>左／右チームは配下に引き継がれます。変更時は「配下もまとめて移行」か「この人だけ変更」を選べ、紹介者の変更では配下ごと移動します。</li>" +
@@ -4713,7 +5046,7 @@
         "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えず、名前が空でも保存できます）。</li>" +
         "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。</li>" +
         "<li>集計方法（自動計算／手入力）はシート全体の設定で、「シート管理」で切り替えます。</li>" +
-        "<li>ノードには顔・名前・肩書き・段数（手入力した人だけ）・メモ（最大3行）が出ます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
+        "<li>ノードには顔・名前・肩書き・段数（手入力した人だけ。メインの人に段数があるときはメインの人を1段目に換算して表示）・メモ（最大3行）が出ます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
         "<li>集計・凡例・ライン設定・合言葉・予備・控え（保存データ／ファイル）・表示テーマ・シート管理は、「メニュー」から開けます。</li>" +
         "</ol></div>" +
 
@@ -4723,7 +5056,7 @@
         '<div class="help-sec"><h3>他の人に渡す・共有するには</h3>' +
         "<ol>" +
         "<li>このアプリのリンクをLINEやメールなどで渡します。</li>" +
-        "<li>受け取った人は「はじめて使う」で、自分のお名前と合言葉を決めて開きます。</li>" +
+        "<li>受け取った人は「はじめて使う」で、自分のお名前と合言葉を決めて開きます。秘密の質問も設定しておくと、合言葉を忘れたときに自分で復元できます。</li>" +
         "<li>組織図そのものを渡したいときは、「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルに保存」でファイルを送り、受け取った人が「ファイルから戻す」で読み込むと写真ごとコピーになります。</li>" +
         "</ol>" +
         "<p>※ 自分の合言葉を他の人に教えると、その人が自分の組織図を開けてしまうので、教えないでください。ファイルで渡したコピーは自動では同期されません。</p></div>" +
@@ -4786,24 +5119,46 @@
           });
         var hsw = el("help-switch-code");
         if (hsw) hsw.addEventListener("click", switchCode);
-        var hfc = el("help-forget-code");
-        if (hfc) hfc.addEventListener("click", function () {
-            el("help-forget-slot").innerHTML =
-            '<span style="font-size:13px;font-weight:700;color:var(--accent)">この端末で合言葉を忘れますか？（データはサーバーに残ります。開くときは合言葉の入力が必要です）</span>' +
-            '<div style="display:flex;gap:8px;margin-top:8px">' +
-            '<button type="button" id="forget-do" style="background:var(--accent);color:#fff;border-radius:10px;padding:8px 16px;font-weight:800;min-height:44px">忘れる</button>' +
-            '<button type="button" id="forget-cancel" style="border:1px solid var(--border);border-radius:10px;padding:8px 16px;font-weight:700;min-height:44px">やめる</button></div>';
-            el("forget-do").addEventListener("click", forgetCodeOnDevice);
-            el("forget-cancel").addEventListener("click", function () { openHelp(true);});
-          });
         var hos = el("help-owner-save");
         if (hos) hos.addEventListener("click", function () {
             var v = el("help-owner-input").value.trim();
             if (!v) { showToast("お名前を入れてください。", 4000); return;}
+            var nameChanged = v !== ownerName;
             ownerName = v;
             saveState();
-            showToast("お名前を変更しました（" + v + "）。サーバーにも保存されます。", 5000);
+            if (nameChanged && recoveryHash) {
+              showToast("お名前を変更しました（" + v + "）。秘密の質問の照合は変更前のお名前のままなので、下の「秘密の質問」も設定し直してください。", 9000);
+            } else {
+              showToast("お名前を変更しました（" + v + "）。サーバーにも保存されます。", 5000);
+            }
             openHelp(true);
+          });
+        var hrs = el("help-recovery-save");
+        if (hrs) hrs.addEventListener("click", function () {
+            var q = el("help-recovery-q").value;
+            var a = el("help-recovery-a").value;
+            var errBox = el("help-recovery-error");
+            var showErr = function (m) {
+              if (!errBox) return;
+              errBox.textContent = m || "";
+              errBox.style.display = m ? "" : "none";
+            };
+            if (!ownerName) { showErr("先に上のお名前を設定してください（復元の照合に使います）。"); el("help-owner-input").focus(); return; }
+            var err = validateRecoveryInput(q, a, true);
+            if (err) { showErr(err); return; }
+            showErr("");
+            hrs.disabled = true;
+            saveRecoverySetting(q, a).then(function (ok) {
+              hrs.disabled = false;
+              var aInput = el("help-recovery-a");
+              if (aInput) aInput.value = "";
+              var st = el("help-recovery-status");
+              if (st) st.innerHTML = recoveryStatusHtml();
+              hrs.textContent = "秘密の質問を変更する";
+              showToast(ok
+                ? "秘密の質問を設定しました。合言葉を忘れたときは、最初の画面の「合言葉を忘れた場合」から復元できます。"
+                : "秘密の質問を設定しましたが、サーバーへまだ送れていません。接続が戻ると自動で保存されます（保存状態をご確認ください）。", 8000);
+            });
           });
         var hob = el("help-open-backups");
         if (hob) hob.addEventListener("click", function () { closeHelp(); openBackups();});
@@ -5874,6 +6229,79 @@
       var lastSyncedAt = null;
       var lastRemoteCheckAt = 0;
       var gateCancellable = false;
+      // 秘密の質問（復元用）。答え自体はどこにも保存せず、SHA-256ハッシュ
+      // （recovery_hash）だけをサーバーに保存する。recoveryHash は現在の
+      // 合言葉に紐づく既知の値（未設定・不明のときは null）。recoveryKnown は
+      // サーバー照合で設定有無が分かっているかどうか（オフラインで開いた
+      // ときは不明のため、未設定の案内を出さない）。
+      var recoveryHash = null;
+      var recoveryKnown = false;
+      var recoveryPushPending = false; // 秘密の質問の変更がサーバー未送信
+      var recoveryPromptShownFor = null; // 案内を出した合言葉ハッシュ（同一セッションで繰り返さない）
+      var pendingRecovery = null; // 照合済み・新しい合言葉の入力待ち { hash, data, updated_at, name }
+      var RECOVERY_QUESTIONS = [
+        { id: "school", label: "小学校の名前（ひらがなで）" },
+        { id: "region", label: "地元の地名（ひらがなで）" },
+        { id: "food", label: "好きな食べ物" },
+        { id: "pet", label: "最初に飼ったペットの名前" },
+        { id: "word", label: "好きな言葉" }
+      ];
+      function recoveryOptionsHtml(firstLabel) {
+        var html = '<option value="">' + esc(firstLabel) + "</option>";
+        RECOVERY_QUESTIONS.forEach(function (q) {
+          html += '<option value="' + q.id + '">' + esc(q.label) + "</option>";
+        });
+        return html;
+      }
+      function recoveryStatusHtml() {
+        if (recoveryHash) return "現在：<b>設定済み</b>（答えは表示できません。変更するときは、新しい質問と答えを入れてください）";
+        if (recoveryKnown) return "現在：<b>未設定</b>（合言葉を忘れたときに自分で復元できるよう、設定がおすすめです）";
+        return "現在：設定の有無を確認できませんでした（通信が戻ったあとに開き直すと確認できます。ここで設定すれば、その内容で保存されます）";
+      }
+      // 入力ゆれの吸収：全角半角統一（NFKC）・空白除去・カタカナ→ひらがな・
+      // 英字の小文字化・ハイフン類の統一
+      function normalizeRecoveryText(v) {
+        var t = String(v || "");
+        try { t = t.normalize("NFKC"); } catch (e) { /* 古い環境ではそのまま */ }
+        t = t.toLowerCase().replace(/[\s　]+/g, "");
+        t = t.replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+        t = t.replace(/[‐‑‒–—―−]/g, "-");
+        return t;
+      }
+      function computeRecoveryHash(name, questionId, answer) {
+        return sha256Hex("orgchart-recovery-v1\n" + normalizeRecoveryText(name) + "\n" + questionId + "\n" + normalizeRecoveryText(answer));
+      }
+      // required=false は「質問も答えも空＝設定しない」を許す（初回登録用）
+      function validateRecoveryInput(questionId, answer, required) {
+        var a = String(answer || "").trim();
+        if (!questionId && !a) return required ? "秘密の質問を選んで、答えを入れてください。" : null;
+        if (!questionId) return "秘密の質問を選んでください" + (required ? "。" : "（設定しない場合は、答えを空にしてください）。");
+        if (!a) return "秘密の質問の答えを入れてください" + (required ? "。" : "（設定しない場合は、質問を「設定しない（あとで設定する）」に戻してください）。");
+        if (Array.from(normalizeRecoveryText(a)).length < 2) return "答えは2文字以上にしてください（短い答えは推測されやすくなります）。";
+        return null;
+      }
+      function recoveryHeaders(hash) {
+        return {
+          "apikey": SYNC_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + SYNC_PUBLISHABLE_KEY,
+          "x-recovery-hash": hash,
+          "Content-Type": "application/json"
+        };
+      }
+      // 秘密の質問を設定・変更してサーバーへ送る（答えはハッシュ化のみ）。
+      // 送信できたら true、オフライン等で未送信なら false（接続復旧時に再送）
+      function saveRecoverySetting(questionId, answer) {
+        return computeRecoveryHash(ownerName, questionId, answer).then(function (hash) {
+          recoveryHash = hash;
+          recoveryKnown = true;
+          recoveryPushPending = true;
+          syncDirty = true;
+          saveToastMutedUntil = Date.now() + 4000;
+          saveState();
+          if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+          return syncPushNow(false, true);
+        });
+      }
 
       function syncActive() { return !!syncHash; }
       function stateFingerprint() {
@@ -5894,25 +6322,32 @@
           "Content-Type": "application/json"
         };
       }
-      // 行が無ければ null。通信エラー・HTTPエラーは reject する
+      // 行が無ければ null。通信エラー・HTTPエラーは reject する。
+      // recovery_hash（秘密の質問の設定有無）も一緒に読む。列が無い等の
+      // 理由で失敗した場合は、従来の列だけで1回だけ再試行する
       function syncFetchRow(hash) {
-        return fetch(SYNC_ENDPOINT + "?select=data,updated_at", { headers: syncHeaders(hash) })
-          .then(function (r) {
-            if (!r.ok) throw new Error("http " + r.status);
-            return r.json();
-          })
-          .then(function (rows) { return Array.isArray(rows) && rows.length ? rows[0] : null; });
+        var fetchCols = function (cols) {
+          return fetch(SYNC_ENDPOINT + "?select=" + cols, { headers: syncHeaders(hash) })
+            .then(function (r) {
+              if (!r.ok) throw new Error("http " + r.status);
+              return r.json();
+            })
+            .then(function (rows) { return Array.isArray(rows) && rows.length ? rows[0] : null; });
+        };
+        return fetchCols("data,updated_at,recovery_hash").catch(function () {
+          return fetchCols("data,updated_at");
+        });
       }
       function scheduleSyncPush(delayMs) {
         if (!syncHash || !syncReady) return;
         if (syncTimer) clearTimeout(syncTimer);
         syncTimer = setTimeout(function () { syncTimer = null; syncPushNow(false); }, typeof delayMs === "number" ? delayMs : 1500);
       }
-      function syncPushNow(keepalive) {
+      function syncPushNow(keepalive, force) {
         if (!syncHash || !syncReady) return Promise.resolve(false);
         if (syncPushing) { scheduleSyncPush(900); return Promise.resolve(false); }
         var fp = stateFingerprint();
-        if (fp !== null && fp === lastSyncedFingerprint) {
+        if (!force && !recoveryPushPending && fp !== null && fp === lastSyncedFingerprint) {
           syncDirty = false;
           setSaveStatus("synced", lastSyncedAt);
           return Promise.resolve(true);
@@ -5930,10 +6365,15 @@
         };
         var headers = syncHeaders(syncHash);
         headers["Prefer"] = "resolution=merge-duplicates,return=minimal";
+        var sentRecoveryHash = recoveryHash;
+        var rowBody = { code_hash: syncHash, data: payload, updated_at: now.toISOString() };
+        // 秘密の質問が設定済みのときだけ recovery_hash を含める。未設定・不明の
+        // ときに含めないことで、サーバー側の既存の recovery_hash を消さない
+        if (sentRecoveryHash) rowBody.recovery_hash = sentRecoveryHash;
         var opts = {
           method: "POST",
           headers: headers,
-          body: JSON.stringify({ code_hash: syncHash, data: payload, updated_at: now.toISOString() })
+          body: JSON.stringify(rowBody)
         };
         if (keepalive) opts.keepalive = true;
         return fetch(SYNC_ENDPOINT, opts)
@@ -5941,7 +6381,10 @@
             if (!r.ok) throw new Error("http " + r.status);
             lastSyncedFingerprint = fp;
             lastSyncedAt = now;
-            syncDirty = stateFingerprint() !== fp;
+            // 送信中に秘密の質問が変更されていた場合は、未送信として残す
+            if (recoveryHash === sentRecoveryHash) recoveryPushPending = false;
+            if (sentRecoveryHash) recoveryKnown = true;
+            syncDirty = stateFingerprint() !== fp || recoveryPushPending;
             if (syncDirty) { setSaveStatus("syncing"); scheduleSyncPush(700); }
             else setSaveStatus("synced", now);
             return true;
@@ -5955,7 +6398,7 @@
           .then(function (ok) { syncPushing = false; return ok; });
       }
       function flushSyncPush() {
-        if (!syncHash || !syncReady || !syncDirty) return;
+        if (!syncHash || !syncReady || (!syncDirty && !recoveryPushPending)) return;
         if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
         syncPushNow(true);
       }
@@ -5963,7 +6406,7 @@
       function onLocalSave() {
         if (!syncHash) return;
         if (!syncReady) { syncDirty = true; return; }
-        if (stateFingerprint() === lastSyncedFingerprint) {
+        if (!recoveryPushPending && stateFingerprint() === lastSyncedFingerprint) {
           syncDirty = false;
           setSaveStatus("synced", lastSyncedAt);
           return;
@@ -5982,6 +6425,11 @@
         var hashAtStart = syncHash;
         syncFetchRow(hashAtStart).then(function (row) {
           if (!row || !row.data || syncHash !== hashAtStart || syncDirty) return;
+          // 他の端末で秘密の質問が設定・変更されていたら、設定有無を取り込む
+          if ("recovery_hash" in row && !recoveryPushPending) {
+            recoveryKnown = true;
+            recoveryHash = row.recovery_hash || null;
+          }
           var serverAt = row.data.saved_at || row.updated_at || null;
           var lastIso = lastSyncedAt ? lastSyncedAt.toISOString() : "";
           if (!serverAt || serverAt <= lastIso) return;
@@ -6114,7 +6562,8 @@
       }
 
       // ---------- 合言葉で開く（新規／つづき／自動／切り替え共通） ----------
-      function enterWithCode(code, mode, nameForNew) {
+      // recoveryHashForNew は初回登録時に秘密の質問を設定した場合のハッシュ
+      function enterWithCode(code, mode, nameForNew, recoveryHashForNew) {
         var wasSwitching = gateCancellable;
         return sha256Hex(code).then(function (hash) {
           return syncFetchRow(hash).then(
@@ -6126,6 +6575,9 @@
             if (!res.online) throw gateFailure("サーバーに接続できませんでした。通信を確認して、もう一度お試しください。");
             if (res.row) throw gateFailure("この合言葉は既に使われています。他の人が使っている可能性があります。別の合言葉にしてください（数字や言葉を足して変えるのがおすすめです。例：末尾に数字や好きな言葉を付ける）。ご自分のデータの場合は『つづきから』で開いてください。");
             setSyncIdentity(code, res.hash);
+            recoveryHash = recoveryHashForNew || null;
+            recoveryKnown = true;
+            recoveryPushPending = false;
             resetEmptyState(nameForNew || "");
             loadBackupsForCurrent();
             syncReady = true;
@@ -6142,7 +6594,9 @@
               hideGate();
               render();
               fitZoom();
-              showToast("合言葉を決めました。機種変更やパソコンで開くときに必要なので、メモしておいてください。", 7000);
+              showToast(recoveryHash
+                ? "合言葉を決めました。機種変更やパソコンで開くときに必要なので、メモしておいてください。秘密の質問も設定済みなので、忘れたときは自分で復元できます。"
+                : "合言葉を決めました。機種変更やパソコンで開くときに必要なので、メモしておいてください。秘密の質問は「メニュー」の「合言葉」からいつでも設定できます。", 8000);
             });
           }
           // つづきから／自動／切り替え
@@ -6155,6 +6609,16 @@
             throw gateFailure("見つかりません。入力間違いがないか確認してください。");
           }
           setSyncIdentity(code, res.hash);
+          if (res.online && res.row && "recovery_hash" in res.row) {
+            recoveryKnown = true;
+            recoveryHash = res.row.recovery_hash || null;
+          } else {
+            // オフライン等で設定有無が分からないときは不明として扱う
+            // （未設定の案内は出さず、保存時も既存の recovery_hash を消さない）
+            recoveryKnown = false;
+            recoveryHash = null;
+          }
+          recoveryPushPending = false;
           return loadCacheCandidate().then(function (cache) {
             var serverData = res.row ? res.row.data : null;
             var serverAt = serverData && serverData.saved_at ? serverData.saved_at : (res.row ? res.row.updated_at : null);
@@ -6213,7 +6677,92 @@
               showToast("データを読み込みました（" + sheet().name + "・" + sheet().members.length + "人" +
                 (state.sheets.length > 1 ? "／全" + state.sheets.length + "シート・合計" + totalMemberCount() + "人" : "") + "）", 5000);
             }
+            maybePromptRecoverySetup();
             return null;
+          });
+        });
+      }
+
+      // 秘密の質問で照合済みのデータを、新しい合言葉で開く
+      function enterRecovered(pending, code, newHash) {
+        setSyncIdentity(code, newHash);
+        recoveryHash = pending.hash;
+        recoveryKnown = true;
+        recoveryPushPending = false;
+        applyParsedState(pending.data);
+        if (!ownerName && pending.name) ownerName = pending.name;
+        loadBackupsForCurrent();
+        rememberCode(code);
+        pendingRecovery = null;
+        hideGate();
+        render();
+        fitZoom();
+        syncReady = true;
+        syncDirty = false;
+        lastSyncedFingerprint = stateFingerprint();
+        lastSyncedAt = new Date();
+        writeCacheOnly(pending.updated_at || null);
+        setSaveStatus("synced", lastSyncedAt);
+        showToast("新しい合言葉に付け替えて開きました。新しい合言葉を必ずメモしておいてください（古い合言葉では開けません）。", 8000);
+      }
+      // 既存ユーザーで秘密の質問が未設定のとき、開いたときに設定を案内する
+      // （スキップ可能。同じ合言葉では同一セッションで繰り返さない）
+      function maybePromptRecoverySetup() {
+        if (!syncHash || !recoveryKnown || recoveryHash) return;
+        if (recoveryPromptShownFor === syncHash) return;
+        recoveryPromptShownFor = syncHash;
+        setTimeout(function () {
+          if (!syncHash || recoveryHash) return;
+          if (document.querySelector(".overlay.show")) return;
+          openRecoveryPrompt();
+        }, 900);
+      }
+      function openRecoveryPrompt() {
+        var nameField = ownerName
+          ? "<p>復元のときは、登録したお名前（<b>" + esc(ownerName) + "</b>）と答えが必要です。</p>"
+          : '<label class="gate-label" for="rp-name">お名前（復元の照合に使います）</label>' +
+            '<input id="rp-name" class="gate-input" type="text" autocomplete="name" placeholder="例：山田 太郎" />';
+        el("recovery-prompt-sheet").innerHTML =
+          '<div class="grab"></div>' +
+          "<h2>秘密の質問を設定しませんか？</h2>" +
+          '<p class="lead">合言葉を忘れたときに、お名前と秘密の質問の答えで新しい合言葉に付け替えて、自分で復元できるようになります。設定は任意で、あとから「メニュー」の「合言葉」でも設定・変更できます。</p>' +
+          nameField +
+          '<label class="gate-label" for="rp-q">秘密の質問</label>' +
+          '<select id="rp-q" class="gate-select">' + recoveryOptionsHtml("質問を選んでください") + "</select>" +
+          '<label class="gate-label" for="rp-a">答え</label>' +
+          '<input id="rp-a" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="答えを入れてください" />' +
+          '<p class="f-note">答えそのものは保存も送信もされず、暗号化した値だけがサーバーに保存されます。空白やカタカナ・ひらがな、全角・半角の違いは吸収します。</p>' +
+          '<p id="rp-error" class="qa-error" role="alert" style="display:none"></p>' +
+          '<div class="btn-row"><button type="button" class="btn-cancel" id="rp-skip">あとで設定する</button>' +
+          '<button type="button" class="btn-save" id="rp-save">設定する</button></div>';
+        el("recovery-prompt-overlay").classList.add("show");
+        el("rp-skip").addEventListener("click", function () {
+          el("recovery-prompt-overlay").classList.remove("show");
+          showToast("秘密の質問は「メニュー」の「合言葉」からいつでも設定できます。", 5000);
+        });
+        el("rp-save").addEventListener("click", function () {
+          var q = el("rp-q").value;
+          var a = el("rp-a").value;
+          var errBox = el("rp-error");
+          var showErr = function (m) {
+            errBox.textContent = m || "";
+            errBox.style.display = m ? "" : "none";
+          };
+          var nameInput = el("rp-name");
+          if (nameInput) {
+            var nv = nameInput.value.trim();
+            if (!nv) { showErr("お名前を入れてください（復元の照合に使います）。"); nameInput.focus(); return; }
+            ownerName = nv;
+          }
+          var err = validateRecoveryInput(q, a, true);
+          if (err) { showErr(err); return; }
+          showErr("");
+          el("rp-save").disabled = true;
+          saveRecoverySetting(q, a).then(function (ok) {
+            el("recovery-prompt-overlay").classList.remove("show");
+            showToast(ok
+              ? "秘密の質問を設定しました。合言葉を忘れたときは、最初の画面の「合言葉を忘れた場合」から復元できます。"
+              : "秘密の質問を設定しましたが、サーバーへまだ送れていません。接続が戻ると自動で保存されます（保存状態をご確認ください）。", 8000);
           });
         });
       }
@@ -6238,6 +6787,10 @@
         el("gate-loading").style.display = busy ? "" : "none";
         el("gate-submit-new").disabled = !!busy;
         el("gate-submit-existing").disabled = !!busy;
+        var recSubmit = el("rec-submit");
+        if (recSubmit) recSubmit.disabled = !!busy;
+        var recNewSubmit = el("rec-new-submit");
+        if (recNewSubmit) recNewSubmit.disabled = !!busy;
       }
       function showGate(mode, message, cancellable) {
         gateCancellable = !!cancellable;
@@ -6385,9 +6938,17 @@
           if (!name) { showGateError("お名前を入れてください（合言葉を忘れたときの救済に使います）。"); el("gate-name").focus(); return; }
           if (!code || code.length < 4) { showGateError("合言葉は4文字以上にしてください（短いほど推測されやすいので、8文字以上で数字や言葉と組み合わせるのがおすすめです）。"); el("gate-code-new").focus(); return; }
           if (code !== code2) { showGateError("確認用の合言葉が一致しません。同じ合言葉をもう一度入れてください。"); el("gate-code-new2").focus(); return; }
+          var recQ = el("gate-recovery-q").value;
+          var recA = el("gate-recovery-a").value;
+          var recErr = validateRecoveryInput(recQ, recA, false);
+          if (recErr) { showGateError(recErr); el(recQ ? "gate-recovery-a" : "gate-recovery-q").focus(); return; }
           showGateError("");
           setGateBusy(true);
-          enterWithCode(code, "new", name).then(function () {
+          var recPromise = recQ ? computeRecoveryHash(name, recQ, recA) : Promise.resolve(null);
+          recPromise.then(function (recHash) {
+            return enterWithCode(code, "new", name, recHash);
+          }).then(function () {
+            el("gate-recovery-a").value = "";
             setGateBusy(false);
           }).catch(function (err) {
             setGateBusy(false);
@@ -6410,6 +6971,108 @@
             showGateError(err && err.gateMessage ? err.gateMessage : "開けませんでした。通信を確認して、もう一度お試しください。");
           });
         });
+        // ---------- 合言葉を忘れた場合（秘密の質問で復元） ----------
+        var forgotToggle = el("gate-forgot-toggle");
+        if (forgotToggle) forgotToggle.addEventListener("click", function () {
+          var panel = el("gate-recovery-panel");
+          var open = panel.style.display === "none";
+          panel.style.display = open ? "" : "none";
+          forgotToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open) setTimeout(function () { try { el("rec-name").focus(); } catch (e) { /* noop */ } }, 60);
+        });
+        var recBack = el("rec-back");
+        if (recBack) recBack.addEventListener("click", function () {
+          pendingRecovery = null;
+          el("gate-recovery-new-form").style.display = "none";
+          el("gate-recovery-form").style.display = "";
+          el("rec-code").value = "";
+          el("rec-code2").value = "";
+          showGateError("");
+        });
+        el("gate-recovery-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = el("rec-name").value.trim();
+          var q = el("rec-q").value;
+          var a = el("rec-a").value;
+          if (!name) { showGateError("お名前を入れてください（登録したときの表記で）。"); el("rec-name").focus(); return; }
+          var err = validateRecoveryInput(q, a, true);
+          if (err) { showGateError(err); el(q ? "rec-a" : "rec-q").focus(); return; }
+          showGateError("");
+          setGateBusy(true);
+          computeRecoveryHash(name, q, a).then(function (hash) {
+            return fetch(SYNC_ENDPOINT + "?select=data,updated_at,recovery_hash", { headers: recoveryHeaders(hash) })
+              .then(function (r) {
+                if (!r.ok) throw new Error("http " + r.status);
+                return r.json();
+              })
+              .then(function (rows) { return { hash: hash, row: Array.isArray(rows) && rows.length ? rows[0] : null }; });
+          }).then(function (res) {
+            setGateBusy(false);
+            if (!res.row || !res.row.data) {
+              pendingRecovery = null;
+              showGateError("見つかりませんでした。お名前の表記（登録時と同じか）・選んだ質問・答えを確認して、もう一度お試しください。秘密の質問を設定していない場合や、答えを思い出せない場合は、管理者（配布した人）に相談してください（お名前からデータを特定して救済できる場合があります）。");
+              return;
+            }
+            pendingRecovery = { hash: res.hash, data: res.row.data, updated_at: res.row.updated_at || null, name: name };
+            el("rec-a").value = "";
+            var foundName = res.row.data && typeof res.row.data.owner_name === "string" && res.row.data.owner_name ? res.row.data.owner_name : name;
+            el("rec-found").textContent = "データが見つかりました（お名前：" + foundName + "）。新しい合言葉を決めてください。";
+            el("gate-recovery-form").style.display = "none";
+            el("gate-recovery-new-form").style.display = "";
+            setTimeout(function () { try { el("rec-code").focus(); } catch (e2) { /* noop */ } }, 60);
+          }).catch(function () {
+            setGateBusy(false);
+            showGateError("サーバーに接続できませんでした。通信を確認して、もう一度お試しください。");
+          });
+        });
+        el("gate-recovery-new-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!pendingRecovery) { showGateError("先に秘密の質問で照合してください。"); return; }
+          var code = el("rec-code").value;
+          var code2 = el("rec-code2").value;
+          if (!code || code.length < 4) { showGateError("新しい合言葉は4文字以上にしてください（短いほど推測されやすいので、8文字以上で数字や言葉と組み合わせるのがおすすめです）。"); el("rec-code").focus(); return; }
+          if (code !== code2) { showGateError("確認用の合言葉が一致しません。同じ合言葉をもう一度入れてください。"); el("rec-code2").focus(); return; }
+          showGateError("");
+          setGateBusy(true);
+          var pending = pendingRecovery;
+          sha256Hex(code).then(function (newHash) {
+            // 新しい合言葉が他の人に使われていないか確認する
+            return syncFetchRow(newHash).then(function (row) {
+              if (row) throw gateFailure("この合言葉は既に使われています。別の合言葉にしてください（数字や言葉を足して変えるのがおすすめです）。ご自分の今の合言葉の場合は、上の「つづきから」で開いてください。");
+              return newHash;
+            });
+          }).then(function (newHash) {
+            var headers = recoveryHeaders(pending.hash);
+            headers["Prefer"] = "return=representation";
+            // 絞り込みは x-recovery-hash ヘッダーとRLSに任せる
+            // （recovery_hash をURLに入れるとログ等に残るため）
+            return fetch(SYNC_ENDPOINT + "?select=code_hash", {
+              method: "PATCH",
+              headers: headers,
+              body: JSON.stringify({ code_hash: newHash, updated_at: new Date().toISOString() })
+            }).then(function (r) {
+              if (!r.ok) throw new Error("http " + r.status);
+              return r.json();
+            }).then(function (rows) {
+              if (!Array.isArray(rows) || !rows.length) {
+                throw gateFailure("付け替えできませんでした。もう一度、最初から照合し直してください。それでもできない場合は、管理者（配布した人）に相談してください。");
+              }
+              return newHash;
+            });
+          }).then(function (newHash) {
+            setGateBusy(false);
+            el("rec-code").value = "";
+            el("rec-code2").value = "";
+            el("gate-recovery-panel").style.display = "none";
+            el("gate-forgot-toggle").setAttribute("aria-expanded", "false");
+            el("gate-recovery-new-form").style.display = "none";
+            el("gate-recovery-form").style.display = "";
+            enterRecovered(pending, code, newHash);
+          }).catch(function (err) {
+            setGateBusy(false);
+            showGateError(err && err.gateMessage ? err.gateMessage : "付け替えできませんでした。通信を確認して、もう一度お試しください。それでもできない場合は、管理者（配布した人）に相談してください。");
+          });
+        });
         var btnCode = el("btn-code");
         if (btnCode) btnCode.addEventListener("click", function () { closeMenu(); openHelp(true); });
       }
@@ -6417,12 +7080,6 @@
       function switchCode() {
         closeHelp();
         showGate("existing", "", true);
-      }
-      function forgetCodeOnDevice() {
-        forgetRememberedCode();
-        syncReady = false;
-        closeHelp();
-        showGate("existing", "この端末では合言葉を忘れました。データはサーバーに残っています。開くときは合言葉を入れてください。", false);
       }
 
       // ================= 初期化 =================

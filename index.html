@@ -245,6 +245,18 @@
       }
       .path-chip.current { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 800; }
 
+      /* 表示フィルタ（全員／肩書き○○以上／メインラインのみ）。
+         見せる相手によって表示を絞るための切り替えで、図のすぐ上に置く */
+      .filter-bar { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+      .filter-bar .fb-label { font-size: 12px; font-weight: 800; color: var(--dim); margin-right: 2px; }
+      .filter-bar .fb-btn {
+        min-height: 34px; border-radius: 999px; padding: 4px 12px;
+        font-size: 13px; font-weight: 700;
+        border: 1px solid var(--border); background: var(--surface); color: var(--dim);
+      }
+      .filter-bar .fb-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 800; }
+      .filter-bar .fb-status { font-size: 12px; font-weight: 700; color: var(--dim); }
+
       #notice {
         margin: 0 16px 8px; border-radius: 10px; padding: 8px 12px;
         background: var(--accent-soft); color: var(--accent-dark);
@@ -290,12 +302,12 @@
         position: relative; display: inline-block;
       }
       .node .face {
-        display: flex; width: 54px; height: 54px; align-items: center; justify-content: center;
-        overflow: hidden; border-radius: 8px; border: 2.5px solid var(--line);
+        display: flex; width: 64px; height: 64px; align-items: center; justify-content: center;
+        overflow: hidden; border-radius: 8px; border: 3px solid var(--line);
         background: var(--surface); color: var(--text);
-        font-size: 21px; font-weight: 800;
+        font-size: 25px; font-weight: 800;
       }
-      .node .face.has-photo, .print-node .face.has-photo { width: 70px; height: 70px; font-size: 24px; border-width: 3.5px; }
+      .node .face.has-photo { width: 84px; height: 84px; font-size: 29px; border-width: 4px; }
       .node .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .node.main .face { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
       .node.pri2 .face { border-color: var(--line2); }
@@ -426,35 +438,35 @@
       .node.main .face.shape-tri, .print-node.main .face.shape-tri { background: var(--accent); }
       .node.selected .face.shape-tri { box-shadow: none; filter: drop-shadow(0 0 4px rgba(31, 58, 95, .6)); }
       .face-in {
-        position: absolute; inset: 3px; clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+        position: absolute; inset: 4px; clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
         background: var(--surface); display: flex; align-items: center; justify-content: center; overflow: hidden;
       }
       .face-in img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .node.main .face-in { background: var(--accent-soft); }
       .node .name {
-        margin-top: 6px; width: 100%; text-align: center;
-        font-size: 14px; font-weight: 800; line-height: 1.25;
+        margin-top: 5px; width: 100%; text-align: center;
+        font-size: 16px; font-weight: 800; line-height: 1.25;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
       .node .badges { margin-top: 3px; display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; align-items: center; gap: 4px; }
-      .node .depth, .print-node .depth { margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--dim); }
-      .print-node .depth { color: #6f6f68; }
+      .node .depth, .print-node .depth { margin-top: 2px; font-size: 11.5px; line-height: 1.35; font-weight: 700; color: var(--dim); }
+      .print-node .depth { font-size: 12px; color: #6f6f68; }
       /* メモはノードの名前の下に表示する。レイアウト側（行の高さ・列の幅）で
          メモ分のスペースを確保し、長いメモは小さめの文字で折り返して
          最大3行に収める。背景を付けて線の上でも読めるようにする */
       .node .node-memo, .print-node .node-memo {
         margin-top: 4px; width: 100%; max-width: 164px; padding: 3px 7px; text-align: center;
-        font-size: 10px; line-height: 1.5; white-space: normal; word-break: break-word;
+        font-size: 11.5px; line-height: 1.45; white-space: normal; word-break: break-word;
         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
         border-radius: 7px;
       }
       .node .node-memo { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
       .print-node .node-memo { color: #555550; background: #fff; border: 1px solid #d8d5cc; box-shadow: 0 0 0 2px #fff; position: relative; }
       .badge {
-        border-radius: 999px; padding: 1px 6px; font-size: 10px; font-weight: 800; color: #fff;
+        border-radius: 999px; padding: 2px 8px; font-size: 11.5px; line-height: 1.35; font-weight: 800; color: #fff;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
-      .badge.title { background: var(--navy); max-width: 72px; }
+      .badge.title { background: var(--navy); max-width: 84px; }
       .badge.left { background: var(--left); }
       .badge.right { background: var(--right); }
       .badge.left.inherited { background: #dbeafe; color: #1d4ed8; box-shadow: inset 0 0 0 1px #93c5fd; }
@@ -914,15 +926,17 @@
       .print-body h1 { font-size: 20px; margin: 0; }
       .print-body .print-meta { margin-top: 4px; font-size: 13px; color: #6f6f68; }
       #print-chart { position: relative; margin-top: 8px; }
-      .print-node { position: absolute; width: 176px; display: flex; flex-direction: column; align-items: center; }
-      /* 印刷・PDFでは顔写真（ノード）を画面表示より大きくする
-         （写真なし72px／写真あり92px。画面は54px／70px） */
+      .print-node { position: absolute; width: 172px; display: flex; flex-direction: column; align-items: center; }
+      /* 印刷・PDFでは顔写真（ノード）を画面表示よりさらに大きくする
+         （写真なし86px／写真あり110px。画面は64px／84px）。
+         列幅・世代間隔・用紙余白を詰めることで、A4 1枚への自動縮小後も
+         実寸が大きくなるようにしている（layoutForest / printPageGeom） */
       .print-node .face {
-        display: flex; width: 72px; height: 72px; align-items: center; justify-content: center;
-        overflow: hidden; border-radius: 8px; border: 3px solid #c8c8c0; background: #fff;
-        font-size: 27px; font-weight: 800; color: #1c1c1a;
+        display: flex; width: 86px; height: 86px; align-items: center; justify-content: center;
+        overflow: hidden; border-radius: 8px; border: 3.5px solid #c8c8c0; background: #fff;
+        font-size: 32px; font-weight: 800; color: #1c1c1a;
       }
-      .print-node .face.has-photo { width: 92px; height: 92px; font-size: 32px; border-width: 4px; }
+      .print-node .face.has-photo { width: 110px; height: 110px; font-size: 38px; border-width: 4.5px; }
       .print-node .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .print-node.main .face { border-color: #d92b2b; background: #fdecec; color: #b91c1c; }
       .print-node .face.shape-tri { border: none; border-radius: 0; background: #c8c8c0; }
@@ -936,16 +950,18 @@
       .lb-face.expired {
         border-radius: 50%; background: #6b7280; color: #fff; border-color: #6b7280;
       }
-      .print-node .name { margin-top: 6px; width: 100%; text-align: center; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .print-node .name { margin-top: 5px; width: 100%; text-align: center; font-size: 18px; line-height: 1.25; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .print-node .badges { margin-top: 3px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-      .print-node .node-memo { line-height: 1.4; }
+      .print-node .badge { font-size: 12.5px; padding: 2px 9px; }
+      .print-node .badge.title { max-width: 92px; }
+      .print-node .node-memo { font-size: 12px; line-height: 1.45; max-width: 168px; }
       .print-details { margin-top: 28px; border-top: 2px solid #1c1c1a; padding-top: 14px; }
       .print-details h2 { font-size: 15px; margin: 0 0 6px; }
       .print-details .print-stats { font-size: 13px; line-height: 1.8; color: #1c1c1a; margin: 0; }
       .print-details .print-legend { margin-top: 14px; }
       /* 用紙の向きは印刷プレビューで切り替えられ、選んだ向きに応じて
          JS がこの @page を上書きする（初期値は横向き） */
-      @page { size: A4 landscape; margin: 10mm; }
+      @page { size: A4 landscape; margin: 6mm; }
       /* ---------- 合言葉ゲート（連携版） ---------- */
       #gate-overlay {
         position: fixed; inset: 0; z-index: 200; overflow-y: auto;
@@ -1095,27 +1111,31 @@
           <input id="gate-name" class="gate-input" type="text" autocomplete="name" placeholder="例：山田 太郎" />
           <p class="gate-hint">合言葉を忘れたとき、管理者があなたのデータを探せるようにするためです。</p>
           <label class="gate-label" for="gate-code-new">合言葉（自分で決めてください）</label>
-          <input id="gate-code-new" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="8文字以上が目安です" />
-          <p class="gate-hint">合言葉そのものはサーバーに送られません。思いつかないときは、下の質問に答えるだけで候補を作れます。</p>
+          <input id="gate-code-new" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4文字以上（8文字以上が目安です）" />
+          <p class="gate-hint"><b>4文字以上から登録できます。</b>短いほど推測されやすいので、8文字以上で数字や言葉と組み合わせるのがおすすめです。合言葉そのものはサーバーに送られません。思いつかないときは、下の質問に答えるだけで候補を作れます。</p>
           <button type="button" id="qa-toggle" class="qa-toggle" aria-expanded="false" aria-controls="qa-panel">質問で合言葉を作る<small>小学校や地元の名前（ひらがな）などに答えるだけです</small></button>
           <div id="qa-panel" class="qa-panel" style="display:none">
             <p><b>質問に答えて、合言葉の候補を作りましょう。</b>全部に答える必要はありません。<b>2つ以上</b>入力すれば作れます。答えはこの画面の中で組み合わせるだけで、保存されたりサーバーに送られたりしません。</p>
-            <label class="qa-label" for="qa-school">① 小学校の名前 <small>（ひらがなで）</small></label>
+            <label class="qa-label" for="qa-name">① お名前 <small>（ひらがなで）</small></label>
+            <input id="qa-name" class="gate-input qa-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：もりかわ" />
+            <p class="gate-hint">上のお名前がひらがな・カタカナのときは自動で入ります。漢字のお名前は、ひらがなで書き直してください。</p>
+            <label class="qa-label" for="qa-school">② 小学校の名前 <small>（ひらがなで）</small></label>
             <input id="qa-school" class="gate-input qa-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：やまがしょうがっこう" />
-            <label class="qa-label" for="qa-region">② 地元・地域の名前 <small>（ひらがなで）</small></label>
+            <label class="qa-label" for="qa-region">③ 地元・地域の名前 <small>（ひらがなで）</small></label>
             <input id="qa-region" class="gate-input qa-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：くるめ" />
-            <label class="qa-label" for="qa-favorite">③ 好きな言葉や食べ物</label>
+            <label class="qa-label" for="qa-favorite">④ 好きな言葉や食べ物</label>
             <input id="qa-favorite" class="gate-input qa-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：らーめん" />
-            <label class="qa-label" for="qa-number">④ 思い出の数字 <small>（2〜4桁）</small></label>
+            <label class="qa-label" for="qa-number">⑤ 思い出の数字 <small>（2〜4桁）</small></label>
             <input id="qa-number" class="gate-input qa-input" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：88" />
-            <p class="qa-note"><b>注意：</b>小学校の名前や地名だけだと、あなたを知っている人に推測されやすくなります。<b>好きな言葉や数字と組み合わせて</b>ください（例：小学校「やまがしょうがっこう」＋好きな食べ物「らーめん」＋数字「88」→ <b>やまがらーめん88</b>）。</p>
+            <p class="qa-note"><b>注意：</b>名前だけ、名前＋誕生日、小学校や地名だけだと、あなたを知っている人に推測されやすくなります。<b>自分だけが分かる好きな言葉や数字と組み合わせて</b>ください（例：お名前「もりかわ」＋好きな食べ物「らーめん」＋数字「88」→ <b>もりかわらーめん88</b>）。</p>
             <button type="button" id="qa-generate" class="qa-generate">この答えで合言葉を作る</button>
             <p id="qa-error" class="qa-error" role="alert" style="display:none"></p>
             <div id="qa-result" class="qa-result" style="display:none" aria-live="polite"></div>
           </div>
           <div class="code-guide">
-            <b>合言葉の作り方のコツ</b>（本人は覚えやすく、他人には推測されにくいものに。8文字以上が目安です）
+            <b>合言葉の作り方のコツ</b>（本人は覚えやすく、他人には推測されにくいものに。4文字以上から登録できますが、短いほど推測されやすいので、8文字以上で数字や言葉と組み合わせるのがおすすめです）
             <ul>
+              <li><b>お名前（ひらがな）＋好きな言葉や数字</b>（形式の例：<span class="code-ex">もりかわらーめん88</span>）。ただし名前だけ・名前＋誕生日は推測されやすいので、自分だけが分かる言葉や数字と組み合わせてください</li>
               <li><b>小学校や地元・地域の名前（ひらがな）＋好きな言葉や数字</b>（形式の例：<span class="code-ex">やまがらーめん88</span>）。上の「質問で合言葉を作る」から、質問に答えるだけで候補を作れます</li>
               <li><b>好きな言葉＋思い出の数字</b>（形式の例：<span class="code-ex">さくら2026</span>）</li>
               <li><b>自分だけが分かる言葉の組み合わせ</b>（形式の例：<span class="code-ex">yamanami-88</span>／<span class="code-ex">コーヒーと朝日</span>）</li>
@@ -1145,7 +1165,7 @@
           <b>今の配布版から移行する方へ</b>
           <p>配布版で「ファイルに保存」をしてファイルを残し、この連携版で合言葉を決めて開いたあと、「ファイルから戻す」でそのファイルを選んでください。写真も一緒に移り、そのままサーバーに保存されます。</p>
         </div>
-        <p class="gate-version">連携版 v1.3.0</p>
+        <p class="gate-version">連携版 v2.45.0</p>
       </div>
     </div>
     <div id="app">
@@ -1186,8 +1206,18 @@
         </div>
         <p class="file-note">ファイルは予備・移行用です。普段の保存はサーバーへの自動保存で足ります。今の配布版から移行するときは、配布版で「ファイルに保存」したファイル（<b>soshikizu-日付.json</b>）を、こちらの「ファイルから戻す」で選んでください。読み込んだ内容はそのままサーバーに保存されます。選択画面でファイルが出てこないときは、①左上の「≡」から保存した場所（ダウンロード／ドライブなど）を開く、②右上の虫めがね（検索）で「<b>soshikizu</b>」と入れて探す、のどちらかで見つかります。</p>
         <div class="sheet-bar" id="sheet-bar" aria-label="シートの切り替え"></div>
+        <div class="filter-bar" role="group" aria-label="表示フィルタ">
+          <span class="fb-label">表示フィルタ</span>
+          <button type="button" class="fb-btn active" data-filter="all" aria-pressed="true">全員</button>
+          <button type="button" class="fb-btn" data-filter="One" aria-pressed="false">One以上</button>
+          <button type="button" class="fb-btn" data-filter="GM" aria-pressed="false">GM以上</button>
+          <button type="button" class="fb-btn" data-filter="PM" aria-pressed="false">PM以上</button>
+          <button type="button" class="fb-btn" data-filter="ECM" aria-pressed="false">ECM以上</button>
+          <button type="button" class="fb-btn" data-filter="main" aria-pressed="false">メインラインのみ</button>
+          <span class="fb-status" id="filter-status" aria-live="polite"></span>
+        </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge">組織図アプリ（連携版） v1.3.0</span>
+          <span class="ver-badge">組織図アプリ（連携版） v2.45.0</span>
           <span>更新日：<b>2026年12月10日</b></span>
           <div id="save-status" aria-live="polite"></div>
         </div>
@@ -1302,7 +1332,10 @@
       var STORAGE_KEY = "orgchart-renkei-cache-v1"; // 合言葉ごとに ":ハッシュ" を付けて使う（setSyncIdentity）
       var LEGACY_KEY = "orgchart-renkei-legacy-none"; // 連携版に旧形式の引き継ぎは無い
       // アプリのバージョン（画面表示用）と、保存データの形式バージョン
-      var APP_VERSION = "1.3.0";
+      // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
+      // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
+      // 配布版と足並みをそろえた通し番号で上げること。
+      var APP_VERSION = "2.45.0";
       // 公式の公開リンク（配布用）。コピー・共有・「Chromeで開く」(intent) で使う
       // アドレスは、開いている場所によらず必ずこれに統一する。開いている画面自身の
       // アドレスはアプリ内表示では内部専用になり、ブラウザに貼っても
@@ -1318,6 +1351,8 @@
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.45.0", date: "2026年12月10日", note: "配布版とバージョン番号を統一しました（旧v1.4.0）。連携版は配布版と同じ進化の系統のため、今後も配布版と足並みをそろえた通し番号でバージョンを上げます。あわせて、前の組織図データの引き継ぎを確実にしました。配布版で書き出したファイル（写真データURL入り）、本体アプリで書き出したファイル（parent_index方式・photo_base64入り）、連携版で書き出したファイルのいずれも、メンバー・構造（紹介者のつながり）・ライン設定・集計設定・写真まで引き継げます。連携版で書き出したファイルは、配布版で読み込んでも元通りに戻ります。写真は、空白や改行が混じった形式など、従来は読み込めなかった形式も受け付けるようにしました。「ファイルに保存」したときと「ファイルから戻す」で読み込むときは、写真が何件入っているかを表示するので、引き継げたかどうかその場で確認できます。写真など引き継げないものがある場合は黙って落とさず、件数と理由（写真の形式が対応していない、名前が空のメンバー、ラインの先端の人がファイルにいない等）を、読み込み確認画面と完了のお知らせで必ず知らせます" },
+        { version: "1.4.0", date: "2026年12月10日", note: "組織図の文字と写真を大きくしました。画面では名前・肩書き・メモ・段数の文字と、丸／三角の顔写真（写真あり・なしとも）を一回り大きくし、印刷・PDFではさらに大きくしています。印刷・PDFはA4 1枚に自動で縮小して収める仕様のため、単に大きくすると縮小で相殺されてしまうので、列幅と世代間の縦間隔を実際に表示される内容（肩書きやメモの有無・行数）に合わせて詰め、用紙の余白も10mmから6mmに詰めることで、1枚に収めたときの実際の文字・写真の大きさが今より大きくなるようにしました（はみ出し・切れがないことは維持しています）。あわせて、人数が増えてきたときに見せる相手によって表示を絞れる「表示フィルタ」を図の上に追加しました。「全員／One以上／GM以上／PM以上／ECM以上／メインラインのみ」から選べ（初期値は「全員」、選択は端末に記憶されます）、肩書きの順位は One＜GM＜PM＜ECM＜DCM＜PDCM で、例えば「GM以上」では GM・PM・ECM・DCM・PDCM の人だけが表示され、One・無肩書き・失効の人は出ません。非表示になった人の配下で表示される人は、表示される一番近い上の人に繋ぎ替えて表示し、線の色も元の経路の色を引き継ぎます。「メインラインのみ」は第1ラインの経路上の人だけを表示します。フィルタは画面・印刷・PDFのすべてに反映されますが、集計（人数・ポイント）はフィルタに関係なく全体で計算されます。あわせて、合言葉は4文字以上で登録できることを画面に明記し（短いほど推測されやすいため、8文字以上で数字や言葉と組み合わせる推奨の注意は残しています）、「はじめて使う」で入力した合言葉が既に使われている場合は登録を進めず、重複であること・別の合言葉にすること（数字や言葉を足して変える提案つき）・ご自分のデータの場合は「つづきから」で開くことを案内するようにしました。さらに、「質問で合言葉を作る」の材料に「お名前（ひらがな）」を追加しました。登録画面で入力済みのお名前は、ひらがな化できる範囲で自動で取り込んで初期値にします（編集可能。漢字のお名前はひらがなで書き直してください）。お名前＋好きな言葉や数字の組み合わせで候補を生成でき（例：もりかわ＋らーめん＋88→もりかわらーめん88）、名前だけ・名前＋誕生日は推測されやすいので自分だけが分かる言葉や数字と組み合わせる旨の案内も入れました" },
         { version: "1.3.0", date: "2026年12月10日", note: "合言葉を忘れにくくするため、初回登録（合言葉を決める画面）に「質問で合言葉を作る」補助機能を追加しました。押すと質問フォームが開き、①小学校の名前（ひらがなで）②地元・地域の名前（ひらがなで）③好きな言葉や食べ物 ④思い出の数字（2〜4桁）に答えると（全部必須ではなく、2つ以上の入力で作れます）、答えを組み合わせた合言葉の候補が自動で作られて合言葉欄と確認欄に入ります（例：小学校「やまがしょうがっこう」＋好きな食べ物「らーめん」＋数字「88」→「やまがらーめん88」。小学校名や地名の末尾は短く整え、カタカナはひらがなにそろえます）。そのまま使うことも、合言葉欄で編集することもできます。答えはその画面の中で組み合わせるだけで、保存もサーバー送信もされません。あわせて、小学校名や地名だけだと知っている人に推測されやすいので好きな言葉や数字と組み合わせること、生成された合言葉はメモ帳や手帳に書いておくことの案内を入れ、使い方ガイドの合言葉の作り方にも、小学校や地域の名前をひらがなで使う例と質問形式で作れることの説明を追加しました" },
         { version: "1.2.0", date: "2026年12月10日", note: "肩書きカラーを変更しました：One＝白（背景と同化しないよう薄グレーの縁取り付き）、GM＝オレンジ、PM＝シルバー（明るい金属調で、失効のグレーの丸と見分けられます）、ECM＝グリーン、DCM＝パープル、PDCM＝ブルー。画面（ライト／ダーク）・印刷・PDFの枠と肩書きバッジに反映されます。あわせて、印刷・PDFの詳細から「肩書きカラーの凡例」を外しました（画面の図の下の凡例は従来どおり表示され、印刷・PDFの会員種別・ラインの凡例も従来どおり入ります）。あわせて、合言葉を決める画面と使い方ガイドに、合言葉の作り方の参考例（そのまま使わない旨を明記）と、忘れにくいための案内（メモ帳・手帳への保管、機種変更前に設定画面で確認できること、個人情報や他サービスと同じパスワードを避けること、人に教えないこと）を追加しました" },
         { version: "1.1.0", date: "2026年12月10日", note: "印刷・PDFに用紙の向き「横向き／縦向き」の切り替えを追加しました（初期値は横向き、選んだ向きは端末に記憶されます）。組織図は選んだ向きのA4 1ページに、はみ出し・切れがないよう全体を自動で縮小して収めます。縦に長い図は縦向き、横に広い図は横向きにすると無駄な縮小を避けられます。集計・凡例などの詳細も選んだ向きに合わせてレイアウトします。あわせて、画面上部の「表示」でライト／ダーク／自動（端末に合わせる）を切り替えられるようにしました（初期値は自動、選んだテーマは端末に記憶されます）。印刷・PDFは従来どおり白背景固定で、テーマの影響を受けません" },
@@ -1339,6 +1374,55 @@
       // migrateState() に古い形式からの移行処理を追加すること（キーは変えない）。
       var DATA_VERSION = 3;
       var PHOTO_RE = /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+      // 写真データURLの正規化。配布版・連携版の書き出しは photo に
+      // data:image/...;base64,... が入るが、空白・改行が混じったbase64、
+      // 大文字のMIMEなどでも落とさずに引き継げるよう整える。
+      // 受け付ける形式は配布版と同じ jpeg／png／webp にそろえる
+      // （連携版で書き出したファイルを配布版で読み込んでも写真が
+      // 黙って落ちないようにするため。GIF等は件数と理由を知らせる）。
+      // 対応できない形式（httpのURL・相対パス等）は null を返し、
+      // 呼び出し側で件数を数えて利用者に知らせる（黙って落とさない）。
+      function normalizePhotoUrl(v) {
+        if (typeof v !== "string") return null;
+        var m = /^data:image\/(jpeg|jpg|png|webp);base64,([\s\S]+)$/i.exec(v.trim());
+        if (!m) return null;
+        var b64 = m[2].replace(/\s+/g, "");
+        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return null;
+        var mime = m[1].toLowerCase();
+        if (mime === "jpg") mime = "jpeg";
+        return "data:image/" + mime + ";base64," + b64;
+      }
+      // 本体アプリ形式の photo_base64（素のbase64）＋ photo_mime から
+      // データURLを作る。photo_base64 自体にデータURLが入っていた場合や、
+      // 空白・改行混じりや webp のMIMEでも引き継げるようにする。
+      function normalizePhotoBase64(b64raw, mimeRaw) {
+        if (typeof b64raw !== "string" || !b64raw.trim()) return null;
+        var asUrl = normalizePhotoUrl(b64raw);
+        if (asUrl) return asUrl;
+        var b64 = b64raw.replace(/\s+/g, "");
+        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return null;
+        var mime = typeof mimeRaw === "string" ? mimeRaw.trim().toLowerCase() : "";
+        // GIF等、配布版と共通で対応していない形式が明示されている場合は
+        // 引き継がず、件数と理由を知らせる側に回す
+        if (mime.indexOf("image/") === 0 && ["image/jpeg", "image/jpg", "image/png", "image/webp"].indexOf(mime) < 0) return null;
+        if (["image/jpeg", "image/jpg", "image/png", "image/webp"].indexOf(mime) < 0) mime = "image/jpeg";
+        if (mime === "image/jpg") mime = "image/jpeg";
+        return "data:" + mime + ";base64," + b64;
+      }
+      // メンバー1人分の写真を、どの形式のファイルからでも拾う。
+      // photo（配布版・連携版）→ photo_url（本体）→ photo_base64（本体）の順。
+      function memberPhotoFrom(m) {
+        if (!m || typeof m !== "object") return null;
+        return normalizePhotoUrl(m.photo) || normalizePhotoUrl(m.photo_url) ||
+          normalizePhotoBase64(m.photo_base64, m.photo_mime);
+      }
+      // ファイル側に写真らしきデータが入っているか（引き継げなかった件数の判定用）
+      function memberHasPhotoSource(m) {
+        if (!m || typeof m !== "object") return false;
+        return [m.photo, m.photo_url, m.photo_base64].some(function (v) {
+          return typeof v === "string" && v.trim() !== "";
+        });
+      }
       var sheetSeq = 0;
       function genSheetId() { return "s" + Date.now().toString(36) + "-" + (++sheetSeq); }
       // ライン凡例コメントの記入例（シートごとに編集でき、入力した文だけがシートに保存される）。
@@ -1597,7 +1681,7 @@
           manual_left_points: manualPointValue(m.manual_left_points),
           manual_right_points: manualPointValue(m.manual_right_points),
           depth_override: typeof m.depth_override === "number" ? m.depth_override : null,
-          photo: typeof m.photo === "string" && PHOTO_RE.test(m.photo) ? m.photo : null
+          photo: memberPhotoFrom(m)
         };
       }
       // ================= 保存（自動保存・二重化） =================
@@ -1892,10 +1976,10 @@
           return '<span class="title-chip"><span class="ring" style="' + ringStyle + '"></span>' + esc(t) + "</span>";
         }).join("");
       }
-      // 顔の大きさ：写真があるメンバーは一回り大きく、写真がないメンバーも従来より少し大きく
-      function faceSize(m) { return m && m.photo && m.member_type !== "失効" ? 70 : 54; }
-      // 印刷・PDF専用の顔の大きさ：画面表示よりさらに大きくする（写真なし72px／写真あり92px）
-      function printFaceSize(m) { return m && m.photo && m.member_type !== "失効" ? 92 : 72; }
+      // 顔の大きさ：写真があるメンバーは一回り大きく表示する（写真なし64px／写真あり84px）
+      function faceSize(m) { return m && m.photo && m.member_type !== "失効" ? 84 : 64; }
+      // 印刷・PDF専用の顔の大きさ：画面表示よりさらに大きくする（写真なし86px／写真あり110px）
+      function printFaceSize(m) { return m && m.photo && m.member_type !== "失効" ? 110 : 86; }
 
       // 実効チーム：本人に直接指定がなくても、上位から継承して判定する
       function effectiveTeamInfo(members, id) {
@@ -2175,6 +2259,9 @@
       // 端末に合わせる）。どちらも端末に記憶し、次回も引き継ぐ
       var printOrientation = "landscape";
       var themeMode = "auto";
+      // 表示フィルタ（全員／One以上／GM以上／PM以上／ECM以上／メインラインのみ）。
+      // 初期値は「全員」で、選んだフィルタは端末に記憶する
+      var viewFilter = "all";
       (function loadPanelState() {
         try {
           var raw = localStorage.getItem(UI_KEY);
@@ -2188,12 +2275,13 @@
             if (typeof p.lastAt === "string") lastDataInfo.at = p.lastAt;
             if (p.printOrient === "portrait" || p.printOrient === "landscape") printOrientation = p.printOrient;
             if (p.theme === "light" || p.theme === "dark" || p.theme === "auto") themeMode = p.theme;
+            if (["all", "One", "GM", "PM", "ECM", "main"].indexOf(p.viewFilter) >= 0) viewFilter = p.viewFilter;
           }
         } catch (e) { /* 読めなければ初期状態（すべて閉）で始める */ }
       })();
       function savePanelState() {
         try {
-          var out = { legend: panelOpen.legend, type: panelOpen.type, title: panelOpen.title, lines: panelOpen.lines, headStats: headOpen.stats, headFile: headOpen.file, lastCount: lastDataInfo.count, lastAt: lastDataInfo.at, printOrient: printOrientation, theme: themeMode };
+          var out = { legend: panelOpen.legend, type: panelOpen.type, title: panelOpen.title, lines: panelOpen.lines, headStats: headOpen.stats, headFile: headOpen.file, lastCount: lastDataInfo.count, lastAt: lastDataInfo.at, printOrient: printOrientation, theme: themeMode, viewFilter: viewFilter };
           localStorage.setItem(UI_KEY, JSON.stringify(out));
         } catch (e) { /* 保存できなくても開閉自体はその場で効く */ }
       }
@@ -2328,21 +2416,101 @@
         return path;
       }
 
+      // ================= 表示フィルタ =================
+      // 見せる相手によって表示を絞るためのフィルタ。画面・印刷・PDFの
+      // すべてに反映するが、集計（人数・ポイント）はフィルタに関係なく
+      // 常に全体で計算する（表示だけを絞る）。
+      // 肩書きの順位は One < GM < PM < ECM < DCM < PDCM。
+      // 「GM以上」なら GM・PM・ECM・DCM・PDCM を表示し、One・無肩書き・
+      // 失効・対象外の肩書きは非表示にする（他の「○○以上」も同様）。
+      // 「メインラインのみ」は第1ラインの経路上の人だけを表示する。
+      // 非表示になった人の配下で表示される人は、表示される一番近い上の
+      // 人に繋ぎ替えて表示し、構造が途切れないようにする。繋ぎ替えた
+      // 線の色は、その人が元の経路で通っているラインの色を引き継ぐ
+      // （layoutForest が子のライン所属で色を決めるため自動でそうなる）
+      var TITLE_RANK = { "One": 1, "GM": 2, "PM": 3, "ECM": 4, "DCM": 5, "PDCM": 6 };
+      var FILTER_LABELS = { "all": "全員", "One": "One以上", "GM": "GM以上", "PM": "PM以上", "ECM": "ECM以上", "main": "メインラインのみ" };
+      function filterLabelOf(key) { return FILTER_LABELS[key] || "全員"; }
+      function filteredForest(members, sh) {
+        if (viewFilter === "all") return buildForest(members);
+        var mainPath = null;
+        if (viewFilter === "main") {
+          var paths = computeLinePaths(members, sh);
+          mainPath = paths[1] || null;
+          if (!mainPath) return [];
+        }
+        var minRank = TITLE_RANK[viewFilter] || 0;
+        var byIdMap = new Map(members.map(function (m) { return [m.id, m]; }));
+        function visible(m) {
+          if (viewFilter === "main") return mainPath.has(m.id);
+          if (isExpired(m)) return false;
+          var rank = TITLE_RANK[normTitle(m.title)];
+          return typeof rank === "number" && rank >= minRank;
+        }
+        // 表示される人だけを残し、紹介者（親）は「表示される一番近い上の人」に
+        // 繋ぎ替えたコピーで森を作る（元のデータは一切変更しない）
+        var copies = [];
+        members.forEach(function (m) {
+          if (!visible(m)) return;
+          var parentId = null, guard = new Set();
+          var cur = m.parent_id != null ? byIdMap.get(m.parent_id) : null;
+          while (cur && !guard.has(cur.id)) {
+            guard.add(cur.id);
+            if (visible(cur)) { parentId = cur.id; break; }
+            cur = cur.parent_id != null ? byIdMap.get(cur.parent_id) : null;
+          }
+          var copy = {};
+          Object.keys(m).forEach(function (k) { copy[k] = m[k]; });
+          copy.parent_id = parentId;
+          copies.push(copy);
+        });
+        return buildForest(copies);
+      }
+      function countForestNodes(forest) {
+        var n = 0;
+        (function walk(ns) { ns.forEach(function (node) { n++; walk(node.children); }); })(forest);
+        return n;
+      }
+
       // ================= レイアウト =================
-      // 列幅・行の高さは、大きくなった顔（写真あり70px）と、名前の下に出る
-      // メモ（最大3行）分のスペースを含めて確保し、ノード同士・線とメモが
-      // 重ならないようにする
-      var COL_W = 176, ROW_H = 216, TOP_PAD = 64;
-      var DIAG_OFFSET = 36; // 子が1人だけのとき、左／右チームに応じて親からずらす量（短めにし、人数が増えた分だけサブツリー幅が自動で広がる）
-      // 印刷・PDF専用のレイアウト寸法：顔を大きくする代わりに、世代間の縦間隔と
-      // 子が1人のときの斜めの横ずらしを画面表示より詰めて、接続ラインを極力短くし、
-      // 図全体をコンパクトにする（画面表示側の寸法は従来どおり）
-      var PRINT_COL_W = 184, PRINT_ROW_H = 204, PRINT_TOP_PAD = 44;
-      var PRINT_DIAG_OFFSET = 14;
+      // ノードの文字・写真を大きくする代わりに、列幅と世代間の縦間隔は
+      // 実際に表示される内容（顔・名前・肩書き・段数・メモの行数）に
+      // 合わせて詰める。印刷・PDFはA4 1枚に自動縮小するため、余白を
+      // 詰めるほど縮小率が下がり、紙の上での文字・写真の実寸が大きくなる。
+      // 縦間隔は世代ごとに、その世代で一番背の高いノードの下端と次の
+      // 世代の顔の上端が重ならない最小限＋接続ラインの通り道分だけ取る
+      // （メモや肩書きが無い世代は間隔が詰まり、ある世代は自動で広がる）
+      var COL_W = 172, DIAG_OFFSET = 30; // 子が1人だけのとき、左／右チームに応じて親からずらす量
+      var PRINT_COL_W = 176, PRINT_DIAG_OFFSET = 12;
+      // メモの表示行数の見積もり（全角=1文字分、半角=0.55文字分として数え、
+      // 1行12文字分・最大3行。実際より多めに見積もって重なりを防ぐ）
+      function memoLineEstimate(memo) {
+        var total = 0;
+        String(memo == null ? "" : memo).split("\n").forEach(function (seg) {
+          var w = 0;
+          Array.from(seg).forEach(function (ch) { w += ch.charCodeAt(0) < 0x1100 ? 0.55 : 1; });
+          total += Math.max(1, Math.ceil(w / 12));
+        });
+        return Math.min(3, Math.max(1, total));
+      }
+      // ノード中心（顔の中心）から下端までの高さの見積もり。
+      // CSS側の実寸（名前・バッジ・段数・メモの文字サイズと余白）に合わせる
+      function nodeBelowExtent(m, printMode, depths, showDepth) {
+        var half = (printMode ? printFaceSize(m) : faceSize(m)) / 2;
+        var h = half + 5 + (printMode ? 18 : 16) * 1.25; // 名前
+        if (m.title || (typeof mainId !== "undefined" && mainId != null && m.id === mainId)) {
+          h += 3 + (printMode ? 12.5 : 11.5) * 1.35 + 4; // 肩書き（／メイン）バッジ
+        }
+        if (showDepth && depths && typeof depths.get(m.id) === "number") {
+          h += 2 + (printMode ? 12 : 11.5) * 1.35; // 段数
+        }
+        if (m.memo) {
+          h += 4 + memoLineEstimate(m.memo) * (printMode ? 12 : 11.5) * 1.45 + 8; // メモ（最大3行）
+        }
+        return h;
+      }
       function layoutForest(forest, printMode) {
         var colW = printMode ? PRINT_COL_W : COL_W;
-        var rowH = printMode ? PRINT_ROW_H : ROW_H;
-        var topPad = printMode ? PRINT_TOP_PAD : TOP_PAD;
         var diagOffset = printMode ? PRINT_DIAG_OFFSET : DIAG_OFFSET;
         var faceSizeFn = printMode ? printFaceSize : faceSize;
         var nodes = [], edges = [], maxRelDepth = 0;
@@ -2354,15 +2522,23 @@
         // ラインの経路（シート全体で計算する。フォーカス表示でも所属は変わらない）
         var linePaths = {};
         try { var shForLines = typeof sheet === "function" ? sheet() : null; linePaths = computeLinePaths(shForLines && shForLines.members ? shForLines.members : allMembers, shForLines); } catch (e) { linePaths = {}; }
+        // 段数の表示有無（縦間隔の見積もり用。シート設定に合わせる）
+        var depths = null, showDepth = false;
+        try { var shD = typeof sheet === "function" ? sheet() : null; if (shD) { depths = depthMap(shD.members); showDepth = shD.show_depth !== false; } } catch (e) { /* そのまま */ }
+        // 世代ごとの「顔の半分の高さ」と「中心から下端までの高さ」の最大値
+        var depthHalf = [], depthBelow = [];
         // 配置は「サブツリーごとに幅を確保してから左→右に並べる」方式にする。
         // 旧方式は葉の列だけを数えて親を後から置いていたため、子が1人のときの
         // 斜めずらし（±DIAG_OFFSET）が隣のサブツリーの領域に食い込み、世代を
         // またいで累積すると、右チームの人が左チームの人より左に流れて
         // ノード同士が重なって見えた。ここでは斜めずらしも含めて各サブツリーの
-        // 幅を先に確定させるので、同じ深さのノードは必ず COL_W 以上離れ、
+        // 幅を先に確定させるので、同じ深さのノードは必ず列幅以上離れ、
         // 兄弟の左右順（左チーム→右チーム）も常に保たれる。
         function measure(node, relDepth) {
           maxRelDepth = Math.max(maxRelDepth, relDepth);
+          var fh = faceSizeFn(node.member) / 2;
+          depthHalf[relDepth] = Math.max(depthHalf[relDepth] || 0, fh);
+          depthBelow[relDepth] = Math.max(depthBelow[relDepth] || 0, nodeBelowExtent(node.member, printMode, depths, showDepth));
           var info = { node: node, relDepth: relDepth, width: colW, rootOffset: colW / 2, childInfos: [], lefts: [], diagonal: [] };
           if (node.children.length === 0) return info;
           var childInfos = node.children.map(function (c) { return measure(c, relDepth + 1); });
@@ -2397,8 +2573,22 @@
           info.diagonal = diagonal;
           return info;
         }
+        var rootInfos = forest.map(function (r) { return measure(r, 0); });
+        // 世代ごとの中心YとガイドラインYを決める。上下の余白も最小限にし、
+        // 図全体の高さに無駄な空白を残さない（印刷時の縮小率を下げるため）
+        if (depthHalf[0] == null) depthHalf[0] = (printMode ? 110 : 84) / 2;
+        if (depthBelow[0] == null) depthBelow[0] = depthHalf[0];
+        var gap = printMode ? 18 : 20;
+        var minSpacing = printMode ? 160 : 152;
+        var depthYs = [], guideYs = [];
+        for (var d = 0; d <= maxRelDepth; d++) {
+          depthYs[d] = d === 0
+            ? depthHalf[0] + (printMode ? 8 : 14)
+            : depthYs[d - 1] + Math.max(minSpacing, depthBelow[d - 1] + gap + depthHalf[d]);
+          guideYs[d] = Math.max(2, depthYs[d] - depthHalf[d] - (printMode ? 8 : 10));
+        }
         function assign(info, left) {
-          var self = { member: info.node.member, x: left + info.rootOffset, y: info.relDepth * rowH + topPad, relDepth: info.relDepth, faceHalf: faceSizeFn(info.node.member) / 2 };
+          var self = { member: info.node.member, x: left + info.rootOffset, y: depthYs[info.relDepth], relDepth: info.relDepth, faceHalf: faceSizeFn(info.node.member) / 2 };
           nodes.push(self);
           info.childInfos.forEach(function (ci, i) {
             var childSelf = assign(ci, left + info.lefts[i]);
@@ -2407,16 +2597,16 @@
           return self;
         }
         var totalWidth = 0;
-        forest.map(function (r) { return measure(r, 0); }).forEach(function (ri) {
+        rootInfos.forEach(function (ri) {
           assign(ri, totalWidth);
           totalWidth += ri.width;
         });
         return {
           nodes: nodes, edges: edges,
           width: Math.max(totalWidth, colW),
-          height: (maxRelDepth + 1) * rowH + topPad + 8,
+          height: depthYs[maxRelDepth] + depthBelow[maxRelDepth] + (printMode ? 10 : 16),
           maxRelDepth: maxRelDepth,
-          rowH: rowH, topPad: topPad, printMode: !!printMode
+          depthYs: depthYs, guideYs: guideYs, printMode: !!printMode
         };
       }
       function edgePath(from, to, diagonal) {
@@ -2436,7 +2626,7 @@
         // 肩書きカラーがある人は枠色が肩書き優先。無い人は従来どおりライン色の枠
         var cls = (opts.print ? "print-node" : "node") + (!tc && lp === 1 ? " main" : "") + (!tc && lp === 2 ? " pri2" : "") + (!tc && lp === 3 ? " pri3" : "") + (!opts.print && m.id === selectedId ? " selected" : "");
         var fh = n.faceHalf || (opts.print ? printFaceSize(m) : faceSize(m)) / 2;
-        var halfNodeW = opts.print ? 88 : 84;
+        var halfNodeW = opts.print ? 86 : 84;
         var style = "left:" + (n.x + (opts.xOffset || 0) - halfNodeW) + "px;top:" + (n.y - fh) + "px;";
         var face = faceHTML(m, "");
         var memList = sheet().members;
@@ -2467,9 +2657,9 @@
       }
       function chartHTML(layout, counts, contentW, xOffset, opts) {
         var html = "";
-        for (var d = 0; d <= layout.maxRelDepth; d++) {
-          html += '<div class="guide-line" style="top:' + (d * (layout.rowH || ROW_H) + 10) + 'px"></div>';
-        }
+        (layout.guideYs || []).forEach(function (gy) {
+          html += '<div class="guide-line" style="top:' + gy + 'px"></div>';
+        });
         html += '<svg id="' + (opts.print ? "print-edges" : "edges") + '" width="' + contentW + '" height="' + layout.height + '" style="position:absolute;left:0;top:0;pointer-events:none">';
         layout.edges.forEach(function (e) {
           var f = { x: e.from.x + xOffset, y: e.from.y, faceHalf: e.from.faceHalf }, t = { x: e.to.x + xOffset, y: e.to.y, faceHalf: e.to.faceHalf };
@@ -2518,7 +2708,7 @@
       var zoom = 1;
       var confirmDelete = false;
 
-      function currentForest() { return buildForest(sheet().members); }
+      function currentForest() { return filteredForest(sheet().members, sheet()); }
       function currentCounts() { return descendantCounts(sheet().members); }
 
       function render() {
@@ -2598,6 +2788,7 @@
 
         var scroll = el("scroll");
         if (members.length === 0) {
+          updateFilterUI(0, 0);
           scroll.innerHTML =
             '<div class="empty-state">' +
             "<h2>まだ誰も登録されていません</h2>" +
@@ -2613,6 +2804,20 @@
           el("empty-add").addEventListener("click", function () { openForm({ kind: "add", parentId: null }); });
         } else {
           var forest = currentForest();
+          updateFilterUI(countForestNodes(forest), members.length);
+          if (forest.length === 0) {
+            // フィルタに当てはまる人がいないときは、空の図ではなく理由と戻し方を出す
+            el("zoom-ctl").style.display = "none";
+            var fLabel = filterLabelOf(viewFilter);
+            var fMsg = viewFilter === "main"
+              ? "メインライン（第1ライン）がまだ設定されていないか、経路上の人がいません。「ライン設定」で第1ラインの先端を設定すると表示されます。"
+              : "「" + esc(fLabel) + "」に当てはまる人がまだいません。肩書きが付いた人が増えると、ここに表示されます。";
+            scroll.innerHTML =
+              '<div class="empty-state"><h2>表示フィルタ「' + esc(fLabel) + '」では、表示できる人がいません</h2>' +
+              "<p>" + fMsg + "<br/>集計はフィルタに関係なく全体で計算されています。</p>" +
+              '<button type="button" class="cta" id="filter-reset">全員を表示する</button></div>';
+            el("filter-reset").addEventListener("click", function () { setViewFilter("all"); });
+          } else {
           var focusNode = focusId != null ? findNode(forest, focusId) : null;
           var viewForest = focusNode ? [focusNode] : forest;
           var layout = layoutForest(viewForest);
@@ -2652,6 +2857,7 @@
             var m = btn ? byId(Number(btn.getAttribute("data-node-id"))) : null;
             if (m) box.setAttribute("data-initial", isExpired(m) ? "失" : initialOf(m.name));
           });
+          }
         }
         renderPanel();
       }
@@ -2899,8 +3105,35 @@
           scaler.parentElement.style.height = layout.height * zoom + "px";
         }
       }
-      el("zoom-in").addEventListener("click", function () { zoom = Math.min(1.6, zoom + 0.15); render(); });
+      el("zoom-in").addEventListener("click", function () { zoom = Math.min(2, zoom + 0.15); render(); });
       el("zoom-out").addEventListener("click", function () { zoom = Math.max(0.3, zoom - 0.15); render(); });
+
+      // 表示フィルタの切り替え（選択は端末に記憶し、画面・印刷・PDFに反映する。
+      // 集計はフィルタに関係なく全体で計算する）
+      function updateFilterUI(visibleCount, totalCount) {
+        document.querySelectorAll("[data-filter]").forEach(function (btn) {
+          var on = btn.getAttribute("data-filter") === viewFilter;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var st = el("filter-status");
+        if (st) {
+          st.textContent = viewFilter === "all" || !totalCount
+            ? ""
+            : "「" + filterLabelOf(viewFilter) + "」表示中 " + visibleCount + "人／全体 " + totalCount + "人（集計は全体）";
+        }
+      }
+      function setViewFilter(key) {
+        if (!FILTER_LABELS[key]) return;
+        viewFilter = key;
+        savePanelState();
+        render();
+        fitZoom();
+        el("scroll").scrollTo({ left: 0, top: 0 });
+      }
+      document.querySelectorAll("[data-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setViewFilter(btn.getAttribute("data-filter")); });
+      });
 
       // ================= 全画面（図だけ）モード =================
       // ヘッダーと図の下のパネルを隠して図を画面いっぱいに広げる。
@@ -3864,6 +4097,10 @@
         var now = new Date();
         var stamp = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
         var fname = "soshikizu-" + stamp + ".json";
+        // 写真が何件ファイルに入ったかをお知らせに出し、引き継ぎ用ファイルに
+        // 写真が含まれているかその場で確認できるようにする
+        var exportPhotoCount = sheet().members.filter(function (m) { return !!memberPhotoFrom(m); }).length;
+        var exportCountLabel = "「" + sheet().name + "」・" + sheet().members.length + "人・写真" + exportPhotoCount + "件";
         var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         // アプリの中の画面（LINE等のWebView）では、ダウンロードだけだと
         // 端末に保存されず「保存したファイルが出てこない」ことがある。
@@ -3887,11 +4124,11 @@
           if (!headOpen.file) { headOpen.file = true; savePanelState(); }
           applyHeadState();
           if (kind === "picker" || kind === "share") {
-            showToast("保存しました（「" + sheet().name + "」・" + sheet().members.length + "人）。ファイル「" + fname + "」は、さっき選んだ保存先に入っています。戻すときは、上の「ファイルから戻す」を押して、選択画面で【保存した場所と同じ場所】を開いてください（ドライブに保存したらドライブ、ファイルに保存したらそのフォルダ）。出てこないときは、選択画面の右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
+            showToast("保存しました（" + exportCountLabel + "）。ファイル「" + fname + "」は、さっき選んだ保存先に入っています。戻すときは、上の「ファイルから戻す」を押して、選択画面で【保存した場所と同じ場所】を開いてください（ドライブに保存したらドライブ、ファイルに保存したらそのフォルダ）。出てこないときは、選択画面の右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
           } else if (kind === "download-inapp") {
             showToast("ダウンロードで保存を試みました（ファイル「" + fname + "」）。いまはアプリの中の画面で開いているため、端末に保存されていないことがあります。「ダウンロード」やファイルのアプリで「" + fname + "」があるか確認してください。見つからないときは、ブラウザで開き直してから、もう一度「ファイルに保存」を押してください。", 12000);
           } else {
-            showToast("保存しました（「" + sheet().name + "」・" + sheet().members.length + "人）。ファイルは端末の「ダウンロード」の中にあります（ファイル名：「" + fname + "」）。戻すときは、上の「ファイルから戻す」を押して、選択画面で左上の「≡」から「ダウンロード」を開いて「" + fname + "」を選んでください。出てこないときは、右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
+            showToast("保存しました（" + exportCountLabel + "）。ファイルは端末の「ダウンロード」の中にあります（ファイル名：「" + fname + "」）。戻すときは、上の「ファイルから戻す」を押して、選択画面で左上の「≡」から「ダウンロード」を開いて「" + fname + "」を選んでください。出てこないときは、右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
           }
           var loadBtn = el("btn-load-file");
           if (loadBtn) {
@@ -3989,17 +4226,12 @@
         }
         var lostPhotos = 0;
         var members = src.map(function (m, i) {
-          // (5) 写真は data:image の base64 データURLの場合のみ引き継ぐ。
-          // それ以外の形式（相対パス等）は引き継がず、件数を数えて後で知らせる
-          var photo = null;
-          if (typeof m.photo_url === "string" && PHOTO_RE.test(m.photo_url)) {
-            photo = m.photo_url;
-          } else if (typeof m.photo_base64 === "string" && m.photo_base64) {
-            var mime = m.photo_mime === "image/png" ? "image/png" : "image/jpeg";
-            var url = "data:" + mime + ";base64," + m.photo_base64;
-            if (PHOTO_RE.test(url)) photo = url;
-          }
-          if (!photo && ((typeof m.photo_url === "string" && m.photo_url) || (typeof m.photo_base64 === "string" && m.photo_base64))) lostPhotos++;
+          // (5) 写真は photo_url（データURL）／photo_base64＋photo_mime／
+          // photo のいずれからでも引き継ぐ（空白・改行混じり等も可）。
+          // それ以外の形式（httpのURL・相対パス等）は引き継がず、
+          // 件数を数えて後で知らせる（黙って落とさない）
+          var photo = memberPhotoFrom(m);
+          if (!photo && memberHasPhotoSource(m)) lostPhotos++;
           var copy = {};
           Object.keys(m).forEach(function (k) { copy[k] = m[k]; });
           copy.id = i + 1;
@@ -4059,7 +4291,10 @@
             var tallyFromFile = null;
             var statsFromFile = null;
             var depthFromFile = null;
+            // 引き継げなかったものの件数（黙って落とさず、確認画面と
+            // 完了のお知らせで件数と理由を必ず知らせるための集計）
             var lostPhotosFromFile = 0;
+            var droppedFromFile = 0;
             if (Array.isArray(parsed)) {
               list = parsed;
             } else if (parsed && Array.isArray(parsed.members) && isMainAppFormat(parsed)) {
@@ -4072,7 +4307,7 @@
               tallyFromFile = adapted.tally_mode;
               statsFromFile = adapted.show_stats;
               depthFromFile = adapted.show_depth;
-              lostPhotosFromFile = adapted.lostPhotos;
+              // 写真の引き継ぎ可否は後段で全形式共通に数える（adapted.lostPhotos と二重に数えない）
             } else if (parsed && Array.isArray(parsed.members)) {
               list = parsed.members;
               sheetNameFromFile = parsed.sheet_name;
@@ -4092,18 +4327,35 @@
                 tallyFromFile = target.tally_mode;
                 statsFromFile = target.show_stats;
                 depthFromFile = target.show_depth;
+                // 全シート形式は migrateState の正規化で落ちる分があるため、
+                // 元ファイル側と比べて、写真・メンバーの落ちた件数を数える
+                var rawSheet = parsed.sheets[mig.sheets.indexOf(target)] || {};
+                var rawMembers = Array.isArray(rawSheet.members) ? rawSheet.members : [];
+                lostPhotosFromFile = rawMembers.filter(function (m) {
+                  return memberHasPhotoSource(m) && !memberPhotoFrom(m);
+                }).length;
+                droppedFromFile = Math.max(0, rawMembers.length - list.length);
               }
             }
             if (!Array.isArray(list)) throw new Error("bad format");
-            // 名前が空欄でも、会員種別が「失効」のメンバーは取り込む（それ以外の名前なしは従来どおり除外）
-            var cleaned = list.filter(function (m) { return m && typeof m === "object" && ((typeof m.name === "string" && m.name.trim() !== "") || m.member_type === "失効"); }).map(function (m, i) {
+            // 名前が空欄でも、会員種別が「失効」のメンバーは取り込む（それ以外の名前なしは従来どおり除外）。
+            // 除外した人数・引き継げなかった写真は数えて、確認画面で必ず知らせる
+            var photoCountInFile = 0;
+            var lostPhotosInList = 0;
+            var keptList = list.filter(function (m) { return m && typeof m === "object" && ((typeof m.name === "string" && m.name.trim() !== "") || m.member_type === "失効"); });
+            var droppedMembers = droppedFromFile + (list.length - keptList.length);
+            var cleaned = keptList.map(function (m, i) {
+              // 写真は photo／photo_url／photo_base64 のどの形式でも拾う
+              var photo = memberPhotoFrom(m);
+              if (photo) photoCountInFile++;
+              else if (memberHasPhotoSource(m)) lostPhotosInList++;
               return normalizeMember({
                 id: typeof m.id === "number" ? m.id : i + 1,
                 name: typeof m.name === "string" ? m.name : "", title: m.title, memo: m.memo,
                 parent_id: m.parent_id, is_main_line: m.is_main_line, line_priority: m.line_priority,
                 team: m.team, member_type: m.member_type,
                 tally_mode: m.tally_mode, manual_left_points: m.manual_left_points, manual_right_points: m.manual_right_points,
-                depth_override: m.depth_override, photo: m.photo
+                depth_override: m.depth_override, photo: photo
               });
             });
             if (cleaned.length === 0) throw new Error("empty");
@@ -4115,8 +4367,20 @@
               maxId = Math.max(maxId, m.id);
             });
             var ids = new Set(cleaned.map(function (m) { return m.id; }));
-            cleaned.forEach(function (m) { if (m.parent_id != null && !ids.has(m.parent_id)) m.parent_id = null; });
-            pendingImport = { members: cleaned, nextId: maxId + 1, lineLegends: legendsFromFile, lineEnds: endsFromFile, sheetName: typeof sheetNameFromFile === "string" && sheetNameFromFile.trim() ? sheetNameFromFile.trim() : (typeof parsed.sheet_name === "string" && parsed.sheet_name.trim() ? parsed.sheet_name.trim() : null), tallyMode: tallyFromFile === "manual" ? "manual" : tallyFromFile === "auto" ? "auto" : null, showStats: typeof statsFromFile === "boolean" ? statsFromFile : null, showDepth: typeof depthFromFile === "boolean" ? depthFromFile : null, fileName: file && file.name ? String(file.name) : "", lostPhotos: lostPhotosFromFile };
+            // 紹介者がファイルにいない人のつながりは外れる。件数を数えて知らせる
+            var brokenParents = 0;
+            cleaned.forEach(function (m) {
+              if (m.parent_id != null && !ids.has(m.parent_id)) { m.parent_id = null; brokenParents++; }
+            });
+            // ラインの先端がファイルにいない設定も、件数を数えて知らせる
+            var lostLineEnds = 0;
+            if (endsFromFile && typeof endsFromFile === "object") {
+              Object.keys(endsFromFile).forEach(function (k) {
+                var v = endsFromFile[k];
+                if (typeof v === "number" && !ids.has(v)) lostLineEnds++;
+              });
+            }
+            pendingImport = { members: cleaned, nextId: maxId + 1, lineLegends: legendsFromFile, lineEnds: endsFromFile, sheetName: typeof sheetNameFromFile === "string" && sheetNameFromFile.trim() ? sheetNameFromFile.trim() : (typeof parsed.sheet_name === "string" && parsed.sheet_name.trim() ? parsed.sheet_name.trim() : null), tallyMode: tallyFromFile === "manual" ? "manual" : tallyFromFile === "auto" ? "auto" : null, showStats: typeof statsFromFile === "boolean" ? statsFromFile : null, showDepth: typeof depthFromFile === "boolean" ? depthFromFile : null, fileName: file && file.name ? String(file.name) : "", photoCount: photoCountInFile, lostPhotos: lostPhotosFromFile + lostPhotosInList, droppedMembers: droppedMembers, brokenParents: brokenParents, lostLineEnds: lostLineEnds };
             openImportConfirm(cleaned.length, pendingImport.fileName);
           } catch (err) {
             var reason = err && err.message ? String(err.message) : "";
@@ -4132,6 +4396,17 @@
         reader.onerror = function () { showNotice("戻せませんでした：ファイルそのものが読めませんでした。ファイルが端末に保存されているか確認して、もう一度選んでください。"); };
         reader.readAsText(file);
       });
+      // 引き継げなかったものの件数と理由の一覧（確認画面・完了のお知らせ共通）。
+      // 何も落ちていなければ空配列＝表示なし
+      function importWarnings(p) {
+        var parts = [];
+        if (!p) return parts;
+        if (p.lostPhotos > 0) parts.push("写真" + p.lostPhotos + "件は引き継げませんでした（元の写真の形式が対応していないため）");
+        if (p.droppedMembers > 0) parts.push("名前が入っていないメンバー" + p.droppedMembers + "人は取り込めませんでした（失効の人を除きます）");
+        if (p.brokenParents > 0) parts.push("紹介者のつながり" + p.brokenParents + "件は、紹介者がファイルにいないため外れました");
+        if (p.lostLineEnds > 0) parts.push("ライン設定" + p.lostLineEnds + "件は、先端の人がファイルにいないため引き継げませんでした");
+        return parts;
+      }
       function openImportConfirm(count, fileName) {
         // 他の人から受け取ったファイルが自分の既存データと被らないよう、
         // 「今のシートを置き換える」と「新しいシートとして追加する」の
@@ -4140,9 +4415,9 @@
         var fileSheetName = pendingImport && pendingImport.sheetName ? pendingImport.sheetName : "読み込んだシート";
         el("import-sheet").innerHTML =
           "<h2>データを読み込みますか？</h2>" +
-          '<p class="lead">' + (fileName ? "ファイル「" + esc(fileName) + "」には " : "ファイルには ") + count + " 人のデータが入っています（シート名「" + esc(fileSheetName) + "」）。読み込み方を選んでください。読み込んだ後は、自分の組織図として自由に編集でき、サーバーへ自動で保存されます。</p>" +
-          (pendingImport && pendingImport.lostPhotos > 0
-            ? '<p class="lead"><b>写真' + pendingImport.lostPhotos + "件は移行できませんでした</b>（元の写真の形式が対応していないため）。名前・つながり・ライン設定など、写真以外のデータはそのまま読み込まれます。</p>"
+          '<p class="lead">' + (fileName ? "ファイル「" + esc(fileName) + "」には " : "ファイルには ") + count + " 人のデータ（写真" + (pendingImport ? pendingImport.photoCount || 0 : 0) + "件入り）が入っています（シート名「" + esc(fileSheetName) + "」）。読み込み方を選んでください。読み込んだ後は、自分の組織図として自由に編集でき、サーバーへ自動で保存されます。</p>" +
+          (importWarnings(pendingImport).length
+            ? '<p class="lead"><b>引き継げないものがあります：</b>' + esc(importWarnings(pendingImport).join("。")) + "。それ以外の名前・つながり・ライン設定・集計設定・写真はそのまま読み込まれます。</p>"
             : "") +
           '<div class="data-btns">' +
           '<button type="button" class="primary" id="imp-add-sheet">新しいシートとして追加する<br /><small style="font-weight:700">「' + esc(fileSheetName) + "」というシートが増え、今のシートはそのまま残ります</small></button>" +
@@ -4157,7 +4432,8 @@
         var doImport = function (asNewSheet) {
           if (!pendingImport) return;
           var importedFileName = pendingImport.fileName || "";
-          var importedLostPhotos = pendingImport.lostPhotos || 0;
+          var importedPhotoCount = pendingImport.photoCount || 0;
+          var importedWarnings = importWarnings(pendingImport);
           snapshot();
           var target;
           if (asNewSheet) {
@@ -4196,11 +4472,11 @@
           closeHelp();
           render();
           fitZoom();
-          showToast("ファイルから戻しました（" + (importedFileName ? "「" + importedFileName + "」→ " : "") + "「" + target.name + "」・" + target.members.length + "人）。" +
+          showToast("ファイルから戻しました（" + (importedFileName ? "「" + importedFileName + "」→ " : "") + "「" + target.name + "」・" + target.members.length + "人・写真" + importedPhotoCount + "件）。" +
             (asNewSheet ? "新しいシートとして追加し、既存のシートはそのまま残っています。" : "今のシートを置き換えました。") +
             "サーバーへ自動で保存されます。" +
-            (importedLostPhotos > 0 ? "写真" + importedLostPhotos + "件は移行できませんでした（元の写真の形式が対応していないため）。写真以外のデータは読み込まれています。" : ""),
-            importedLostPhotos > 0 ? 9000 : 6000);
+            (importedWarnings.length ? "ただし、" + importedWarnings.join("。") + "。" : ""),
+            importedWarnings.length ? 12000 : 6000);
         };
         el("imp-add-sheet").addEventListener("click", function () { doImport(true); });
         el("imp-replace").addEventListener("click", function () { doImport(false); });
@@ -4225,13 +4501,13 @@
 
           '<div class="help-sec code-settings"><h3>合言葉と連携（設定）</h3>' +
           "<p>この組織図はサーバーに保存されています。<b>合言葉はこの端末に覚えさせているので、普段は入力不要です。</b>機種変更やパソコンで開くときは合言葉が必要なので、メモしておいてください。LINE・ブラウザ・パソコンのどこでも、同じ合言葉で同じデータと写真が出ます。</p>" +
-          '<div class="code-guide"><b>合言葉の作り方のコツ</b>（これから決める方・切り替える方へ。本人は覚えやすく、他人には推測されにくいものに。8文字以上が目安です）' +
+          '<div class="code-guide"><b>合言葉の作り方のコツ</b>（これから決める方・切り替える方へ。本人は覚えやすく、他人には推測されにくいものに。4文字以上から登録できますが、短いほど推測されやすいので、8文字以上で数字や言葉と組み合わせるのがおすすめです）' +
           "<ul>" +
           '<li><b>小学校や地元・地域の名前（ひらがな）＋好きな言葉や数字</b>（形式の例：小学校「やまがしょうがっこう」＋好きな食べ物「らーめん」＋数字「88」→ <span class="code-ex">やまがらーめん88</span>）</li>' +
           '<li><b>好きな言葉＋思い出の数字</b>（形式の例：<span class="code-ex">さくら2026</span>）</li>' +
           '<li><b>自分だけが分かる言葉の組み合わせ</b>（形式の例：<span class="code-ex">yamanami-88</span>／<span class="code-ex">コーヒーと朝日</span>）</li>' +
           "</ul>" +
-          "<p><b>質問形式でも作れます：</b>はじめて使うときの合言葉を決める画面で「質問で合言葉を作る」を押すと、①小学校の名前（ひらがなで）②地元・地域の名前（ひらがなで）③好きな言葉や食べ物 ④思い出の数字（2〜4桁）の質問が出ます。全部に答える必要はなく、<b>2つ以上の入力</b>で合言葉の候補が自動で作られて合言葉欄に入ります（そのまま使うことも、編集することもできます）。答えはその画面の中で組み合わせるだけで、保存されたりサーバーに送られたりしません。</p>" +
+          "<p><b>質問形式でも作れます：</b>はじめて使うときの合言葉を決める画面で「質問で合言葉を作る」を押すと、①お名前（ひらがなで）②小学校の名前（ひらがなで）③地元・地域の名前（ひらがなで）④好きな言葉や食べ物 ⑤思い出の数字（2〜4桁）の質問が出ます（お名前は、登録画面で入力済みでひらがな化できる場合は自動で入ります。漢字のお名前はひらがなで書き直してください。名前だけ・名前＋誕生日は推測されやすいので、自分だけが分かる言葉や数字と組み合わせてください）。全部に答える必要はなく、<b>2つ以上の入力</b>で合言葉の候補が自動で作られて合言葉欄に入ります（そのまま使うことも、編集することもできます）。答えはその画面の中で組み合わせるだけで、保存されたりサーバーに送られたりしません。</p>" +
           "<p>※ 上は<b>形式の例なので、そのまま使わないでください</b>。自分だけの言葉に置き換えて決めてください。小学校の名前や地名だけだと、知っている人に推測されやすいので、好きな言葉や数字と組み合わせてください。</p>" +
           "<p>誕生日や電話番号など<b>個人情報そのもの</b>は避け、<b>他のサービスと同じパスワード</b>も使わないでください。合言葉は<b>人に教えない</b>でください（教えた人があなたの組織図を開けてしまいます）。</p>" +
           "<p><b>忘れないために：</b>決めたら<b>メモ帳や手帳に書いて</b>保管してください。機種変更の前は、この設定画面の「合言葉を表示する」で今の合言葉を確認できます。</p></div>" +
@@ -4280,7 +4556,7 @@
           '<button type="button" class="primary" id="help-export">ファイルに保存（データを書き出す）【予備用】</button>' +
           '<p class="backup-note" style="margin:0">ファイルは予備・移行用です。写真も含めて1つのファイルに保存されます。</p>' +
           '<label class="file-btn" for="import-file">ファイルから戻す（データを読み込む）</label>' +
-          '<p class="backup-note" style="margin:0">「ファイルに保存」で保存したファイル（<b>soshikizu-日付.json</b>）を選びます。選択画面で出てこないときは、①左上の「≡」から保存した場所（ダウンロード／ドライブなど）を開く、②右上の虫めがね（検索）で「soshikizu」と入れて探す、のどちらかで見つかります。共有で保存したときは、保存先に選んだアプリ（ドライブ等）を選択画面でも開いてください。配布版で保存したファイルや本体アプリから書き出したファイル（写真入り）も、そのまま戻せます。読み込むときは「今のシートを置き換える」か「新しいシートとして追加する」かを選べます（新しいシートとして追加すると、既存のシートはそのまま残ります）。読み込んだ内容は自動でサーバーに保存されます。</p>' +
+          '<p class="backup-note" style="margin:0">「ファイルに保存」で保存したファイル（<b>soshikizu-日付.json</b>）を選びます。選択画面で出てこないときは、①左上の「≡」から保存した場所（ダウンロード／ドライブなど）を開く、②右上の虫めがね（検索）で「soshikizu」と入れて探す、のどちらかで見つかります。共有で保存したときは、保存先に選んだアプリ（ドライブ等）を選択画面でも開いてください。配布版で保存したファイルや本体アプリから書き出したファイル（写真入り）も、そのまま戻せます。メンバー・つながり・ライン設定・集計設定・写真まで引き継げ、連携版で保存したファイルは配布版で読み込んでも元通りに戻ります。保存したときと読み込むときは写真が何件入っているかを表示するので、引き継げたか確認できます。写真など引き継げないものがある場合は、件数と理由を読み込み確認画面と完了のお知らせで知らせます。読み込むときは「今のシートを置き換える」か「新しいシートとして追加する」かを選べます（新しいシートとして追加すると、既存のシートはそのまま残ります）。読み込んだ内容は自動でサーバーに保存されます。</p>' +
           "</div></div>" +
 
           '<div class="help-sec"><h3>基本の使い方</h3>' +
@@ -4288,10 +4564,11 @@
           "<li>「＋ 人を追加」で、まずトップの人を登録します。</li>" +
           "<li>人をタップすると、その人の下に人を追加したり、写真・メモを編集したりできます。</li>" +
           "<li>「この先だけ表示」で、その人から先だけに図を絞って見られます（集計の基準＝メインの人とは別の操作で、メインの人を選んでも図は全体表示のままです）。</li>" +
+          "<li>図の上の<b>「表示フィルタ」</b>で、見せる相手によって表示を絞れます。「全員／One以上／GM以上／PM以上／ECM以上／メインラインのみ」から選べ、初期値は「全員」、選んだフィルタは端末に記憶されます。肩書きの順位は One＜GM＜PM＜ECM＜DCM＜PDCM で、例えば「GM以上」では GM・PM・ECM・DCM・PDCM の人だけが表示され、One・無肩書き・失効の人は出ません。「メインラインのみ」は第1ラインの経路上の人だけを表示します。非表示になった人の配下で表示される人は、表示される一番近い上の人に繋ぎ替えて表示されるので、構造は途切れません（線の色も元の経路の色を引き継ぎます）。フィルタは画面・印刷・PDFのすべてに反映されますが、<b>集計（人数・ポイント）はフィルタに関係なく全体で計算</b>されます。絞り込み中はフィルタの横に「表示○人／全体○人」と出ます。</li>" +
           "<li>ライン（第1ライン（メイン）＝赤の太線、第2ライン＝青、第3ライン＝緑（第1より少し細い線）、通常＝細い線）は、メンバーごとに付けるのではなく、画面上の「ライン設定」で設定します。ラインごとに、左側と右側で別々に先端（末端）の人を選べます（第1〜第3×左右で最大6本）。先端の候補には、その側のチームの人と左／右未定の人が出ます。選んだ人から上へ紹介者をたどって、シートのトップまでの経路全体が自動でそのラインになります。先端の人の変更や、ラインの解除も「ライン設定」からできます。以前の版で設定した先端は、その人のチームの側（左／右）の先端として引き継がれます。</li>" +
           "<li>ライン同士が重なることもあります。1人の人や1つの区間が複数のラインに入っている場合、表示は優先順位の高いラインの色（第1＞第2＞第3）が優先されます。誰がどのラインを通っているかは、その人をタップしたときの詳細（「第1・第2ライン通過」のような表示）と「ライン設定」画面（重なっている人数）で確認できます。以前の版でラインに設定していた人は、自動で新しい方式に移行され、従来のラインの一部としてそのまま表示されます。</li>" +
           "<li>図の下の「ラインの凡例」には、実際に設定しているラインだけが表示されます（どのラインも設定していないときは凡例自体が出ません）。「コメントを編集」からシートごとに意味を書き換えられ、保存されます。まだ書いていないラインには、入力欄と凡例に記入例が「（例）」と付けて表示されます。印刷でも、図の下の詳細に、使っているラインだけの凡例が出ます。</li>" +
-          "<li>印刷・PDF保存は「印刷・PDF」でプレビューを開き、<b>「PDFで保存」</b>を押すのが確実です。アプリ内ブラウザでは印刷ボタンが効かないことがあるため、PDFファイルを端末に保存できるようにしています（対応端末では共有シートが開き、ファイル保存や印刷アプリへ渡せます）。保存したPDFを開けば、そのまま印刷や共有ができます。用紙はA4で、プレビューの「用紙の向き」で横向き／縦向きを選べます（初期値は横向き、選んだ向きは端末に記憶されます）。図が先に、集計・凡例などの詳細は図の後ろのページに入ります。メモは一覧にはならず、各メンバーのポジション（ノード）のところに、名前・肩書きと一緒に小さく表示されます（メモがない人には何も出ません）。図は選んだ向きのA4 1ページに、はみ出し・切れがないよう全体を自動で縮小して収めます（顔が判別できないほど小さくなる場合のみ複数ページに分かれます）。縦に長い図は縦向き、横に広い図は横向きにすると、無駄な縮小を避けられます。集計・凡例などの詳細も選んだ向きに合わせてレイアウトされます。ブラウザで開いている場合は、プレビューを開いたままブラウザのメニュー（共有→印刷など）から直接印刷もできます。プレビューでは、＋／−ボタンや2本指のピンチで拡大・縮小でき、「全体を表示」「100%」ボタンも使えます。拡大中はドラッグやスワイプで図を移動して各部を見られます。この拡大・縮小はプレビューの見え方だけのもので、PDFや印刷結果（選んだ向きのA4 1ページへの自動調整）には影響しません。</li>" +
+          "<li>印刷・PDF保存は「印刷・PDF」でプレビューを開き、<b>「PDFで保存」</b>を押すのが確実です。アプリ内ブラウザでは印刷ボタンが効かないことがあるため、PDFファイルを端末に保存できるようにしています（対応端末では共有シートが開き、ファイル保存や印刷アプリへ渡せます）。保存したPDFを開けば、そのまま印刷や共有ができます。用紙はA4で、プレビューの「用紙の向き」で横向き／縦向きを選べます（初期値は横向き、選んだ向きは端末に記憶されます）。図が先に、集計・凡例などの詳細は図の後ろのページに入ります。メモは一覧にはならず、各メンバーのポジション（ノード）のところに、名前・肩書きと一緒に表示されます（メモがない人には何も出ません）。図は選んだ向きのA4 1ページに、はみ出し・切れがないよう全体を自動で縮小して収めます（顔が判別できないほど小さくなる場合のみ複数ページに分かれます）。縦に長い図は縦向き、横に広い図は横向きにすると、無駄な縮小を避けられます。集計・凡例などの詳細も選んだ向きに合わせてレイアウトされます。ブラウザで開いている場合は、プレビューを開いたままブラウザのメニュー（共有→印刷など）から直接印刷もできます。プレビューでは、＋／−ボタンや2本指のピンチで拡大・縮小でき、「全体を表示」「100%」ボタンも使えます。拡大中はドラッグやスワイプで図を移動して各部を見られます。この拡大・縮小はプレビューの見え方だけのもので、PDFや印刷結果（選んだ向きのA4 1ページへの自動調整）には影響しません。</li>" +
           "<li>子が1人だけの場合も、その子の左／右チーム（直接指定、なければ上位からの継承）に応じて、左チームなら親の左下へ、右チームなら親の右下へ斜めに配置され、線も斜めに引かれます。チームが決まらない子は真下に表示されます。兄弟の並びは左チームの人が左、右チームの人が右になるよう設定どおりに配置され、図と図が重ならないよう間隔は自動で確保されます。</li>" +
           "<li>左／右チームは、上位の人に付けるとその配下全員に引き継がれます（実効チーム）。組織図のノードには左／右のバッジは表示しません（チームは、人をタップしたときの詳細で確認できます）。なお、上の集計の左／右は、このチーム選択の合計ではありません。集計の左／右は、メインの人から見て図の左側にある枝と右側にある枝で数えます（詳しくは下の集計の説明を見てください）。</li>" +
           "<li>あとから左／右の振り分けが違うと気づいたときは、メンバーの編集画面でチームを変更してください。「配下もまとめて移行」（初期値）を選んで保存すると、その人の配下全員のチーム設定も同じチームに書き換わります。「この人だけ変更」を選ぶと、その人だけが変わり、配下の設定は残ります。また、編集画面で紹介者（親）を変更すると、その人の配下全員がつながったまま一緒に移動します（サブツリーごと移動）。</li>" +
@@ -4303,7 +4580,7 @@
           "<li>組織図のノードは簡素化されています。左／右・会員種別・第○ライン・先○（その先の人数）などのバッジはノードには出ません。会員種別は顔の形（P・PS＝丸○、K・KS＝三角△、失効＝グレーの丸に「失」）で、ラインは線の色で分かります。ポイント表記もノードには出ず、集計と印刷・PDFの詳細でのみ使います。ノードに出るのは、顔（写真がある人は一回り大きく表示）、名前、肩書き、段数（手入力した人だけ）、メモだけです。また、「シート管理」で上部の集計表示を「表示しない」にすると、メインページ上部の集計エリア（人数・ポイント・左右・差など）を隠せます（印刷・PDFには影響しません）。初期設定は「表示する」です。画面の一番上にある「集計（人数・ポイント）」のボタンを押しても、その場で集計をしまったり出したりできます（しまった状態は覚えます）。同じ並びの「ファイルに保存・戻す」ボタンでは、ファイル保存のボタン類もしまったり出したりできます。</li>" +
           "<li>段数は自動計算しません。編集画面で段数を手入力したメンバーだけに、その段数が小さく表示されます（画面・印刷・PDF共通）。手入力していないメンバーには段数は一切出ません。「シート管理」で段数の表示を「表示しない」にすると、手入力した人の段数も含めて一切出なくなります。初期設定は「表示する」です。肩書きには「One」という候補があり、以前「100」と入力していた肩書きは「One」として表示・保存されます。</li>" +
           "<li>肩書き（One／PM／GM／ECM／DCM／PDCM）が付いた人は、丸／三角の枠が肩書きごとに色分けされます。色の対応は One＝白、GM＝オレンジ、PM＝シルバー、ECM＝グリーン、DCM＝パープル、PDCM＝ブルーで、図の下に出る「肩書きカラーの凡例」で確認できます（左が下位→右が上位の順。印刷・PDFには肩書きの凡例は入りません）。対象外の肩書きは色分けされず、そのまま文字だけ表示されます。</li>" +
-          "<li>メモを入力した人は、画面の組織図でも印刷・PDFでも、名前の下にメモの内容が表示されます。図の行の高さと列の幅はメモ分を含めて確保されるので、他の人や線と重なりません。長いメモは小さめの文字で折り返し、最大3行まで表示されます（全文は人をタップしたときの詳細で確認できます）。</li>" +
+          "<li>メモを入力した人は、画面の組織図でも印刷・PDFでも、名前の下にメモの内容が表示されます。図の行の高さと列の幅はメモ分を含めて確保されるので、他の人や線と重なりません。長いメモは折り返して、最大3行まで表示されます（全文は人をタップしたときの詳細で確認できます）。</li>" +
           "</ol></div>" +
 
           '<div class="help-sec"><h3>シートを分ける</h3>' +
@@ -4426,11 +4703,11 @@
       // detailsW はPDFの詳細（集計・凡例）を描く幅（向きに合わせる）
       function printPageGeom() {
         if (printOrientation === "portrait") {
-          // A4縦 210×297mm・余白10mm → 印字範囲 190×277mm
-          return { label: "A4縦", pdfW: 595.28, pdfH: 841.89, printAvailW: 714, printAvailH: 984, detailsW: 545 };
+          // A4縦 210×297mm・余白6mm → 印字範囲 198×285mm（高さはタイトル・日付行の分を引く）
+          return { label: "A4縦", pdfW: 595.28, pdfH: 841.89, printAvailW: 742, printAvailH: 1017, detailsW: 567 };
         }
-        // A4横 297×210mm・余白10mm → 印字範囲 277×190mm
-        return { label: "A4横", pdfW: 841.89, pdfH: 595.28, printAvailW: 1040, printAvailH: 655, detailsW: 780 };
+        // A4横 297×210mm・余白6mm → 印字範囲 285×198mm（高さはタイトル・日付行の分を引く）
+        return { label: "A4横", pdfW: 841.89, pdfH: 595.28, printAvailW: 1070, printAvailH: 688, detailsW: 802 };
       }
       // 選んだ向きをプレビューへ反映する（ボタンの選択状態・説明文・
       // プレビュー本文の幅・ブラウザ印刷用の @page）。
@@ -4450,7 +4727,7 @@
           st.id = "print-page-rule";
           document.head.appendChild(st);
         }
-        st.textContent = "@page { size: A4 " + printOrientation + "; margin: 10mm; }";
+        st.textContent = "@page { size: A4 " + printOrientation + "; margin: 6mm; }";
       }
       function setPrintOrientation(o) {
         if (o !== "portrait" && o !== "landscape") return;
@@ -4463,7 +4740,8 @@
         var members = sheet().members;
         var base = baselineMember(members);
         var bs = baselineStats(members, base);
-        var fullForest = buildForest(members);
+        // 表示フィルタは印刷・PDFにも反映する（集計は全体のまま）
+        var fullForest = filteredForest(members, sheet());
         var focusNodeP = focusId != null ? findNode(fullForest, focusId) : null;
         var forest = focusNodeP ? [focusNodeP] : fullForest;
         var layout = layoutForest(forest, true);
@@ -4473,8 +4751,11 @@
         var mainCount = bs.mainCount;
         var lc = bs.left.count;
         var rc = bs.right.count;
+        var filterMeta = viewFilter === "all" ? "" : " ・ 表示フィルタ：" + filterLabelOf(viewFilter) + "（表示" + layout.nodes.length + "人）";
 
-        var chart =
+        var chart = (layout.nodes.length === 0
+            ? '<p class="print-meta">表示フィルタ「' + esc(filterLabelOf(viewFilter)) + '」に当てはまる人がいません。画面でフィルタを「全員」に戻してから印刷してください。</p>'
+            : "") +
           '<div id="print-viewport"><div id="print-chart" style="width:' + layout.width + "px;height:" + layout.height + 'px">' +
           '<div style="position:relative;width:' + layout.width + "px;height:" + layout.height + 'px;transform-origin:0 0" id="print-scaler">' +
           chartHTML(layout, counts, layout.width, 0, { print: true }) +
@@ -4523,7 +4804,7 @@
           '<button type="button" class="pdf-btn" id="pv-pdf">PDFで保存</button></div>' +
           '<p id="pv-pdf-status" role="status"></p></div>' +
           '<div class="print-body" id="print-body"><h1>組織図 ― ' + esc(sheet().name) + "</h1>" +
-          '<p class="print-meta">' + dateLabel + "時点 ・ シート全体 " + members.length + "人（集計などの詳細は図の下に記載）</p>" +
+          '<p class="print-meta">' + dateLabel + "時点 ・ シート全体 " + members.length + "人" + esc(filterMeta) + "（集計などの詳細は図の下に記載）</p>" +
           chart + detailsHtml + "</div>";
 
         el("app").style.display = "none";
@@ -4535,7 +4816,7 @@
         openPrint._pdf = {
           layout: layout, counts: counts, members: members, paths: printPaths,
           title: "組織図 ― " + sheet().name,
-          meta: dateLabel + "時点 ・ シート全体 " + members.length + "人",
+          meta: dateLabel + "時点 ・ シート全体 " + members.length + "人" + filterMeta,
           statsText: printStatsText,
           legendUsed: printUsed,
           hasTypeLegend: true,
@@ -4772,12 +5053,12 @@
           // 枠色を重ねて、白背景でも枠が見えるようにする
           if (ts && ts.edge) {
             ctx.beginPath(); ctx.arc(cx, cy, half, 0, Math.PI * 2);
-            ctx.strokeStyle = ts.edge; ctx.lineWidth = (tc ? 3.5 : 2.5) + 3; ctx.stroke();
+            ctx.strokeStyle = ts.edge; ctx.lineWidth = (img ? 4.5 : 3.5) + 3; ctx.stroke();
           }
           ctx.beginPath(); ctx.arc(cx, cy, half, 0, Math.PI * 2);
-          ctx.strokeStyle = borderCol; ctx.lineWidth = tc ? 3.5 : 2.5; ctx.stroke();
+          ctx.strokeStyle = borderCol; ctx.lineWidth = img ? 4.5 : 3.5; ctx.stroke();
           if (ts && normTitle(m.title) === "PM") {
-            ctx.beginPath(); ctx.arc(cx, cy, half - 2.6, 0, Math.PI * 2);
+            ctx.beginPath(); ctx.arc(cx, cy, half - 3.2, 0, Math.PI * 2);
             ctx.strokeStyle = "#eef2f7"; ctx.lineWidth = 1; ctx.stroke();
           }
         } else {
@@ -4800,10 +5081,10 @@
           } else {
             triPath(0); ctx.fillStyle = triFillStyle(); ctx.fill();
           }
-          triPath(3.5); ctx.fillStyle = faceBg; ctx.fill();
+          triPath(4); ctx.fillStyle = faceBg; ctx.fill();
           if (img) {
-            ctx.save(); triPath(3.5); ctx.clip();
-            drawPhotoCover(cx - half + 3.5, faceTop + 3.5, size - 7, size - 7);
+            ctx.save(); triPath(4); ctx.clip();
+            drawPhotoCover(cx - half + 4, faceTop + 4, size - 8, size - 8);
             ctx.restore();
           } else {
             ctx.fillStyle = faceFg; ctx.font = "800 " + Math.round(size * 0.34) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -4811,13 +5092,13 @@
           }
         }
         // 名前
-        ctx.font = "800 15px sans-serif";
+        ctx.font = "800 18px sans-serif";
         ctx.fillStyle = "#1c1c1a";
         ctx.textAlign = "center"; ctx.textBaseline = "top";
-        ctx.fillText(truncateToWidth(ctx, m.name, 164), cx, faceTop + size + 6);
+        ctx.fillText(truncateToWidth(ctx, m.name, 168), cx, faceTop + size + 5);
         // バッジは肩書きだけ（左／右・種別・ライン・3口目・先○は出さない）。
         // 肩書きバッジの色も枠と同じ肩書きカラーにする
-        var badgeY = faceTop + size + 27;
+        var badgeY = faceTop + size + 30;
         var badges = [];
         if (m.title) {
           var bBg = "#1f3a5f", bFg = "#ffffff", bBd = null;
@@ -4831,27 +5112,27 @@
               bBg = ts.badgeBg;
             }
           }
-          badges.push({ t: m.title, bg: bBg, fg: bFg, bd: bBd, max: 60 });
+          badges.push({ t: m.title, bg: bBg, fg: bFg, bd: bBd, max: 74 });
         }
         if (badges.length) {
         badges.forEach(function (b) {
-          ctx.font = b.big ? "800 11px sans-serif" : "800 10px sans-serif";
+          ctx.font = b.big ? "800 13px sans-serif" : "800 12.5px sans-serif";
           var tw = ctx.measureText(b.t).width;
           if (b.max) tw = Math.min(tw, b.max);
-          b.w = tw + (b.big ? 16 : 12);
-          b.h = b.big ? 17 : 15;
+          b.w = tw + (b.big ? 18 : 18);
+          b.h = b.big ? 22 : 21;
         });
         var rows = [], row = [], rowW = 0;
         badges.forEach(function (b) {
           var need = (row.length ? 4 : 0) + b.w;
-          if (row.length && rowW + need > 168) { rows.push({ items: row, w: rowW }); row = []; rowW = 0; need = b.w; }
+          if (row.length && rowW + need > 172) { rows.push({ items: row, w: rowW }); row = []; rowW = 0; need = b.w; }
           row.push(b); rowW += need;
         });
         if (row.length) rows.push({ items: row, w: rowW });
         rows.forEach(function (r) {
           var x = cx - r.w / 2;
           r.items.forEach(function (b) {
-            ctx.font = b.big ? "800 11px sans-serif" : "800 10px sans-serif";
+            ctx.font = b.big ? "800 13px sans-serif" : "800 12.5px sans-serif";
             roundRectPath(ctx, x, badgeY, b.w, b.h, b.h / 2);
             ctx.fillStyle = b.bg; ctx.fill();
             if (b.bd) { ctx.strokeStyle = b.bd; ctx.lineWidth = 1; ctx.stroke(); }
@@ -4859,45 +5140,45 @@
             ctx.fillText(b.max ? truncateToWidth(ctx, b.t, b.max) : b.t, x + b.w / 2, badgeY + b.h / 2 + 0.5);
             x += b.w + 4;
           });
-          badgeY += 19;
+          badgeY += 25;
         });
         }
         // 段数（シート設定で「表示する」のときだけ小さく表示）
         if (data.showDepth && data.depths) {
           var depthValPdf = data.depths.get(m.id);
           if (typeof depthValPdf === "number") {
-            ctx.font = "700 9.5px sans-serif"; ctx.fillStyle = "#6f6f68";
+            ctx.font = "700 12px sans-serif"; ctx.fillStyle = "#6f6f68";
             ctx.textAlign = "center"; ctx.textBaseline = "top";
             ctx.fillText(depthValPdf + "段目", cx, badgeY + 1);
-            badgeY += 13;
+            badgeY += 18;
           }
         }
         // メモ（メモ一覧は作らず、このポジションに小さく記載する。
         // 背景の箱を先に描き、線と重なっても読めるようにする）
         if (m.memo) {
-          ctx.font = "10px sans-serif";
-          var allMemoLines = wrapLines(ctx, m.memo, 156);
+          ctx.font = "12px sans-serif";
+          var allMemoLines = wrapLines(ctx, m.memo, 152);
           var memoLinesPdf = allMemoLines.slice(0, 3);
           if (allMemoLines.length > 3 && memoLinesPdf.length) {
-            memoLinesPdf[2] = truncateToWidth(ctx, memoLinesPdf[2] + "…", 156);
+            memoLinesPdf[2] = truncateToWidth(ctx, memoLinesPdf[2] + "…", 152);
           }
           var memoW = 0;
           memoLinesPdf.forEach(function (ln) { memoW = Math.max(memoW, ctx.measureText(ln).width); });
-          memoW = Math.min(164, memoW + 14);
+          memoW = Math.min(168, memoW + 16);
           // 白枠のまわりにも白い余白（ハロー）を塗り、接続ラインが文字の
           // すぐ後ろを通っても読み分けられるようにする
           ctx.fillStyle = "#ffffff";
-          ctx.fillRect(cx - memoW / 2 - 2, badgeY - 1, memoW + 4, memoLinesPdf.length * 15 + 9);
-          roundRectPath(ctx, cx - memoW / 2, badgeY + 1, memoW, memoLinesPdf.length * 15 + 5, 6);
+          ctx.fillRect(cx - memoW / 2 - 2, badgeY - 2, memoW + 4, memoLinesPdf.length * 17.4 + 12);
+          roundRectPath(ctx, cx - memoW / 2, badgeY, memoW, memoLinesPdf.length * 17.4 + 8, 6);
           ctx.fillStyle = "#ffffff"; ctx.fill();
           ctx.strokeStyle = "#d8d5cc"; ctx.lineWidth = 1; ctx.stroke();
           ctx.fillStyle = "#555550"; ctx.textAlign = "center"; ctx.textBaseline = "top";
-          memoLinesPdf.forEach(function (ln, i) { ctx.fillText(ln, cx, badgeY + 4 + i * 15); });
+          memoLinesPdf.forEach(function (ln, i) { ctx.fillText(ln, cx, badgeY + 4 + i * 17.4); });
         }
       }
       function buildChartCanvasPdf(data, imgMap) {
         var layout = data.layout;
-        var HEAD = 64;
+        var HEAD = 58;
         var w = layout.width, h = layout.height + HEAD;
         var S = 2;
         while ((w * S > 6000 || h * S > 6000) && S > 0.5) S -= 0.25;
@@ -4908,16 +5189,15 @@
         ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
         ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
         ctx.fillStyle = "#1c1c1a"; ctx.font = "800 20px sans-serif";
-        ctx.fillText(truncateToWidth(ctx, data.title, w - 4), 0, 24);
-        ctx.fillStyle = "#6f6f68"; ctx.font = "13px sans-serif";
-        ctx.fillText(truncateToWidth(ctx, data.meta, w - 4), 0, 48);
+        ctx.fillText(truncateToWidth(ctx, data.title, w - 4), 0, 23);
+        ctx.fillStyle = "#6f6f68"; ctx.font = "13.5px sans-serif";
+        ctx.fillText(truncateToWidth(ctx, data.meta, w - 4), 0, 45);
         ctx.save();
         ctx.translate(0, HEAD);
         ctx.strokeStyle = "#e9e7df"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
-        for (var d = 0; d <= layout.maxRelDepth; d++) {
-          var gy = d * (layout.rowH || ROW_H) + 10;
+        (layout.guideYs || []).forEach(function (gy) {
           ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-        }
+        });
         ctx.setLineDash([]);
         layout.edges.forEach(function (e) {
           var p = typeof e.priority === "number" ? e.priority : 0;
@@ -5100,7 +5380,7 @@
         for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
         return arr;
       }
-      var PDF_M = 28; // PDFの余白（pt）。ページサイズは向きで変わる（printPageGeom）
+      var PDF_M = 17; // PDFの余白（pt。約6mm）。ページサイズは向きで変わる（printPageGeom）
       // 図のキャンバスは、段数（世代）が多くても全体が選んだ向きのA4
       // 1ページに収まるよう、幅・高さ両方に合わせて自動縮小し、原則
       // 1ページに収める（はみ出し・切れなし。ページ中央に配置する）。
@@ -5941,7 +6221,7 @@
         }).then(function (res) {
           if (mode === "new") {
             if (!res.online) throw gateFailure("サーバーに接続できませんでした。通信を確認して、もう一度お試しください。");
-            if (res.row) throw gateFailure("この合言葉は既に使われています。「つづきから」開いてください。");
+            if (res.row) throw gateFailure("この合言葉は既に使われています。他の人が使っている可能性があります。別の合言葉にしてください（数字や言葉を足して変えるのがおすすめです。例：末尾に数字や好きな言葉を付ける）。ご自分のデータの場合は『つづきから』で開いてください。");
             setSyncIdentity(code, res.hash);
             resetEmptyState(nameForNew || "");
             loadBackupsForCurrent();
@@ -6101,6 +6381,19 @@
         if (s.length >= 4) s = s.replace(/(し|く)$/, "");
         return s.length >= 2 ? s : v;
       }
+      // 登録画面のお名前を、ひらがな化できる範囲で材料の初期値にする
+      // （カタカナ→ひらがなは変換できるが、漢字の読みは分からないため、
+      // ひらがなだけになる場合のみ自動で入れる。編集は自由）
+      function qaNameToHiragana(name) {
+        var s = qaNormalizeWord(name);
+        return /^[ぁ-んー]+$/.test(s) ? s : "";
+      }
+      function prefillQaName() {
+        var qaName = el("qa-name");
+        if (!qaName || qaName.dataset.touched) return;
+        var v = qaNameToHiragana(el("gate-name").value);
+        if (v) qaName.value = v;
+      }
       function qaShowError(message) {
         var box = el("qa-error");
         if (!box) return;
@@ -6108,11 +6401,12 @@
         box.style.display = message ? "" : "none";
       }
       function generateCodeFromAnswers() {
+        var nameRaw = qaNormalizeWord(el("qa-name").value);
         var schoolRaw = qaNormalizeWord(el("qa-school").value);
         var regionRaw = qaNormalizeWord(el("qa-region").value);
         var favorite = qaNormalizeWord(el("qa-favorite").value);
         var number = qaNormalizeWord(el("qa-number").value).replace(/[^0-9]/g, "");
-        var answered = [schoolRaw, regionRaw, favorite, number].filter(function (v) { return v; }).length;
+        var answered = [nameRaw, schoolRaw, regionRaw, favorite, number].filter(function (v) { return v; }).length;
         el("qa-result").style.display = "none";
         if (el("qa-number").value.trim() && (number.length < 2 || number.length > 4)) {
           qaShowError("思い出の数字は2〜4桁で入れてください（例：88）。");
@@ -6126,9 +6420,10 @@
         var parts = []; // { text, label }
         var school = schoolRaw ? qaSchoolCore(schoolRaw) : "";
         var region = regionRaw ? qaRegionCore(regionRaw) : "";
-        if (school) parts.push({ text: school, label: "小学校" });
+        if (nameRaw) parts.push({ text: nameRaw, label: "お名前" });
+        if (school && school !== nameRaw) parts.push({ text: school, label: "小学校" });
         // 小学校名と地名が同じときは重ねない（例：やまが＋やまが）
-        if (region && region !== school) parts.push({ text: region, label: "地元・地域" });
+        if (region && region !== school && region !== nameRaw) parts.push({ text: region, label: "地元・地域" });
         if (favorite) parts.push({ text: favorite, label: "好きな言葉" });
         if (number) parts.push({ text: number, label: "思い出の数字" });
         var code = parts.map(function (p) { return p.text; }).join("");
@@ -6142,10 +6437,12 @@
         var breakdown = parts.map(function (p) { return p.text + "（" + p.label + "）"; }).join("＋");
         var notes = "";
         if (!favorite && !number) {
-          notes += "<p><b>小学校と地名だけの組み合わせは、知っている人に推測されやすくなります。</b>③好きな言葉や食べ物、④思い出の数字も足すのがおすすめです（答えを足して、もう一度「この答えで合言葉を作る」を押してください）。</p>";
+          notes += "<p><b>名前・小学校・地名だけの組み合わせは、知っている人に推測されやすくなります。</b>④好きな言葉や食べ物、⑤思い出の数字も足すのがおすすめです（答えを足して、もう一度「この答えで合言葉を作る」を押してください）。</p>";
+        } else if (nameRaw && !favorite) {
+          notes += "<p><b>お名前と数字だけ（特に誕生日）だと、知っている人に推測されやすくなります。</b>自分だけが分かる好きな言葉も組み合わせるのがおすすめです。</p>";
         }
         if (code.length < 8) {
-          notes += "<p>8文字未満です。もう1つ質問に答えるか、上の合言葉欄で言葉を足すと、より安心です。</p>";
+          notes += "<p>8文字未満です（4文字以上あれば登録できます）。短いほど推測されやすいので、もう1つ質問に答えるか、上の合言葉欄で数字や言葉を足すのがおすすめです。</p>";
         }
         var result = el("qa-result");
         result.innerHTML =
@@ -6165,10 +6462,15 @@
           var open = panel.style.display === "none";
           panel.style.display = open ? "" : "none";
           qaToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open) prefillQaName();
           if (open) setTimeout(function () { try { el("qa-school").focus(); } catch (e) { /* noop */ } }, 60);
         });
         var qaGenerate = el("qa-generate");
         if (qaGenerate) qaGenerate.addEventListener("click", generateCodeFromAnswers);
+        var qaNameInput = el("qa-name");
+        if (qaNameInput) qaNameInput.addEventListener("input", function () { qaNameInput.dataset.touched = "1"; });
+        var gateNameInput = el("gate-name");
+        if (gateNameInput) gateNameInput.addEventListener("input", prefillQaName);
         el("gate-tab-new").addEventListener("click", function () { setGateMode("new"); showGateError(""); });
         el("gate-tab-existing").addEventListener("click", function () { setGateMode("existing"); showGateError(""); });
         el("gate-cancel").addEventListener("click", function () { hideGate(); });
@@ -6178,7 +6480,7 @@
           var code = el("gate-code-new").value;
           var code2 = el("gate-code-new2").value;
           if (!name) { showGateError("お名前を入れてください（合言葉を忘れたときの救済に使います）。"); el("gate-name").focus(); return; }
-          if (!code || code.length < 4) { showGateError("合言葉は4文字以上にしてください（8文字以上が目安です）。"); el("gate-code-new").focus(); return; }
+          if (!code || code.length < 4) { showGateError("合言葉は4文字以上にしてください（短いほど推測されやすいので、8文字以上で数字や言葉と組み合わせるのがおすすめです）。"); el("gate-code-new").focus(); return; }
           if (code !== code2) { showGateError("確認用の合言葉が一致しません。同じ合言葉をもう一度入れてください。"); el("gate-code-new2").focus(); return; }
           showGateError("");
           setGateBusy(true);
@@ -6187,7 +6489,9 @@
           }).catch(function (err) {
             setGateBusy(false);
             showGateError(err && err.gateMessage ? err.gateMessage : "開けませんでした。通信を確認して、もう一度お試しください。");
-            if (err && err.gateMessage && err.gateMessage.indexOf("既に使われています") >= 0) setGateMode("existing");
+            // 重複のときは「はじめて使う」の画面のままにして、合言葉を変えて
+            // もらえるようにする（勝手に「つづきから」へ切り替えない）
+            if (err && err.gateMessage && err.gateMessage.indexOf("既に使われています") >= 0) el("gate-code-new").focus();
           });
         });
         el("gate-form-existing").addEventListener("submit", function (e) {

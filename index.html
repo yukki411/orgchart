@@ -517,7 +517,7 @@
       }
       .face-in img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .node .name {
-        margin-top: 5px; width: 100%; text-align: center;
+        margin-top: 5px; width: 100%; min-height: 1.25em; text-align: center;
         font-size: 16px; font-weight: 800; line-height: 1.25;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
@@ -928,14 +928,22 @@
       .print-node .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .print-node .face.shape-tri { border: none; border-radius: 0; background: #c8c8c0; }
       .print-node .face-in { background: #fff; }
-      /* 失効メンバーは写真の代わりに、グレーの塗りつぶしの丸に白文字で「失」を表示する
+      /* 失効メンバーは写真の代わりに、グレーの塗りつぶしの丸に白文字で
+         「失」（名前未入力のときは「＊」）を表示する
          （肩書きカラーより失効アイコンを優先する） */
       .node .face.expired, .print-node .face.expired,
       .panel-photo .face.expired, .panel-photo-static .face.expired,
       .lb-face.expired {
         border-radius: 50%; background: #6b7280; color: #fff; border-color: #6b7280;
       }
-      .print-node .name { margin-top: 5px; width: 100%; text-align: center; font-size: 18px; line-height: 1.25; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .print-node .name { margin-top: 5px; width: 100%; min-height: 1.25em; text-align: center; font-size: 18px; line-height: 1.25; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      /* 名前未入力のPS／KSは図形の中に2文字で出すため少し小さくし、
+         三角では幅のある下寄りに置く（v2.66.0。名前欄は空欄） */
+      .node .face.face-type-mark { font-size: 21px; }
+      .print-node .face.face-type-mark { font-size: 27px; }
+      .panel-photo .face.face-type-mark, .panel-photo-static .face.face-type-mark { font-size: 25px; }
+      .lb-face.face-type-mark { font-size: 64px; }
+      .shape-tri.face-type-mark .face-in { padding-top: 22%; }
       .print-node .badges { margin-top: 3px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
       .print-node .badge { font-size: 12.5px; padding: 2px 9px; }
       .print-node .badge.title { max-width: 92px; }
@@ -1252,7 +1260,7 @@
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge">組織図アプリ（連携版） v2.65.0</span>
+          <span class="ver-badge">組織図アプリ（連携版） v2.66.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
         <nav class="path-nav" id="path-nav" aria-label="絞り込みの解除" style="display:none"></nav>
@@ -1458,12 +1466,13 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.65.0";
+      var APP_VERSION = "2.66.0";
       var APP_UPDATED = "2026-12-11";
       var APP_UPDATED_LABEL = "2026年12月11日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.66.0", date: "2026年12月11日", note: "名前が未入力のPS／KS／失効の人の表示位置を変えました。図形（○／△）の中の「？」（失効は「失」）の代わりに、PSは「PS」、KSは「KS」、失効は「＊」と表示し、図形の下の名前欄は空欄にします（画面・印刷・PDF共通）。人をタップしたときのパネルや選択欄では従来どおり「PS」「KS」「＊」と表示します。名前を入力した人は従来どおり名前を表示し、P・Kで名前なしの場合も従来どおりです。保存データの名前は空のままで、表示だけの変更です（既存データの保存キーとファイル形式はそのままです）" },
         { version: "2.65.0", date: "2026年12月11日", note: "他の人が作った組織図ファイルを、自分の図の選んだ人の配下に合体できるようにしました。人をタップしたパネルの「この人の配下にファイルを取り込む（合体）」から相手のファイル（配布版・連携版・本体アプリ形式）を選ぶと、確認画面（取り込む人数・写真件数・付け先の人・左／右チーム）が出て、「合体する」でトップの人が付け先の人の直下に付き、配下全員の写真・情報・つながりがそのまま入ります（トップが複数いる場合は全員が直下に付きます）。ライン設定・集計設定は今のシートのままで、間違えたときは「元に戻す」で取り消せます。既存のファイル取り込み（今のシートを置き換える／新しいシートとして追加する）は従来どおりです（既存データの保存キーとファイル形式はそのままです）" },
         { version: "2.64.0", date: "2026年12月11日", note: "名前が未入力の人の表示を会員種別で変えました。PSは「PS」、KSは「KS」、失効は「＊」と表示します（図の名前欄・印刷・PDF共通で、タップしたときのパネルや選択欄でも同じ表示です）。P・Kで名前なしの場合は従来どおり「（名前なし）」です。保存データの名前は空のままで、表示だけの変更です（既存データの保存キーとファイル形式はそのままです）" },
         { version: "2.63.0", date: "2026年12月11日", note: "人をタップしたときの下部パネルで、「編集する」ボタンの右に「閉じる」ボタンを追加しました。パネル右上の×が見つけにくい場合でも、文字のボタンでパネルを閉じられます（×もそのまま残しています。既存データの保存キーとファイル形式はそのままです）" },
@@ -2147,7 +2156,9 @@
       }
       // 名前が空欄の人の表示名は会員種別で変える
       // （PS＝「PS」、KS＝「KS」、失効＝「＊」、P・K＝「（名前なし）」）。
-      // 図の名前欄・印刷・PDF・選択欄・操作パネルで共通に使う。
+      // 選択欄・操作パネル・集計などの文字表示で使う。
+      // 図（画面・印刷・PDF）では、記号を図形の中に出して名前欄を空欄に
+      // するため、faceTextOf / chartNameOf を使う（v2.66.0）。
       // 保存データの名前は空のまま（表示だけの置き換え）
       function displayName(m) {
         if (m && typeof m.name === "string" && m.name.trim() !== "") return m.name;
@@ -2157,6 +2168,29 @@
         if (t === "失効") return "＊";
         return "（名前なし）";
       }
+      function hasName(m) { return !!(m && typeof m.name === "string" && m.name.trim() !== ""); }
+      // 名前未入力で図形の中に出す記号（PS／KS／失効のみ。P・Kは null）
+      function unnamedMark(m) {
+        if (hasName(m)) return null;
+        var t = m ? memberTypeOf(m) : "P";
+        return t === "PS" || t === "KS" ? t : t === "失効" ? "＊" : null;
+      }
+      // 図形（○／△）の中の文字：名前未入力のPS／KS／失効は記号、
+      // 失効で名前ありは「失」、それ以外は名前の頭文字（P・Kで名前なしは「？」）
+      function faceTextOf(m) {
+        var mark = unnamedMark(m);
+        if (mark) return mark;
+        if (isExpired(m)) return "失";
+        return initialOf(m ? m.name : "");
+      }
+      // PS／KSの2文字は図形に収まるよう少し小さくする（CSS .face-type-mark）
+      function faceMarkClass(m) {
+        var mark = unnamedMark(m);
+        return mark && mark.length > 1 ? " face-type-mark" : "";
+      }
+      // 図で図形の下に出す名前：名前未入力のPS／KS／失効は空欄
+      // （記号は図形の中に出すため）。それ以外は displayName と同じ
+      function chartNameOf(m) { return unnamedMark(m) ? "" : displayName(m); }
       function memberPoints(m) {
         if (isExpired(m)) return 0;
         return (m.member_type === "K" || m.member_type === "KS") ? 0.5 : 1;
@@ -2297,12 +2331,13 @@
       // 写真がある人は一回り大きく（has-photo）。肩書きがある人は枠の色を
       // 肩書きカラーにする（丸＝枠線の色、三角＝三角そのものの色）
       function faceHTML(m, alt) {
-        // 失効は写真があっても写真の代わりにグレーの丸＋「失」を表示する
-        if (isExpired(m)) return '<span class="face shape-circle expired" aria-hidden="true">失</span>';
+        // 失効は写真があっても写真の代わりにグレーの丸＋「失」
+        // （名前未入力のときは「＊」）を表示する
+        if (isExpired(m)) return '<span class="face shape-circle expired" aria-hidden="true">' + esc(faceTextOf(m)) + "</span>";
         var shape = memberShape(m);
         var content = m.photo
           ? '<img src="' + esc(m.photo) + '" alt="' + esc(alt || "") + '" data-photo-img />'
-          : esc(initialOf(m.name));
+          : esc(faceTextOf(m));
         if (shape === "tri") content = '<span class="face-in">' + content + "</span>";
         var ts = titleStyleOf(m);
         var style = "", titleCls = "";
@@ -2312,7 +2347,7 @@
           if (tkey === "PM") titleCls = " title-pm";
           style = shape === "tri" ? ' style="background:' + ts.fill + '"' : ' style="border-color:' + ts.frame + '"';
         }
-        return '<span class="face shape-' + shape + titleCls + (m.photo ? " has-photo" : "") + '"' + style + ">" + content + "</span>";
+        return '<span class="face shape-' + shape + titleCls + faceMarkClass(m) + (m.photo ? " has-photo" : "") + '"' + style + ">" + content + "</span>";
       }
 
       // ================= 元に戻す（Undo） =================
@@ -2353,7 +2388,7 @@
           .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       }
-      // 名前が空欄の人（未入力でも保存できる）は、顔の頭文字を「？」にする
+      // 名前が空欄のP・Kの人（未入力でも保存できる）は、顔の頭文字を「？」にする
       function initialOf(name) { return Array.from(name || "")[0] || "？"; }
       function teamLabel(team) { return team === "left" ? "左チーム" : team === "right" ? "右チーム" : ""; }
       function el(id) { return document.getElementById(id); }
@@ -2801,7 +2836,7 @@
         var memoHtml = m.memo ? '<span class="node-memo">' + esc(m.memo) + "</span>" : "";
         var inner =
           '<span class="photo-box">' + face + "</span>" +
-          '<span class="name">' + esc(displayName(m)) + "</span>" + badges + depthHtml + memoHtml;
+          '<span class="name">' + esc(chartNameOf(m)) + "</span>" + badges + depthHtml + memoHtml;
         if (opts.print) return '<div class="' + cls + '" style="' + style + '">' + inner + "</div>";
         return '<button type="button" class="' + cls + '" style="' + style + '" data-node-id="' + m.id + '" aria-label="' +
           esc(displayName(m) + (isExpired(m) ? "、失効 ○ 0pt" : "") + (m.title ? "（" + m.title + "）" : "") + (eff.team ? "、" + teamLabel(eff.team) + (eff.inherited ? "（上位から継承）" : "") : "") + (lp > 0 ? "、" + linesText(mLines) + "通過" : "") + (typeof depthVal === "number" ? "、" + depthVal + "段目" : "") + "、その先" + below + "人" + (m.memo ? "、情報：" + m.memo : "")) + '">' + inner + "</button>";
@@ -3003,7 +3038,7 @@
           scroll.querySelectorAll(".node .face").forEach(function (box) {
             var btn = box.closest("[data-node-id]");
             var m = btn ? byId(Number(btn.getAttribute("data-node-id"))) : null;
-            if (m) box.setAttribute("data-initial", isExpired(m) ? "失" : initialOf(m.name));
+            if (m) box.setAttribute("data-initial", faceTextOf(m));
           });
           }
         }
@@ -3588,7 +3623,7 @@
         panel.className = "show";
         guardPhotoImages(panel);
         var pface = panel.querySelector(".panel-photo .face, .panel-photo-static .face");
-        if (pface) pface.setAttribute("data-initial", isExpired(m) ? "失" : initialOf(m.name));
+        if (pface) pface.setAttribute("data-initial", faceTextOf(m));
 
         var closePanel = function () { selectedId = null; confirmDelete = false; render(); };
         el("panel-close").addEventListener("click", closePanel);
@@ -3636,13 +3671,11 @@
         var effL = effectiveTeamInfo(sheet().members, m.id);
         var lbLines = linesOfMember(computeLinePaths(sheet().members, sheet()), m.id);
         var lbShape = memberShape(m);
-        var lbContent = isExpired(m)
-          ? "失"
-          : m.photo
-            ? '<img src="' + esc(m.photo) + '" alt="' + esc(displayName(m)) + 'の顔写真" data-photo-img />'
-            : esc(initialOf(m.name));
+        var lbContent = (!isExpired(m) && m.photo)
+          ? '<img src="' + esc(m.photo) + '" alt="' + esc(displayName(m)) + 'の顔写真" data-photo-img />'
+          : esc(faceTextOf(m));
         if (!isExpired(m) && lbShape === "tri") lbContent = '<span class="face-in">' + lbContent + "</span>";
-        var face = '<span class="lb-face shape-' + lbShape + (isExpired(m) ? " expired" : "") + '">' + lbContent + "</span>";
+        var face = '<span class="lb-face shape-' + lbShape + faceMarkClass(m) + (isExpired(m) ? " expired" : "") + '">' + lbContent + "</span>";
         el("lb-inner").innerHTML =
           face +
           '<p class="lb-name">' + esc(displayName(m)) + "</p>" +
@@ -3658,7 +3691,7 @@
           '<button type="button" class="close" id="lb-close">閉じる</button></div>';
         el("lightbox").classList.add("show");
         var lbFace = el("lb-inner").querySelector(".lb-face");
-        if (lbFace) lbFace.setAttribute("data-initial", isExpired(m) ? "失" : initialOf(m.name));
+        if (lbFace) lbFace.setAttribute("data-initial", faceTextOf(m));
         guardPhotoImages(el("lb-inner"));
         el("lb-close").addEventListener("click", closeLightbox);
         el("lb-focus").addEventListener("click", function () { closeLightbox(); setMain(m.id); });
@@ -3977,7 +4010,7 @@
           '<button type="button" data-mtype="KS" aria-pressed="false">KS △ 0.5pt</button>' +
           '<button type="button" data-mtype="失効" aria-pressed="false">失効 ○ 0pt</button>' +
           "</div>" +
-          '<p class="f-note">会員種別で顔写真の形とポイントが決まります（P・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸に「失」で0pt）。基本はP会員です。名前など未入力でも、どの会員種別でも保存できます（失効は集計の人数にもポイントにも数えません）。名前が空の人は、PS＝「PS」、KS＝「KS」、失効＝「＊」、P・K＝「（名前なし）」と表示されます。</p>' +
+          '<p class="f-note">会員種別で顔写真の形とポイントが決まります（P・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸に「失」で0pt）。基本はP会員です。名前など未入力でも、どの会員種別でも保存できます（失効は集計の人数にもポイントにも数えません）。名前が空の人は、図形の中にPS＝「PS」、KS＝「KS」、失効＝「＊」と表示され、図形の下の名前欄は空欄になります（P・Kは図形の中が「？」、下は「（名前なし）」）。</p>' +
 
           '<details class="form-other" id="f-other">' +
           '<summary><span>その他</span><span class="fo-sub">肩書き・ポイント・段数・ライン先端など</span></summary>' +
@@ -5389,7 +5422,7 @@
         "<li>チームは必ず左チームか右チームのどちらか（2系列）です（「未設定」はありません）。追加時は紹介者のチームが初期選択され、既存の未設定の人は編集・保存のときに左右どちらか選ぶよう案内されます。変更時の配下の扱い（「配下もまとめて移行」か「この人だけ変更」）は編集画面の「その他」で選べ、紹介者の変更では配下ごと移動します。</li>" +
         "<li>表示テーマは「メニュー」の「表示テーマ」でライト／ダーク／自動を切り替えられます（印刷・PDFは常に白背景です）。</li>" +
         "<li>間違えたときは「↶ 元に戻す」で直前の操作を取り消せます（最大20回）。</li>" +
-        "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えません）。名前など未入力でも、どの会員種別でも保存できます（名前が空の人はPS＝「PS」、KS＝「KS」、失効＝「＊」、P・K＝「（名前なし）」と表示されます。図・印刷・PDF共通）。編集画面の入力順は「名前 → 紹介者（上位の人）→ チーム → 情報 → 会員種別」で、肩書き・ポイント・段数・ライン先端などは「その他」を開いて入力します。</li>" +
+        "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えません）。名前など未入力でも、どの会員種別でも保存できます（名前が空の人は、図形の中にPS＝「PS」、KS＝「KS」、失効＝「＊」と表示され、図形の下の名前欄は空欄になります。P・Kは図形の中が「？」、下は「（名前なし）」です。画面・印刷・PDF共通で、パネルや選択欄では「PS」「KS」「＊」と表示されます）。編集画面の入力順は「名前 → 紹介者（上位の人）→ チーム → 情報 → 会員種別」で、肩書き・ポイント・段数・ライン先端などは「その他」を開いて入力します。</li>" +
         "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。</li>" +
         "<li>集計方法（自動計算／手入力）はシート全体の設定で、「シート管理」で切り替えます。</li>" +
         "<li>ノードには顔・名前・肩書き・段数（手入力した人だけ。メインの人に段数があるときはメインの人を1段目に換算して表示）・情報（最大3行）が出ます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
@@ -5895,10 +5928,11 @@
         }
         if (isExpired(m)) {
           // 失効：写真の代わりにグレーの塗りつぶしの丸＋白文字「失」
+          // （名前未入力のときは「＊」）
           ctx.beginPath(); ctx.arc(cx, cy, half, 0, Math.PI * 2);
           ctx.fillStyle = "#6b7280"; ctx.fill();
           ctx.fillStyle = "#ffffff"; ctx.font = "800 " + Math.round(size * 0.37) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText("失", cx, cy + 1);
+          ctx.fillText(faceTextOf(m), cx, cy + 1);
         } else if (shape === "circle") {
           ctx.beginPath(); ctx.arc(cx, cy, half, 0, Math.PI * 2);
           ctx.fillStyle = faceBg; ctx.fill();
@@ -5908,8 +5942,8 @@
             drawPhotoCover(cx - half, cy - half, size, size);
             ctx.restore();
           } else {
-            ctx.fillStyle = faceFg; ctx.font = "800 " + Math.round(size * 0.37) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText(initialOf(m.name), cx, cy + 1);
+            ctx.fillStyle = faceFg; ctx.font = "800 " + Math.round(size * (faceMarkClass(m) ? 0.33 : 0.37)) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(faceTextOf(m), cx, cy + 1);
           }
           // One（白）／PM（シルバー）は先に縁取り色で太く描き、その上に
           // 枠色を重ねて、白背景でも枠が見えるようにする
@@ -5949,15 +5983,15 @@
             drawPhotoCover(cx - half + 4, faceTop + 4, size - 8, size - 8);
             ctx.restore();
           } else {
-            ctx.fillStyle = faceFg; ctx.font = "800 " + Math.round(size * 0.34) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText(initialOf(m.name), cx, faceTop + size * 0.66);
+            ctx.fillStyle = faceFg; ctx.font = "800 " + Math.round(size * (faceMarkClass(m) ? 0.30 : 0.34)) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(faceTextOf(m), cx, faceTop + size * 0.66);
           }
         }
         // 名前
         ctx.font = "800 18px sans-serif";
         ctx.fillStyle = "#1c1c1a";
         ctx.textAlign = "center"; ctx.textBaseline = "top";
-        ctx.fillText(truncateToWidth(ctx, displayName(m), 168), cx, faceTop + size + 5);
+        ctx.fillText(truncateToWidth(ctx, chartNameOf(m), 168), cx, faceTop + size + 5);
         // バッジは肩書きだけ（左／右・種別・ライン・3口目・先○は出さない）。
         // 肩書きバッジの色も枠と同じ肩書きカラーにする
         var badgeY = faceTop + size + 30;
@@ -6113,7 +6147,7 @@
                 ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, top, 36, 36);
               } else {
                 ctx.fillStyle = "#1c1c1a"; ctx.font = "800 13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-                ctx.fillText(initialOf(mm.name), 18, top + 24);
+                ctx.fillText(faceTextOf(mm), 18, top + 24);
               }
             } else {
               ctx.beginPath(); ctx.arc(18, top + 18, 18, 0, Math.PI * 2);
@@ -6126,7 +6160,7 @@
                 ctx.beginPath(); ctx.arc(18, top + 18, 18, 0, Math.PI * 2);
               } else {
                 ctx.fillStyle = "#1c1c1a"; ctx.font = "800 13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-                ctx.fillText(initialOf(mm.name), 18, top + 19);
+                ctx.fillText(faceTextOf(mm), 18, top + 19);
               }
               ctx.strokeStyle = "#c8c8c0"; ctx.lineWidth = 1; ctx.stroke();
             }

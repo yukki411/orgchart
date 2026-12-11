@@ -661,6 +661,9 @@
       .btn-act.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
       /* 「メインの人にする」は薄い赤の塗りつぶしにする（濃い赤の塗りつぶしは使わない） */
       .btn-act.main-soft { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+      /* 「この人の配下にファイルを取り込む（合体）」は横いっぱいの紺色ボタン */
+      .btn-act.merge { background: var(--navy); border-color: var(--navy); color: #fff; }
+      .btn-act.merge small { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; line-height: 1.5; opacity: .88; }
       .btn-delete {
         margin-top: 12px; width: 100%; min-height: 44px; border-radius: 10px;
         font-size: 13px; font-weight: 600; color: var(--accent);
@@ -1249,7 +1252,7 @@
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge">組織図アプリ（連携版） v2.62.0</span>
+          <span class="ver-badge">組織図アプリ（連携版） v2.65.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
         <nav class="path-nav" id="path-nav" aria-label="絞り込みの解除" style="display:none"></nav>
@@ -1440,6 +1443,9 @@
          「選択画面に出てこない」原因になる。全ファイルを表示させ、違うファイルは
          読み込み側で中身（JSONかどうか・メンバーが入っているか）を検証して弾く -->
     <input type="file" id="import-file" class="sr-only" style="display:none" aria-label="読み込むファイルを選ぶ" />
+    <!-- 合体用（人をタップしたパネルの「この人の配下にファイルを取り込む（合体）」専用。
+         通常の読み込みと混ざらないよう、入力を分けている。accept を付けない理由は上と同じ） -->
+    <input type="file" id="merge-file" class="sr-only" style="display:none" aria-label="合体する組織図ファイルを選ぶ" />
 
     <script>
       "use strict";
@@ -1452,12 +1458,15 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.62.0";
+      var APP_VERSION = "2.65.0";
       var APP_UPDATED = "2026-12-11";
       var APP_UPDATED_LABEL = "2026年12月11日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.65.0", date: "2026年12月11日", note: "他の人が作った組織図ファイルを、自分の図の選んだ人の配下に合体できるようにしました。人をタップしたパネルの「この人の配下にファイルを取り込む（合体）」から相手のファイル（配布版・連携版・本体アプリ形式）を選ぶと、確認画面（取り込む人数・写真件数・付け先の人・左／右チーム）が出て、「合体する」でトップの人が付け先の人の直下に付き、配下全員の写真・情報・つながりがそのまま入ります（トップが複数いる場合は全員が直下に付きます）。ライン設定・集計設定は今のシートのままで、間違えたときは「元に戻す」で取り消せます。既存のファイル取り込み（今のシートを置き換える／新しいシートとして追加する）は従来どおりです（既存データの保存キーとファイル形式はそのままです）" },
+        { version: "2.64.0", date: "2026年12月11日", note: "名前が未入力の人の表示を会員種別で変えました。PSは「PS」、KSは「KS」、失効は「＊」と表示します（図の名前欄・印刷・PDF共通で、タップしたときのパネルや選択欄でも同じ表示です）。P・Kで名前なしの場合は従来どおり「（名前なし）」です。保存データの名前は空のままで、表示だけの変更です（既存データの保存キーとファイル形式はそのままです）" },
+        { version: "2.63.0", date: "2026年12月11日", note: "人をタップしたときの下部パネルで、「編集する」ボタンの右に「閉じる」ボタンを追加しました。パネル右上の×が見つけにくい場合でも、文字のボタンでパネルを閉じられます（×もそのまま残しています。既存データの保存キーとファイル形式はそのままです）" },
         { version: "2.62.0", date: "2026年12月11日", note: "ホーム画面に追加したときのアイコンと名前を変更しました。アイコンは指定の青いロゴ画像にし、名前は「組織図」にしました（マニフェストの192／512／maskableアイコン、apple-touch-icon、faviconも同じ画像から作り直しています）。すでにホーム画面に追加済みのアイコンは古い画像・名前のままなので、一度削除してから、組織図が表示されている画面で追加し直してください（開く先は /orgchart/ のまま、既存データの保存キーとファイル形式もそのままです）" },
         { version: "2.61.0", date: "2026年12月11日", note: "ホーム画面に追加したアイコンが404エラーになる問題を、さらに修正しました。v2.60.0でマニフェストをページ自体に埋め込み start_url と scope を「./」にしましたが、Android Chromeでは data URI マニフェストの相対パスがサイトのルート基準で解決されるらしく、アイコンがルート（https://yukki411.github.io/）を開いて404になっていました。配置先は GitHub Pages の /orgchart/ 固定のため、start_url と scope を絶対パス「/orgchart/」に変更しました。すでにホーム画面に追加済みのアイコンは古いアドレスを指したままなので、一度削除してから、組織図が表示されている画面で追加し直してください（既存データの保存キーとファイル形式はそのままです）" },
         { version: "2.60.0", date: "2026年12月11日", note: "ホーム画面に追加したアイコンが404エラーになる問題の修正を補いました。v2.59.0で start_url と scope を「./」に直しましたが、複数ファイル構成ではマニフェストが assets/ の中にあるため「./」が assets/ を指してしまっていました。マニフェスト（アイコン含む）をページ自体に埋め込む形に変え、単一ファイル書き出し（GitHub Pages配置）でも複数ファイル構成でも、ホーム画面のアイコンが今開いているページ自体を開くようにしました。すでにホーム画面に追加済みのアイコンは古いアドレスを指したままなので、一度削除してから、組織図が表示されている画面で追加し直してください（既存データの保存キーとファイル形式はそのままです）" },
@@ -2136,11 +2145,17 @@
       function memberTypeLabel(m) {
         return isExpired(m) ? "失効" : memberTypeOf(m) + "会員";
       }
-      // 名前が空欄の失効メンバーを、選択欄や操作パネルなどで指すときの表示名
-      // （図の上の名前欄は空のままにする。保存データの名前も空のまま）
+      // 名前が空欄の人の表示名は会員種別で変える
+      // （PS＝「PS」、KS＝「KS」、失効＝「＊」、P・K＝「（名前なし）」）。
+      // 図の名前欄・印刷・PDF・選択欄・操作パネルで共通に使う。
+      // 保存データの名前は空のまま（表示だけの置き換え）
       function displayName(m) {
         if (m && typeof m.name === "string" && m.name.trim() !== "") return m.name;
-        return isExpired(m) ? "（失効）" : "（名前なし）";
+        var t = m ? memberTypeOf(m) : "P";
+        if (t === "PS") return "PS";
+        if (t === "KS") return "KS";
+        if (t === "失効") return "＊";
+        return "（名前なし）";
       }
       function memberPoints(m) {
         if (isExpired(m)) return 0;
@@ -2786,7 +2801,7 @@
         var memoHtml = m.memo ? '<span class="node-memo">' + esc(m.memo) + "</span>" : "";
         var inner =
           '<span class="photo-box">' + face + "</span>" +
-          '<span class="name">' + esc(m.name && m.name.trim() !== "" ? m.name : (isExpired(m) ? "" : "（名前なし）")) + "</span>" + badges + depthHtml + memoHtml;
+          '<span class="name">' + esc(displayName(m)) + "</span>" + badges + depthHtml + memoHtml;
         if (opts.print) return '<div class="' + cls + '" style="' + style + '">' + inner + "</div>";
         return '<button type="button" class="' + cls + '" style="' + style + '" data-node-id="' + m.id + '" aria-label="' +
           esc(displayName(m) + (isExpired(m) ? "、失効 ○ 0pt" : "") + (m.title ? "（" + m.title + "）" : "") + (eff.team ? "、" + teamLabel(eff.team) + (eff.inherited ? "（上位から継承）" : "") : "") + (lp > 0 ? "、" + linesText(mLines) + "通過" : "") + (typeof depthVal === "number" ? "、" + depthVal + "段目" : "") + "、その先" + below + "人" + (m.memo ? "、情報：" + m.memo : "")) + '">' + inner + "</button>";
@@ -3559,6 +3574,8 @@
             : '<button type="button" class="btn-act" id="act-focus">この先だけ表示</button>') +
           '<button type="button" class="btn-act" id="act-add-above">この人の上に人を追加</button>' +
           '<button type="button" class="btn-act" id="act-edit">編集する</button>' +
+          '<button type="button" class="btn-act" id="act-close">閉じる</button>' +
+          '<button type="button" class="btn-act merge" id="act-merge-file" style="grid-column:1/-1">この人の配下にファイルを取り込む（合体）<small>他の人の組織図ファイルを、この人の下にまるごと付けます</small></button>' +
           "</div>" +
           '<p class="hint" style="margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--dim)"><b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b>新しい人がその人の上に入り、つながりは自動でつなぎ直されます。</p>' +
           '<p class="hint" style="margin:12px 0 0;font-size:12px;color:var(--dim)">ライン：' +
@@ -3573,7 +3590,9 @@
         var pface = panel.querySelector(".panel-photo .face, .panel-photo-static .face");
         if (pface) pface.setAttribute("data-initial", isExpired(m) ? "失" : initialOf(m.name));
 
-        el("panel-close").addEventListener("click", function () { selectedId = null; confirmDelete = false; render(); });
+        var closePanel = function () { selectedId = null; confirmDelete = false; render(); };
+        el("panel-close").addEventListener("click", closePanel);
+        el("act-close").addEventListener("click", closePanel);
         var pf = el("panel-photo");
         if (pf) pf.addEventListener("click", function () { openLightbox(m.id); });
         var unmain = el("act-unmain");
@@ -3587,6 +3606,7 @@
         el("act-add-below").addEventListener("click", function () { openForm({ kind: "add", parentId: m.id }); });
         el("act-add-above").addEventListener("click", function () { openForm({ kind: "above", target: m }); });
         el("act-edit").addEventListener("click", function () { openForm({ kind: "edit", member: m }); });
+        el("act-merge-file").addEventListener("click", function () { startMergeImport(m.id); });
         el("act-lines").addEventListener("click", openLineSettings);
         var ask = el("del-ask");
         if (ask) ask.addEventListener("click", function () { confirmDelete = true; renderPanel(); });
@@ -3957,7 +3977,7 @@
           '<button type="button" data-mtype="KS" aria-pressed="false">KS △ 0.5pt</button>' +
           '<button type="button" data-mtype="失効" aria-pressed="false">失効 ○ 0pt</button>' +
           "</div>" +
-          '<p class="f-note">会員種別で顔写真の形とポイントが決まります（P・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸に「失」で0pt）。基本はP会員です。名前など未入力でも、どの会員種別でも保存できます（失効は集計の人数にもポイントにも数えません）。</p>' +
+          '<p class="f-note">会員種別で顔写真の形とポイントが決まります（P・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸に「失」で0pt）。基本はP会員です。名前など未入力でも、どの会員種別でも保存できます（失効は集計の人数にもポイントにも数えません）。名前が空の人は、PS＝「PS」、KS＝「KS」、失効＝「＊」、P・K＝「（名前なし）」と表示されます。</p>' +
 
           '<details class="form-other" id="f-other">' +
           '<summary><span>その他</span><span class="fo-sub">肩書き・ポイント・段数・ライン先端など</span></summary>' +
@@ -4876,130 +4896,344 @@
       }
 
       // ================= 読み込み（共有されたシート・バックアップ） =================
+      // ファイルの中身の解析は、通常の読み込み（シート置き換え／新しいシート）
+      // と、配下への合体（v2.65.0）で共通に使う。配布版・連携版・本体アプリの
+      // どの形式でも、メンバー・写真・引き継げないものの件数まで同じに数える
       var pendingImport = null;
-      el("import-file").addEventListener("change", function (e) {
-        var file = e.target.files && e.target.files[0];
-        e.target.value = "";
-        if (!file) return;
+      var pendingMerge = null; // 合体の確認待ち（付け先・人数・写真件数など）
+      var mergeTargetId = null; // 合体先として選んだ人のID（ファイル選択中だけ保持）
+      function parseImportData(parsed, fileName) {
+        // 旧版（version 1）・現行版（version 2）・配列形式・全シート形式の
+        // どれで書き出されたファイルでも読み込めるようにする（引き継ぎ用）
+        var list = null;
+        var sheetNameFromFile = null;
+        var legendsFromFile = null;
+        var endsFromFile = null;
+        var tallyFromFile = null;
+        var statsFromFile = null;
+        var depthFromFile = null;
+        // 引き継げなかったものの件数（黙って落とさず、確認画面と
+        // 完了のお知らせで件数と理由を必ず知らせるための集計）
+        var lostPhotosFromFile = 0;
+        var droppedFromFile = 0;
+        if (Array.isArray(parsed)) {
+          list = parsed;
+        } else if (parsed && Array.isArray(parsed.members) && isMainAppFormat(parsed)) {
+          // 本体アプリ形式：アダプタで配布版の形式に変換してから取り込む
+          var adapted = adaptMainAppFormat(parsed);
+          list = adapted.members;
+          sheetNameFromFile = adapted.sheet_name;
+          legendsFromFile = adapted.line_legends;
+          endsFromFile = adapted.line_ends;
+          tallyFromFile = adapted.tally_mode;
+          statsFromFile = adapted.show_stats;
+          depthFromFile = adapted.show_depth;
+          // 写真の引き継ぎ可否は後段で全形式共通に数える（adapted.lostPhotos と二重に数えない）
+        } else if (parsed && Array.isArray(parsed.members)) {
+          list = parsed.members;
+          sheetNameFromFile = parsed.sheet_name;
+          legendsFromFile = parsed.line_legends || null;
+          endsFromFile = parsed.line_ends || null;
+          tallyFromFile = parsed.tally_mode;
+          statsFromFile = parsed.show_stats;
+          depthFromFile = parsed.show_depth;
+        } else if (parsed && Array.isArray(parsed.sheets) && parsed.sheets.length) {
+          var mig = migrateState(parsed);
+          if (mig) {
+            var target = mig.sheets.filter(function (s) { return s.id === mig.activeSheetId; })[0] || mig.sheets[0];
+            list = target.members;
+            sheetNameFromFile = target.name;
+            legendsFromFile = target.line_legends || null;
+            endsFromFile = target.line_ends || null;
+            tallyFromFile = target.tally_mode;
+            statsFromFile = target.show_stats;
+            depthFromFile = target.show_depth;
+            // 全シート形式は migrateState の正規化で落ちる分があるため、
+            // 元ファイル側と比べて、写真・メンバーの落ちた件数を数える
+            var rawSheet = parsed.sheets[mig.sheets.indexOf(target)] || {};
+            var rawMembers = Array.isArray(rawSheet.members) ? rawSheet.members : [];
+            lostPhotosFromFile = rawMembers.filter(function (m) {
+              return memberHasPhotoSource(m) && !memberPhotoFrom(m);
+            }).length;
+            droppedFromFile = Math.max(0, rawMembers.length - list.length);
+          }
+        }
+        if (!Array.isArray(list)) throw new Error("bad format");
+        // 名前が空欄でも、会員種別にかかわらず取り込む
+        // （名前など未入力でも保存できるため、書き出し→読み込みで消えないようにする）。
+        // 除外した人数・引き継げなかった写真は数えて、確認画面で必ず知らせる
+        var photoCountInFile = 0;
+        var lostPhotosInList = 0;
+        var keptList = list.filter(function (m) { return m && typeof m === "object"; });
+        var droppedMembers = droppedFromFile + (list.length - keptList.length);
+        var cleaned = keptList.map(function (m, i) {
+          // 写真は photo／photo_url／photo_base64 のどの形式でも拾う
+          var photo = memberPhotoFrom(m);
+          if (photo) photoCountInFile++;
+          else if (memberHasPhotoSource(m)) lostPhotosInList++;
+          return normalizeMember({
+            id: typeof m.id === "number" ? m.id : i + 1,
+            name: typeof m.name === "string" ? m.name : "", title: m.title, memo: m.memo,
+            parent_id: m.parent_id, is_main_line: m.is_main_line, line_priority: m.line_priority,
+            team: m.team, member_type: m.member_type,
+            tally_mode: m.tally_mode, manual_left_points: m.manual_left_points, manual_right_points: m.manual_right_points,
+            depth_override: m.depth_override, photo: photo
+          });
+        });
+        if (cleaned.length === 0) throw new Error("empty");
+        // IDの重複を直す（重複分は、ファイル内の最大IDより後ろへ振り直す）
+        var maxId = cleaned.reduce(function (a, m) { return Math.max(a, m.id); }, 0);
+        var seen = new Set();
+        cleaned.forEach(function (m) {
+          if (seen.has(m.id)) m.id = ++maxId;
+          seen.add(m.id);
+        });
+        var ids = new Set(cleaned.map(function (m) { return m.id; }));
+        // 紹介者がファイルにいない人のつながりは外れる。件数を数えて知らせる
+        var brokenParents = 0;
+        cleaned.forEach(function (m) {
+          if (m.parent_id != null && !ids.has(m.parent_id)) { m.parent_id = null; brokenParents++; }
+        });
+        // ラインの先端がファイルにいない設定も、件数を数えて知らせる
+        var lostLineEnds = 0;
+        if (endsFromFile && typeof endsFromFile === "object") {
+          Object.keys(endsFromFile).forEach(function (k) {
+            var v = endsFromFile[k];
+            if (typeof v === "number" && !ids.has(v)) lostLineEnds++;
+          });
+        }
+        return { members: cleaned, nextId: maxId + 1, lineLegends: legendsFromFile, lineEnds: endsFromFile, sheetName: typeof sheetNameFromFile === "string" && sheetNameFromFile.trim() ? sheetNameFromFile.trim() : (typeof parsed.sheet_name === "string" && parsed.sheet_name.trim() ? parsed.sheet_name.trim() : null), tallyMode: tallyFromFile === "manual" ? "manual" : tallyFromFile === "auto" ? "auto" : null, showStats: typeof statsFromFile === "boolean" ? statsFromFile : null, showDepth: typeof depthFromFile === "boolean" ? depthFromFile : null, fileName: fileName || "", photoCount: photoCountInFile, lostPhotos: lostPhotosFromFile + lostPhotosInList, droppedMembers: droppedMembers, brokenParents: brokenParents, lostLineEnds: lostLineEnds };
+      }
+      // 読み込めなかった理由を、操作（戻す／合体）に合わせた文で知らせる
+      function showImportFileError(err, file, actionLabel) {
+        var reason = err && err.message ? String(err.message) : "";
+        var fileLabel = file && file.name ? "「" + file.name + "」" : "";
+        if (reason === "empty") {
+          showNotice(actionLabel + "：選んだファイル（" + fileLabel + "）にメンバーが1人も入っていませんでした。『ファイルに保存』で保存したファイル（soshikizu-日付.json）を選んでください。");
+        } else if (reason === "bad format") {
+          showNotice(actionLabel + "：選んだファイル（" + fileLabel + "）は組織図アプリの保存ファイルではないようです。『ファイルに保存』で保存したファイル（soshikizu-日付.json）を選んでください。");
+        } else {
+          showNotice(actionLabel + "：選んだファイル（" + fileLabel + "）の中身が読めませんでした。写真や別のアプリのファイルの可能性があります。『ファイルに保存』で保存したファイル（soshikizu-日付.json）を選び直してください。");
+        }
+      }
+      function readImportFile(file, onParsed, actionLabel) {
         var reader = new FileReader();
         reader.onload = function () {
           try {
             var parsed = JSON.parse(String(reader.result || ""));
-            // 旧版（version 1）・現行版（version 2）・配列形式・全シート形式の
-            // どれで書き出されたファイルでも読み込めるようにする（引き継ぎ用）
-            var list = null;
-            var sheetNameFromFile = null;
-            var legendsFromFile = null;
-            var endsFromFile = null;
-            var tallyFromFile = null;
-            var statsFromFile = null;
-            var depthFromFile = null;
-            // 引き継げなかったものの件数（黙って落とさず、確認画面と
-            // 完了のお知らせで件数と理由を必ず知らせるための集計）
-            var lostPhotosFromFile = 0;
-            var droppedFromFile = 0;
-            if (Array.isArray(parsed)) {
-              list = parsed;
-            } else if (parsed && Array.isArray(parsed.members) && isMainAppFormat(parsed)) {
-              // 本体アプリ形式：アダプタで配布版の形式に変換してから取り込む
-              var adapted = adaptMainAppFormat(parsed);
-              list = adapted.members;
-              sheetNameFromFile = adapted.sheet_name;
-              legendsFromFile = adapted.line_legends;
-              endsFromFile = adapted.line_ends;
-              tallyFromFile = adapted.tally_mode;
-              statsFromFile = adapted.show_stats;
-              depthFromFile = adapted.show_depth;
-              // 写真の引き継ぎ可否は後段で全形式共通に数える（adapted.lostPhotos と二重に数えない）
-            } else if (parsed && Array.isArray(parsed.members)) {
-              list = parsed.members;
-              sheetNameFromFile = parsed.sheet_name;
-              legendsFromFile = parsed.line_legends || null;
-              endsFromFile = parsed.line_ends || null;
-              tallyFromFile = parsed.tally_mode;
-              statsFromFile = parsed.show_stats;
-              depthFromFile = parsed.show_depth;
-            } else if (parsed && Array.isArray(parsed.sheets) && parsed.sheets.length) {
-              var mig = migrateState(parsed);
-              if (mig) {
-                var target = mig.sheets.filter(function (s) { return s.id === mig.activeSheetId; })[0] || mig.sheets[0];
-                list = target.members;
-                sheetNameFromFile = target.name;
-                legendsFromFile = target.line_legends || null;
-                endsFromFile = target.line_ends || null;
-                tallyFromFile = target.tally_mode;
-                statsFromFile = target.show_stats;
-                depthFromFile = target.show_depth;
-                // 全シート形式は migrateState の正規化で落ちる分があるため、
-                // 元ファイル側と比べて、写真・メンバーの落ちた件数を数える
-                var rawSheet = parsed.sheets[mig.sheets.indexOf(target)] || {};
-                var rawMembers = Array.isArray(rawSheet.members) ? rawSheet.members : [];
-                lostPhotosFromFile = rawMembers.filter(function (m) {
-                  return memberHasPhotoSource(m) && !memberPhotoFrom(m);
-                }).length;
-                droppedFromFile = Math.max(0, rawMembers.length - list.length);
-              }
-            }
-            if (!Array.isArray(list)) throw new Error("bad format");
-            // 名前が空欄でも、会員種別にかかわらず取り込む
-            // （名前など未入力でも保存できるため、書き出し→読み込みで消えないようにする）。
-            // 除外した人数・引き継げなかった写真は数えて、確認画面で必ず知らせる
-            var photoCountInFile = 0;
-            var lostPhotosInList = 0;
-            var keptList = list.filter(function (m) { return m && typeof m === "object"; });
-            var droppedMembers = droppedFromFile + (list.length - keptList.length);
-            var cleaned = keptList.map(function (m, i) {
-              // 写真は photo／photo_url／photo_base64 のどの形式でも拾う
-              var photo = memberPhotoFrom(m);
-              if (photo) photoCountInFile++;
-              else if (memberHasPhotoSource(m)) lostPhotosInList++;
-              return normalizeMember({
-                id: typeof m.id === "number" ? m.id : i + 1,
-                name: typeof m.name === "string" ? m.name : "", title: m.title, memo: m.memo,
-                parent_id: m.parent_id, is_main_line: m.is_main_line, line_priority: m.line_priority,
-                team: m.team, member_type: m.member_type,
-                tally_mode: m.tally_mode, manual_left_points: m.manual_left_points, manual_right_points: m.manual_right_points,
-                depth_override: m.depth_override, photo: photo
-              });
-            });
-            if (cleaned.length === 0) throw new Error("empty");
-            // IDの重複を直す
-            var seen = new Set(), maxId = 0;
-            cleaned.forEach(function (m) {
-              if (seen.has(m.id)) m.id = ++maxId;
-              seen.add(m.id);
-              maxId = Math.max(maxId, m.id);
-            });
-            var ids = new Set(cleaned.map(function (m) { return m.id; }));
-            // 紹介者がファイルにいない人のつながりは外れる。件数を数えて知らせる
-            var brokenParents = 0;
-            cleaned.forEach(function (m) {
-              if (m.parent_id != null && !ids.has(m.parent_id)) { m.parent_id = null; brokenParents++; }
-            });
-            // ラインの先端がファイルにいない設定も、件数を数えて知らせる
-            var lostLineEnds = 0;
-            if (endsFromFile && typeof endsFromFile === "object") {
-              Object.keys(endsFromFile).forEach(function (k) {
-                var v = endsFromFile[k];
-                if (typeof v === "number" && !ids.has(v)) lostLineEnds++;
-              });
-            }
-            pendingImport = { members: cleaned, nextId: maxId + 1, lineLegends: legendsFromFile, lineEnds: endsFromFile, sheetName: typeof sheetNameFromFile === "string" && sheetNameFromFile.trim() ? sheetNameFromFile.trim() : (typeof parsed.sheet_name === "string" && parsed.sheet_name.trim() ? parsed.sheet_name.trim() : null), tallyMode: tallyFromFile === "manual" ? "manual" : tallyFromFile === "auto" ? "auto" : null, showStats: typeof statsFromFile === "boolean" ? statsFromFile : null, showDepth: typeof depthFromFile === "boolean" ? depthFromFile : null, fileName: file && file.name ? String(file.name) : "", photoCount: photoCountInFile, lostPhotos: lostPhotosFromFile + lostPhotosInList, droppedMembers: droppedMembers, brokenParents: brokenParents, lostLineEnds: lostLineEnds };
-            openImportConfirm(cleaned.length, pendingImport.fileName);
+            onParsed(parseImportData(parsed, file && file.name ? String(file.name) : ""));
           } catch (err) {
-            var reason = err && err.message ? String(err.message) : "";
-            if (reason === "empty") {
-              showNotice("戻せませんでした：選んだファイル（" + (file && file.name ? "「" + file.name + "」" : "") + "）にメンバーが1人も入っていませんでした。『ファイルに保存』で保存したファイル（soshikizu-日付.json）を選んでください。");
-            } else if (reason === "bad format") {
-              showNotice("戻せませんでした：選んだファイル（" + (file && file.name ? "「" + file.name + "」" : "") + "）は組織図アプリの保存ファイルではないようです。『ファイルに保存』で保存したファイル（soshikizu-日付.json）を選んでください。");
-            } else {
-              showNotice("戻せませんでした：選んだファイル（" + (file && file.name ? "「" + file.name + "」" : "") + "）の中身が読めませんでした。写真や別のアプリのファイルの可能性があります。『ファイルに保存』で保存したファイル（soshikizu-日付.json）を選び直してください。");
-            }
+            showImportFileError(err, file, actionLabel);
           }
         };
-        reader.onerror = function () { showNotice("戻せませんでした：ファイルそのものが読めませんでした。ファイルが端末に保存されているか確認して、もう一度選んでください。"); };
+        reader.onerror = function () { showNotice(actionLabel + "：ファイルそのものが読めませんでした。ファイルが端末に保存されているか確認して、もう一度選んでください。"); };
         reader.readAsText(file);
+      }
+      el("import-file").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        readImportFile(file, function (p) {
+          pendingImport = p;
+          openImportConfirm(p.members.length, p.fileName);
+        }, "戻せませんでした");
       });
+
+      // ================= 配下への合体（他の人の組織図ファイルを取り込む） =================
+      // 人をタップしたパネルの「この人の配下にファイルを取り込む（合体）」から、
+      // 相手の組織図ファイル（配布版・連携版・本体アプリ形式）を選ぶと、
+      // その図のトップの人が選んだ人の直下に付き、配下全員・写真・情報が
+      // そのまま合体する。合体前に確認画面（人数・写真件数・付け先・左／右）を
+      // 出し、合体後は「元に戻す」で取り消せる。既存の読み込み
+      // （シート置き換え／新しいシートとして追加）とは入力を分けて混ざらない
+      function startMergeImport(id) {
+        mergeTargetId = id;
+        showNotice("合体する組織図ファイルを選んでください。" + LOAD_GUIDE);
+        el("merge-file").click();
+      }
+      el("merge-file").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) { mergeTargetId = null; return; }
+        var targetId = mergeTargetId;
+        readImportFile(file, function (p) {
+          p.targetId = targetId;
+          pendingMerge = prepareMerge(p);
+          if (!pendingMerge) {
+            mergeTargetId = null;
+            showNotice("合体できませんでした：付け先の人が見つかりませんでした。図で付けたい人をタップし直して、もう一度お試しください。");
+            return;
+          }
+          openMergeConfirm();
+        }, "合体できませんでした");
+      });
+      el("merge-file").addEventListener("cancel", function () {
+        mergeTargetId = null;
+        showNotice("ファイルが選ばれませんでした。合体はしていません。" + LOAD_GUIDE);
+      });
+      // 合体の下準備：トップの人（紹介者がファイルにいない人）を数え、
+      // つながりが循環していてトップからたどれない人がいれば、そのつながりを
+      // 外してトップ扱いにする（合体後に見えなくなる人を出さないため）
+      function prepareMerge(p) {
+        var target = byId(p.targetId);
+        if (!target) return null;
+        var members = p.members;
+        var ids = new Set(members.map(function (m) { return m.id; }));
+        var cycleBroken = 0;
+        while (true) {
+          var childrenOf = new Map();
+          members.forEach(function (m) {
+            if (m.parent_id != null && ids.has(m.parent_id)) {
+              var list = childrenOf.get(m.parent_id) || [];
+              list.push(m.id);
+              childrenOf.set(m.parent_id, list);
+            }
+          });
+          var seen = new Set();
+          var stack = members.filter(function (m) { return m.parent_id == null || !ids.has(m.parent_id); })
+            .map(function (m) { return m.id; });
+          while (stack.length) {
+            var cur = stack.pop();
+            if (seen.has(cur)) continue;
+            seen.add(cur);
+            (childrenOf.get(cur) || []).forEach(function (cid) { stack.push(cid); });
+          }
+          if (seen.size >= members.length) break;
+          var orphan = members.filter(function (m) { return !seen.has(m.id); })[0];
+          if (!orphan) break;
+          orphan.parent_id = null;
+          cycleBroken++;
+        }
+        p.roots = members.filter(function (m) { return m.parent_id == null || !ids.has(m.parent_id); });
+        p.cycleBroken = cycleBroken;
+        p.targetName = displayName(target);
+        p.currentSheetName = sheet().name;
+        p.currentCount = sheet().members.length;
+        // 左／右の初期選択は、付け先の人のチーム（継承含む）に合わせる
+        p.team = effectiveTeam(sheet().members, target.id) === "right" ? "right" : "left";
+        return p;
+      }
+      // 合体で引き継げないもの・付け方が変わるものの件数と理由。
+      // ライン設定は今のシートのままにするため、ここには入れない
+      // （確認画面でその旨を明記する）
+      function mergeWarnings(p) {
+        var parts = [];
+        if (!p) return parts;
+        if (p.lostPhotos > 0) parts.push("写真" + p.lostPhotos + "件は引き継げませんでした（元の写真の形式が対応していないため）");
+        if (p.droppedMembers > 0) parts.push("メンバー" + p.droppedMembers + "人は取り込めませんでした（ファイルの中身が読めない形式のため）");
+        if (p.brokenParents > 0) parts.push("紹介者がファイルにいない" + p.brokenParents + "人は、付け先の人の直下に付きます");
+        if (p.cycleBroken > 0) parts.push("つながりが循環していた" + p.cycleBroken + "人は、付け先の人の直下に付きます");
+        return parts;
+      }
+      function openMergeConfirm() {
+        var p = pendingMerge;
+        if (!p) return;
+        var count = p.members.length;
+        var fileSheetName = p.sheetName ? p.sheetName : "読み込んだシート";
+        var rootNames = p.roots.map(function (m) { return "「" + esc(displayName(m)) + "さん」"; });
+        var rootText = rootNames.slice(0, 3).join("") +
+          (rootNames.length > 3 ? "ほか" + (rootNames.length - 3) + "人" : "") +
+          (p.roots.length > 1 ? "（トップの人" + p.roots.length + "人全員）" : "");
+        var warnings = mergeWarnings(p);
+        el("import-sheet").innerHTML =
+          "<h2>配下に合体しますか？</h2>" +
+          '<p class="lead">' + (p.fileName ? "ファイル「" + esc(p.fileName) + "」（シート名「" + esc(fileSheetName) + "」）の " : "ファイルの ") +
+          "<b>" + count + "人</b>（写真" + (p.photoCount || 0) + "件入り）を、表示中のシート「" + esc(p.currentSheetName) + "」の<b>「" + esc(p.targetName) + "さん」</b>の配下に合体します。" +
+          "トップの人" + rootText + "が「" + esc(p.targetName) + "さん」の直下に付き、配下全員の写真・情報・つながりはそのまま入ります。</p>" +
+          '<div class="info-box">付け先：<b>' + esc(p.targetName) + "さん</b>（シート「" + esc(p.currentSheetName) + "」）<br />" +
+          "取り込む人数：<b>" + count + "人</b>・写真<b>" + (p.photoCount || 0) + "件</b><br />" +
+          "合体後の人数：<b>" + (p.currentCount + count) + "人</b>（今の" + p.currentCount + "人＋" + count + "人）</div>" +
+          (warnings.length
+            ? '<p class="lead"><b>注意：</b>' + esc(warnings.join("。")) + "。</p>"
+            : "") +
+          '<p class="lead">「' + esc(p.targetName) + "さん」の<b>左／右どちら側</b>の配下にするか選んでください（トップの人のチームが選んだ側になります。配下の人のチームはファイルのままです）。</p>" +
+          '<div class="team-seg seg-2" style="margin-top:10px" role="group" aria-label="合体先のチーム">' +
+          '<button type="button" id="merge-team-left">左チームの配下にする</button>' +
+          '<button type="button" id="merge-team-right">右チームの配下にする</button>' +
+          "</div>" +
+          '<p class="lead">ライン設定・集計設定は今のシートのままです（ファイル側の設定は取り込みません）。合体した後は自分の組織図として編集でき、サーバーへ自動で保存されます。間違えたときは「↶ 元に戻す」で取り消せます。</p>' +
+          '<div class="data-btns">' +
+          '<button type="button" class="primary" id="merge-do">合体する（' + count + "人を「" + esc(p.targetName) + 'さん」の<span id="merge-team-label"></span>配下へ）</button>' +
+          "</div>" +
+          '<div class="btn-row"><button type="button" class="btn-cancel" id="merge-cancel" style="flex:1">やめる</button></div>';
+        el("import-overlay").classList.add("show");
+        var paintTeam = function () {
+          var leftBtn = el("merge-team-left");
+          var rightBtn = el("merge-team-right");
+          leftBtn.className = p.team === "left" ? "on-left" : "";
+          rightBtn.className = p.team === "right" ? "on-right" : "";
+          leftBtn.setAttribute("aria-pressed", p.team === "left" ? "true" : "false");
+          rightBtn.setAttribute("aria-pressed", p.team === "right" ? "true" : "false");
+          el("merge-team-label").textContent = teamLabel(p.team);
+        };
+        paintTeam();
+        el("merge-team-left").addEventListener("click", function () { p.team = "left"; paintTeam(); });
+        el("merge-team-right").addEventListener("click", function () { p.team = "right"; paintTeam(); });
+        el("merge-cancel").addEventListener("click", function () {
+          pendingMerge = null;
+          mergeTargetId = null;
+          el("import-overlay").classList.remove("show");
+        });
+        el("merge-do").addEventListener("click", doMerge);
+      }
+      function doMerge() {
+        if (!pendingMerge) return;
+        var p = pendingMerge;
+        var target = byId(p.targetId);
+        if (!target) {
+          pendingMerge = null;
+          mergeTargetId = null;
+          el("import-overlay").classList.remove("show");
+          showNotice("合体できませんでした：付け先の人が見つかりませんでした。図で付けたい人をタップし直して、もう一度お試しください。");
+          return;
+        }
+        snapshot(); // 「元に戻す」で合体を取り消せるようにする
+        var sh = sheet();
+        // 取り込む人のIDは、今のシートのIDとぶつからないよう振り直す
+        var base = Math.max(typeof sh.nextId === "number" ? sh.nextId : 1,
+          sh.members.reduce(function (a, m) { return Math.max(a, m.id); }, 0) + 1);
+        var incomingIds = new Set(p.members.map(function (m) { return m.id; }));
+        var idMap = {};
+        var added = p.members.map(function (m) {
+          var copy = {};
+          Object.keys(m).forEach(function (k) { copy[k] = m[k]; });
+          copy.id = base++;
+          idMap[m.id] = copy.id;
+          return copy;
+        });
+        added.forEach(function (copy, i) {
+          var src = p.members[i];
+          if (src.parent_id != null && incomingIds.has(src.parent_id)) {
+            copy.parent_id = idMap[src.parent_id];
+          } else {
+            // トップの人は付け先の人の直下に付け、チームは選んだ側にする
+            copy.parent_id = target.id;
+            copy.team = p.team;
+          }
+          copy.line_priority = 0;
+          copy.is_main_line = false;
+        });
+        added.forEach(function (copy) { sh.members.push(copy); });
+        sh.nextId = base;
+        var count = added.length;
+        var photoCount = p.photoCount || 0;
+        var warnings = mergeWarnings(p);
+        var fileName = p.fileName || "";
+        var targetName = displayName(target);
+        var team = p.team;
+        pendingMerge = null;
+        mergeTargetId = null;
+        selectedId = target.id;
+        confirmDelete = false;
+        saveToastMutedUntil = Date.now() + 4000; // 直後の保存トーストと重ねない
+        saveState(); // 連携版：合体した内容はサーバーへも自動で保存される
+        el("import-overlay").classList.remove("show");
+        render();
+        showToast("合体しました（" + (fileName ? "「" + fileName + "」の" : "") + count + "人・写真" + photoCount + "件を「" + targetName + "さん」の" + teamLabel(team) + "配下に付けました）。" +
+          "サーバーへ自動で保存されます。間違えたときは「↶ 元に戻す」で取り消せます。" +
+          (warnings.length ? "ただし、" + warnings.join("。") + "。" : ""),
+          warnings.length ? 12000 : 8000);
+      }
       // 引き継げなかったものの件数と理由の一覧（確認画面・完了のお知らせ共通）。
       // 何も落ちていなければ空配列＝表示なし
       function importWarnings(p) {
@@ -5155,7 +5389,7 @@
         "<li>チームは必ず左チームか右チームのどちらか（2系列）です（「未設定」はありません）。追加時は紹介者のチームが初期選択され、既存の未設定の人は編集・保存のときに左右どちらか選ぶよう案内されます。変更時の配下の扱い（「配下もまとめて移行」か「この人だけ変更」）は編集画面の「その他」で選べ、紹介者の変更では配下ごと移動します。</li>" +
         "<li>表示テーマは「メニュー」の「表示テーマ」でライト／ダーク／自動を切り替えられます（印刷・PDFは常に白背景です）。</li>" +
         "<li>間違えたときは「↶ 元に戻す」で直前の操作を取り消せます（最大20回）。</li>" +
-        "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えません）。名前など未入力でも、どの会員種別でも保存できます。編集画面の入力順は「名前 → 紹介者（上位の人）→ チーム → 情報 → 会員種別」で、肩書き・ポイント・段数・ライン先端などは「その他」を開いて入力します。</li>" +
+        "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えません）。名前など未入力でも、どの会員種別でも保存できます（名前が空の人はPS＝「PS」、KS＝「KS」、失効＝「＊」、P・K＝「（名前なし）」と表示されます。図・印刷・PDF共通）。編集画面の入力順は「名前 → 紹介者（上位の人）→ チーム → 情報 → 会員種別」で、肩書き・ポイント・段数・ライン先端などは「その他」を開いて入力します。</li>" +
         "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。</li>" +
         "<li>集計方法（自動計算／手入力）はシート全体の設定で、「シート管理」で切り替えます。</li>" +
         "<li>ノードには顔・名前・肩書き・段数（手入力した人だけ。メインの人に段数があるときはメインの人を1段目に換算して表示）・情報（最大3行）が出ます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
@@ -5169,9 +5403,19 @@
         "<ol>" +
         "<li>このアプリのリンクをLINEやメールなどで渡します。</li>" +
         "<li>受け取った人は「はじめて使う」で、自分のお名前と合言葉を決めて開きます。秘密の質問も設定しておくと、合言葉を忘れたときに自分で復元できます。</li>" +
-        "<li>組織図そのものを渡したいときは、「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルに保存」でファイルを送り、受け取った人が「ファイルから戻す」で読み込むと写真ごとコピーになります。</li>" +
+        "<li>組織図そのものを渡したいときは、「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルに保存」でファイルを送り、受け取った人が「ファイルから戻す」で読み込むと写真ごとコピーになります。受け取った人が自分の図の配下に付けたいときは、次の「他の人の組織図を配下に合体する」の手順で合体できます。</li>" +
         "</ol>" +
         "<p>※ 自分の合言葉を他の人に教えると、その人が自分の組織図を開けてしまうので、教えないでください。ファイルで渡したコピーは自動では同期されません。</p></div>" +
+
+        '<div class="help-sec"><h3>他の人の組織図を配下に合体する</h3>' +
+        "<p>他の人が作った組織図を、自分の図の選んだ人の配下にまるごと付けることができます（共同で図を作るときに使います）。</p>" +
+        "<ol>" +
+        "<li><b>相手の人：</b>「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルに保存」でファイル（soshikizu-日付.json）を作り、LINEやメールなどで送ってもらいます（配布版・連携版・本体アプリのどのファイルでも合体できます）。</li>" +
+        "<li><b>自分の図で付けたい人をタップ</b>し、「この人の配下にファイルを取り込む（合体）」を押して、受け取ったファイルを選びます。</li>" +
+        "<li>確認画面で<b>取り込む人数・写真の件数・付け先の人</b>を確認し、<b>左チーム／右チーム</b>のどちら側の配下にするか選んで「合体する」を押します。</li>" +
+        "</ol>" +
+        "<p>ファイルのトップの人が付け先の人の直下に付き、配下全員の写真・情報・つながりはそのまま入ります（トップの人が複数いるファイルでは、全員が付け先の人の直下に付きます）。ライン設定・集計設定は今のシートのままで、段数はファイルの値のまま入るので、必要なら「編集する」で直してください。合体した後は自分の組織図として編集でき、サーバーへ自動で保存されます。</p>" +
+        "<p>間違えて合体したときは「↶ 元に戻す」で取り消せます。<b>同じファイルをもう一度合体すると二重に入ってしまう</b>ので、相手の図が更新されたときは、古い分を消すか「元に戻す」で取り消してから、新しいファイルで合体し直してください。合体したコピーは相手の図とは自動で同期されません。ファイル選択画面でファイルが出てこないときは、①左上の「≡」から保存した場所を開く、②右上の虫めがね（検索）で「soshikizu」と入れて探してください。</p></div>" +
 
         '<div class="help-sec"><h3>ホーム画面に追加する（アプリのように使う）</h3>' +
         "<p>iPhone：Safariで開き、共有（四角に↑）→「ホーム画面に追加」。Android：Chromeで開き、右上の「︙」→「ホーム画面に追加」。</p>" +
@@ -5300,7 +5544,7 @@
       el("btn-help").addEventListener("click", function () { closeMenu(); openHelp(); });
       el("help-overlay").addEventListener("click", function (e) { if (e.target === el("help-overlay")) closeHelp(); });
       el("import-overlay").addEventListener("click", function (e) {
-        if (e.target === el("import-overlay")) { pendingImport = null; el("import-overlay").classList.remove("show"); }
+        if (e.target === el("import-overlay")) { pendingImport = null; pendingMerge = null; mergeTargetId = null; el("import-overlay").classList.remove("show"); }
       });
 
       // ================= 印刷・PDF =================
@@ -5713,7 +5957,7 @@
         ctx.font = "800 18px sans-serif";
         ctx.fillStyle = "#1c1c1a";
         ctx.textAlign = "center"; ctx.textBaseline = "top";
-        ctx.fillText(truncateToWidth(ctx, m.name && m.name.trim() !== "" ? m.name : (isExpired(m) ? "" : "（名前なし）"), 168), cx, faceTop + size + 5);
+        ctx.fillText(truncateToWidth(ctx, displayName(m), 168), cx, faceTop + size + 5);
         // バッジは肩書きだけ（左／右・種別・ライン・3口目・先○は出さない）。
         // 肩書きバッジの色も枠と同じ肩書きカラーにする
         var badgeY = faceTop + size + 30;
@@ -5890,7 +6134,7 @@
             var tx = 48;
             ctx.textAlign = "left"; ctx.textBaseline = "top";
             ctx.font = "800 13px sans-serif"; ctx.fillStyle = "#1c1c1a";
-            var mmName = mm.name && mm.name.trim() !== "" ? mm.name : "（名前なし）";
+            var mmName = displayName(mm);
             ctx.fillText(mmName, tx, y);
             var nameW = ctx.measureText(mmName).width;
             if (mm.tags) {

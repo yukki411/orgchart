@@ -985,6 +985,28 @@
         font-size: 17px;
       }
       .gate-hint { font-size: 12.5px; line-height: 1.75; color: var(--dim); margin: 6px 2px 0; }
+      /* 合言葉の2回入力（続けて入力し、その場で一致を知らせる。v2.69.0） */
+      .gate-code-match {
+        font-size: 13.5px; font-weight: 800; line-height: 1.7;
+        margin: 8px 0 0; padding: 9px 12px; border-radius: 10px;
+      }
+      .gate-code-match.ok { color: #166534; background: #e7f6ec; border: 1px solid #b7e2c4; }
+      .gate-code-match.ng { color: var(--accent-dark); background: var(--accent-soft); border: 1px solid var(--accent); }
+      :root[data-theme="dark"] .gate-code-match.ok { color: #86efac; background: #1d2b21; border-color: #2f4a38; }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .gate-code-match.ok { color: #86efac; background: #1d2b21; border-color: #2f4a38; }
+      }
+      .gate-input.mismatch { border-color: var(--accent); }
+      /* 合言葉の作り方が分からない方への案内（折りたたまず最初から見せる） */
+      .code-help-box {
+        margin-top: 16px; padding: 14px; border: 1.5px solid var(--navy);
+        border-radius: 12px; background: var(--surface);
+        font-size: 13.5px; line-height: 1.8;
+      }
+      .code-help-box > p { margin: 0; }
+      .code-help-box .chb-title { font-size: 15.5px; font-weight: 800; }
+      .code-help-box .qa-toggle { margin-top: 10px; }
+      .code-help-box .qa-panel, .code-help-box .code-guide { background: var(--bg); }
       /* 合言葉の作り方のコツ（初回ゲートの折りたたみ） */
       .code-guide {
         margin-top: 10px; padding: 12px 14px; border: 1px solid var(--border);
@@ -995,7 +1017,7 @@
       .code-guide summary .cg-hint { font-size: 12px; font-weight: 700; color: var(--dim); margin-left: 6px; }
       .code-guide ul { margin: 4px 0 0; padding-left: 20px; }
       .code-guide p { margin: 6px 0 0; font-size: 13px; line-height: 1.8; }
-      .code-guide .code-ex {
+      .code-guide .code-ex, .code-help-box .code-ex {
         font-weight: 800; background: var(--bg); border: 1px solid var(--border);
         border-radius: 6px; padding: 0 6px; white-space: nowrap;
       }
@@ -1132,10 +1154,17 @@
           <label class="gate-label" for="gate-name">お名前</label>
           <input id="gate-name" class="gate-input" type="text" autocomplete="name" placeholder="例：山田 太郎" />
           <p class="gate-hint">合言葉を忘れたときの復元（秘密の質問）と、管理者があなたのデータを探すために使います。</p>
-          <label class="gate-label" for="gate-code-new">合言葉（自分で決めてください）</label>
+          <label class="gate-label" for="gate-code-new">合言葉（1回目：自分で決めてください）</label>
           <input id="gate-code-new" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="自分で決めた合言葉" />
-          <p class="gate-hint"><b>4文字以上から登録できます</b>（短いほど推測されやすいので、8文字以上で数字や言葉と組み合わせるのがおすすめです）。合言葉そのものはサーバーに送られません。思いつかないときは、下の質問に答えるだけで候補を作れます。</p>
-          <button type="button" id="qa-toggle" class="qa-toggle" aria-expanded="false" aria-controls="qa-panel">質問で合言葉を作る<small>小学校や地元の名前（ひらがな）などに答えるだけです</small></button>
+          <label class="gate-label" for="gate-code-new2">合言葉（2回目：確認のため、もう一度同じものを）</label>
+          <input id="gate-code-new2" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="同じ合言葉をもう一度" aria-describedby="gate-code-match" />
+          <p id="gate-code-match" class="gate-code-match" role="status" aria-live="polite" style="display:none"></p>
+          <p class="gate-hint"><b>間違いを防ぐため、合言葉は続けて2回入力してください。</b>2つが一致しないと登録できません。<b>4文字以上から登録できます</b>（短いほど推測されやすいので、8文字以上で数字や言葉と組み合わせるのがおすすめです）。合言葉そのものはサーバーに送られません。</p>
+          <div class="code-help-box">
+            <p class="chb-title">合言葉の作り方が分からない方へ</p>
+            <p>合言葉は、<b>自分は覚えやすく、他人には推測されにくい言葉</b>にしてください。たとえば「お名前（ひらがな）＋好きな食べ物＋思い出の数字」のような組み合わせです（形式の例：<span class="code-ex">もりかわらーめん88</span>。例はそのまま使わず、自分だけの言葉に置き換えてください）。</p>
+            <p><b>思いつかないときは、下の「質問で合言葉を作る」を押してください。</b>小学校や地元の名前など、質問に答えるだけで候補ができ、上の1回目・2回目の欄に自動で入ります。</p>
+            <button type="button" id="qa-toggle" class="qa-toggle" aria-expanded="false" aria-controls="qa-panel">質問で合言葉を作る<small>小学校や地元の名前（ひらがな）などに答えるだけです</small></button>
           <div id="qa-panel" class="qa-panel" style="display:none">
             <p><b>質問に答えて、合言葉の候補を作りましょう。</b>全部に答える必要はありません。<b>2つ以上</b>入力すれば作れます。答えはこの画面の中で組み合わせるだけで、保存されたりサーバーに送られたりしません。</p>
             <label class="qa-label" for="qa-name">① お名前 <small>（ひらがなで）</small></label>
@@ -1155,7 +1184,7 @@
             <div id="qa-result" class="qa-result" style="display:none" aria-live="polite"></div>
           </div>
           <details class="code-guide">
-            <summary>合言葉の作り方のコツ<span class="cg-hint">タップで開く</span></summary>
+            <summary>作り方の例をもっと見る<span class="cg-hint">タップで開く</span></summary>
             <p>本人は覚えやすく、他人には推測されにくいものにしてください。</p>
             <ul>
               <li><b>お名前（ひらがな）＋好きな言葉や数字</b>（形式の例：<span class="code-ex">もりかわらーめん88</span>）。ただし名前だけ・名前＋誕生日は推測されやすいので、自分だけが分かる言葉や数字と組み合わせてください</li>
@@ -1166,8 +1195,7 @@
             <p>※ 上は<b>形式の例なので、そのまま使わないでください</b>。自分だけの言葉に置き換えて決めてください。小学校の名前や地名だけだと、知っている人に推測されやすいので、好きな言葉や数字と組み合わせてください。</p>
             <p>誕生日や電話番号など<b>個人情報そのもの</b>は避け、<b>他のサービスと同じパスワード</b>も使わないでください。合言葉は<b>人に教えない</b>でください（教えた人があなたの組織図を開けてしまいます）。</p>
           </details>
-          <label class="gate-label" for="gate-code-new2">合言葉（確認のため、もう一度）</label>
-          <input id="gate-code-new2" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="同じ合言葉をもう一度" />
+          </div>
           <div class="recovery-box" id="gate-recovery-box">
             <p><b>秘密の質問（合言葉を忘れたときの復元用・任意）</b></p>
             <p class="gate-hint" style="margin-top:4px">設定しておくと、合言葉を忘れても、お名前と答えで新しい合言葉に付け替えて<b>自分で復元</b>できます。<b>設定がおすすめ</b>です（あとから「メニュー」の「合言葉」でも設定・変更できます）。答えそのものは保存も送信もされず、暗号化した値だけがサーバーに保存されます。</p>
@@ -1184,7 +1212,7 @@
             <input id="gate-recovery-a" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="答えを入れてください" />
             <p class="gate-hint">復元のときは、登録したお名前（同じ表記）と、選んだ質問の答えが必要です。空白やカタカナ・ひらがなの違いは吸収しますが、答えの言葉そのものは覚えておいてください。</p>
           </div>
-          <p class="gate-warn"><b>決めた合言葉は必ずメモしておいてください。</b>この端末には覚えさせるので普段は入力不要ですが、機種変更やパソコンで開くときは合言葉が必要です。秘密の質問を設定しておくと、忘れたときも自分で復元できます。</p>
+          <p class="gate-warn"><b>決めた合言葉は必ずメモしておいてください。</b>この端末には覚えさせるので普段は入力不要ですが、機種変更やパソコンで開くときは合言葉が必要です。秘密の質問を設定しておくと、忘れたときも自分で復元できます。<b>登録が終わると、そのまま「最初のポジション（トップの人）」の入力画面が開きます。</b></p>
           <button type="submit" class="gate-submit" id="gate-submit-new">この合言葉ではじめる</button>
         </form>
 
@@ -1260,7 +1288,7 @@
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge">組織図アプリ（連携版） v2.66.0</span>
+          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.69.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
         <nav class="path-nav" id="path-nav" aria-label="絞り込みの解除" style="display:none"></nav>
@@ -1342,7 +1370,7 @@
               <button type="button" class="save-file" id="btn-save-file">ファイルに保存</button>
               <button type="button" class="load-file" id="btn-load-file">ファイルから戻す</button>
             </div>
-            <p class="file-note">普段の保存は自動です。ここは控え・移行・受け渡し用です。アプリの中の画面（LINE・Museアプリ内など）で保存先を選ぶ画面が出ないときは、共有・ダウンロード・コピーの案内が出ます。</p>
+            <p class="file-note">普段の保存は自動です。ここは控え・移行・受け渡し用です。「ファイルに保存」は表示中のシートを写真ごと保存し、保存前に自動チェックして人数・写真件数・ファイルの大きさを表示します。アプリの中の画面（LINE・Museアプリ内など）で保存先を選ぶ画面が出ないときは、共有・ダウンロード・コピーの案内が出ます。</p>
           </div>
         </div>
 
@@ -1466,12 +1494,15 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.66.0";
-      var APP_UPDATED = "2026-12-11";
-      var APP_UPDATED_LABEL = "2026年12月11日";
+      var APP_VERSION = "2.69.0";
+      var APP_UPDATED = "2026-12-12";
+      var APP_UPDATED_LABEL = "2026年12月12日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.69.0", date: "2026年12月12日", note: "はじめて使う方（新規登録）の流れを見直しました。(1)合言葉は1回目・2回目と続けて2回入力する形にし、入力中から「一致しています／一致していません」をその場で知らせます。一致しないまま登録ボタンを押しても登録できず、理由を表示して2回目の欄へ案内します（質問で作った合言葉は1回目・2回目の両方に自動で入ります）。(2)「合言葉の作り方が分からない方へ」の案内を登録画面に最初から表示し、作り方の例と「質問で合言葉を作る」への導線を見えるようにしました。(3)登録が終わったら、空の図ではなく「最初のポジション（トップの人）」の入力画面がそのまま開き、すぐに最初の1人を入れられます（名前だけでも保存でき、キャンセルすれば従来の空の図に戻ります。配布版からファイルで移行する方はキャンセルして「ファイルから戻す」を選んでください）。この変更は新規登録のときだけに効き、既存の合言葉で開いた場合は従来どおりそのまま図が表示されます。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません" },
+        { version: "2.68.0", date: "2026年12月12日", note: "「写真入りでファイルに保存できているか」をその場で確認できるようにしました。ファイルに保存する前に、作ったファイルをアプリ自身が読み戻して人数・写真件数・写真の中身が一致するか自動チェックし、一致しないときは保存を中止して知らせます。保存のお知らせには人数・写真件数に加えてファイルの大きさ（約○KB）も出し、ファイル名には日時を付けました（soshikizu-日時.json。同日に何度保存しても古いファイルと取り違えにくくなります）。あわせて、対応していない形式の写真がファイルに入らない場合や、表示中以外のシート（人数・写真）がファイルに含まれない場合は、保存時に必ず警告を出すようにし、全シート形式のファイルを読み込むときに他のシートが黙って落ちないよう件数を知らせるようにしました。画面上部の保存状態にも写真の件数を出し（「サーバーに保存済み 時刻（写真○件）」）、保存データ一覧にも写真件数を表示します。保存したファイルの確認は、「ファイルから戻す」でそのファイルを選ぶと確認画面に写真件数が出るので、「やめる」で戻れます（既存データの保存キーとファイル形式はそのままで、ファイルに人数・写真件数の記録が増えただけです）" },
+        { version: "2.67.0", date: "2026年12月12日", note: "写真を入れて開き直すと消えてしまうことがある問題を修正しました。原因は複数あり、(1)写真入りの大きなデータは、画面を閉じる・裏に回す直前の送信がブラウザの制限（64KB）で必ず失敗し、再送もされなかった、(2)何も変えていない画面を閉じると端末内キャッシュの時刻だけが新しくなり、古い内容がサーバー側の新しい変更（写真など）を上書きしてしまうことがあった、(3)未送信の変更があっても画面に戻ったときに再送されなかった、の3点です。あわせて、写真の保存サイズを小さくし（切り抜き384px・既存の大きな写真も自動で軽量化）、サーバーへの送信開始を早め、送信に失敗したときは「オフライン」と混同しない警告を出すようにしました。写真を入れた直後は、画面上部が「サーバーに保存済み」になってから閉じると確実です（既存データの保存キーとファイル形式はそのままです）" },
         { version: "2.66.0", date: "2026年12月11日", note: "名前が未入力のPS／KS／失効の人の表示位置を変えました。図形（○／△）の中の「？」（失効は「失」）の代わりに、PSは「PS」、KSは「KS」、失効は「＊」と表示し、図形の下の名前欄は空欄にします（画面・印刷・PDF共通）。人をタップしたときのパネルや選択欄では従来どおり「PS」「KS」「＊」と表示します。名前を入力した人は従来どおり名前を表示し、P・Kで名前なしの場合も従来どおりです。保存データの名前は空のままで、表示だけの変更です（既存データの保存キーとファイル形式はそのままです）" },
         { version: "2.65.0", date: "2026年12月11日", note: "他の人が作った組織図ファイルを、自分の図の選んだ人の配下に合体できるようにしました。人をタップしたパネルの「この人の配下にファイルを取り込む（合体）」から相手のファイル（配布版・連携版・本体アプリ形式）を選ぶと、確認画面（取り込む人数・写真件数・付け先の人・左／右チーム）が出て、「合体する」でトップの人が付け先の人の直下に付き、配下全員の写真・情報・つながりがそのまま入ります（トップが複数いる場合は全員が直下に付きます）。ライン設定・集計設定は今のシートのままで、間違えたときは「元に戻す」で取り消せます。既存のファイル取り込み（今のシートを置き換える／新しいシートとして追加する）は従来どおりです（既存データの保存キーとファイル形式はそのままです）" },
         { version: "2.64.0", date: "2026年12月11日", note: "名前が未入力の人の表示を会員種別で変えました。PSは「PS」、KSは「KS」、失効は「＊」と表示します（図の名前欄・印刷・PDF共通で、タップしたときのパネルや選択欄でも同じ表示です）。P・Kで名前なしの場合は従来どおり「（名前なし）」です。保存データの名前は空のままで、表示だけの変更です（既存データの保存キーとファイル形式はそのままです）" },
@@ -1837,6 +1868,27 @@
       // どちらか一方でも保存できれば「保存済み」とし、両方失敗したときだけ
       // 画面上部の保存状態表示を警告のまま残す（自動で消える通知だけにしない）。
       var lastLocalSavedAt = null; // localStorage に保存されていたデータの saved_at
+      // 端末内キャッシュに最後に書いた内容の指紋・saved_at・JSON。
+      // 内容が変わっていない saveState()（画面を閉じる・裏に回すとき等）で
+      // saved_at だけを新しくすると、古い内容のキャッシュが「サーバーより
+      // 新しい」と誤判定され、他の開き方（LINE・ブラウザ・ホーム画面）で
+      // 入れた写真などを上書きして消してしまうため、内容が同じときは
+      // キャッシュを書き直さない（時刻も進めない）
+      var lastCacheFingerprint = null;
+      var lastCacheSavedAt = null;
+      var lastCacheJson = null;
+      var lastCacheLsOk = false;
+      function currentFingerprint() {
+        return typeof stateFingerprint === "function" ? stateFingerprint() : null;
+      }
+      // localStorage へのキャッシュ書き込み。容量不足で失敗したら、保存データ
+      // （バックアップ）の localStorage 側コピー（IndexedDB 側にも同じものが
+      // ある）を消して、本体キャッシュを優先して書き直す
+      function writeCacheLs(json) {
+        try { localStorage.setItem(STORAGE_KEY, json); return true; } catch (e) { /* 容量不足等 */ }
+        try { localStorage.removeItem(backupLsKey()); } catch (e) { /* noop */ }
+        try { localStorage.setItem(STORAGE_KEY, json); return true; } catch (e) { return false; }
+      }
       var lastDataInfo = { count: 0, at: null }; // 「以前データがあった」形跡（表示設定キー側に小さく保持）
       // トースト（短いお知らせ）の状態。保存トーストは連続保存をまとめるため
       // 少し待ってから1回だけ出す。appBooted が立つまでは起動中の保存で出さない
@@ -1846,6 +1898,29 @@
       var appBooted = false;
       function totalMemberCount() {
         return state.sheets.reduce(function (a, s) { return a + (s.members ? s.members.length : 0); }, 0);
+      }
+      // 写真の件数（ファイル保存・保存状態・保存データ一覧で共通に使う）。
+      // 数えるのは「ファイルやサーバーにそのまま残せる形式」の写真だけ
+      // （memberPhotoFrom で拾えるもの）。対応していない形式の写真は
+      // 数に入れず、ファイル保存時に別途警告する
+      function photoCountInMembers(members) {
+        if (!Array.isArray(members)) return 0;
+        return members.filter(function (m) { return !!memberPhotoFrom(m); }).length;
+      }
+      function photoCountInSheets(sheets) {
+        if (!Array.isArray(sheets)) return 0;
+        return sheets.reduce(function (a, s) { return a + photoCountInMembers(s && s.members); }, 0);
+      }
+      function totalPhotoCount() {
+        return photoCountInSheets(state.sheets);
+      }
+      // ファイルの大きさの表示（写真入りかどうかを、保存先のファイル一覧の
+      // 大きさと見比べて確認できるようにする）
+      function fmtFileSize(bytes) {
+        if (typeof bytes !== "number" || !isFinite(bytes) || bytes < 0) return "";
+        if (bytes < 1024) return bytes + "B";
+        if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + "KB";
+        return (Math.round(bytes / 1024 / 102.4) / 10) + "MB";
       }
       function fmtClock(d) {
         try {
@@ -1858,15 +1933,19 @@
         var box = document.getElementById("save-status");
         if (!box) return;
         var t = when ? fmtClock(when) : "";
-        box.classList.toggle("warn", mode === "fail");
+        box.classList.toggle("warn", mode === "fail" || mode === "syncfail");
         box.classList.toggle("syncing", mode === "syncing");
         box.classList.toggle("offline", mode === "offline");
-        if (mode === "synced") box.innerHTML = '<span class="ss-dot"></span><span>サーバーに保存済み' + (t ? " " + t : "") + "</span>";
-        else if (mode === "syncing") box.innerHTML = '<span class="ss-dot"></span><span>保存中…</span>';
+        // 写真が何件保存対象に入っているかを常時見えるようにする
+        // （「写真が残っているか」を画面上部で確認できるように。v2.68.0）
+        var photoLabel = (typeof syncReady !== "undefined" && syncReady) ? "（写真" + totalPhotoCount() + "件）" : "";
+        if (mode === "synced") box.innerHTML = '<span class="ss-dot"></span><span>サーバーに保存済み' + (t ? " " + t : "") + photoLabel + "</span>";
+        else if (mode === "syncing") box.innerHTML = '<span class="ss-dot"></span><span>保存中…' + photoLabel + "</span>";
         else if (mode === "offline") box.innerHTML = '<span class="ss-dot"></span><span>オフラインのため端末に保持中です。接続が戻ると自動でサーバーに保存します</span>';
         else if (mode === "ok") box.innerHTML = '<span class="ss-dot"></span><span>自動保存済み' + (t ? "（" + t + "）" : "") + "</span>";
         else if (mode === "saving") box.innerHTML = '<span class="ss-dot"></span><span>保存しています…</span>';
         else if (mode === "fail") box.innerHTML = '<span class="ss-dot"></span><span>保存できていません。このまま閉じると消えることがあります。「使い方・引き継ぎ・共有」からデータを書き出して保管してください</span>';
+        else if (mode === "syncfail") box.innerHTML = '<span class="ss-dot"></span><span>サーバーに保存できていません（写真が大きい等の理由で送れていない可能性があります）。このまま閉じると消えることがあるので、「サーバーに保存済み」になるまで閉じないでください</span>';
       }
       var IDB_NAME = "orgchart-renkei-db";
       function idbOpen(cb) {
@@ -1976,7 +2055,16 @@
         try { json = JSON.stringify(backups); } catch (e) { json = null; }
         if (!json) return false;
         var ok = false;
-        try { localStorage.setItem(backupLsKey(), json); ok = true; } catch (e) { ok = false; }
+        // 写真が多いと保存データ一覧だけで localStorage の容量を圧迫し、
+        // 本体キャッシュが書けなくなる。大きいときは IndexedDB 側だけに
+        // 保存し、localStorage 側の古いコピーは消して容量を空ける
+        // （読み込み時は IndexedDB 側から一覧が復元される）
+        if (json.length > 1500000) {
+          try { localStorage.removeItem(backupLsKey()); } catch (e) { /* noop */ }
+          ok = true;
+        } else {
+          try { localStorage.setItem(backupLsKey(), json); ok = true; } catch (e) { ok = false; }
+        }
         try { idbPutKey(backupIdbKey(), json); } catch (e) { /* noop */ }
         updateBackupBadge();
         return ok;
@@ -2026,6 +2114,22 @@
       }
       function saveState() {
         state.version = DATA_VERSION;
+        var fp = currentFingerprint();
+        // 内容が前回のキャッシュ書き込みと全く同じときは saved_at を進めない
+        // （古い内容が「新しい」と誤判定されてサーバー側の新しい変更＝写真
+        // などを上書きするのを防ぐ）。前回 localStorage に書けなかった場合
+        // だけ、同じ saved_at のまま書き直しを試みる
+        if (fp && fp === lastCacheFingerprint && lastCacheJson) {
+          lastDataInfo = { count: totalMemberCount(), at: lastCacheSavedAt };
+          try { savePanelState(); } catch (e) { /* 表示設定の保存に失敗しても本体保存は続ける */ }
+          if (!lastCacheLsOk) {
+            lastCacheLsOk = writeCacheLs(lastCacheJson);
+            if (lastCacheLsOk) lastLocalSavedAt = lastCacheSavedAt;
+          }
+          idbPut(lastCacheJson, lastCacheLsOk, lastCacheSavedAt ? new Date(lastCacheSavedAt) : new Date());
+          if (typeof onLocalSave === "function") onLocalSave();
+          return;
+        }
         var now = new Date();
         var toSave = {
           version: DATA_VERSION,
@@ -2043,8 +2147,11 @@
         lastDataInfo = { count: totalMemberCount(), at: toSave.saved_at };
         try { savePanelState(); } catch (e) { /* 表示設定の保存に失敗しても本体保存は続ける */ }
         if (!json) { setSaveStatus("fail", now); return; }
-        var localOk = false;
-        try { localStorage.setItem(STORAGE_KEY, json); localOk = true; } catch (e) { localOk = false; }
+        var localOk = writeCacheLs(json);
+        lastCacheFingerprint = fp;
+        lastCacheSavedAt = toSave.saved_at;
+        lastCacheJson = json;
+        lastCacheLsOk = localOk;
         if (localOk) {
           lastLocalSavedAt = toSave.saved_at;
           if (!syncActive()) {
@@ -2056,7 +2163,7 @@
         }
         idbPut(json, localOk, now);
         // 連携版：端末内キャッシュに保存したら、サーバーへも自動で送る
-        // （1.5秒のデバウンス。照合前・未入力時は onLocalSave 側で止める）
+        // （0.6秒のデバウンス。照合前・未入力時は onLocalSave 側で止める）
         if (typeof onLocalSave === "function") onLocalSave();
       }
       function byId(id) {
@@ -3835,11 +3942,14 @@
           var side = cropBoxSize() / total;
           var sx = crop.img.naturalWidth / 2 - crop.offset.x / total - side / 2;
           var sy = crop.img.naturalHeight / 2 - crop.offset.y / total - side / 2;
+          // 写真は384px・品質0.82で保存する（表示は最大でも110px程度で、
+          // タップ拡大でも十分な解像度。データが軽いほどサーバー保存・
+          // 端末内キャッシュの両方が失敗しにくくなる）
           var canvas = document.createElement("canvas");
-          canvas.width = 480; canvas.height = 480;
+          canvas.width = 384; canvas.height = 384;
           var ctx = canvas.getContext("2d");
-          ctx.drawImage(crop.img, sx, sy, side, side, 0, 0, 480, 480);
-          var dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          ctx.drawImage(crop.img, sx, sy, side, side, 0, 0, 384, 384);
+          var dataUrl = canvas.toDataURL("image/jpeg", 0.82);
           var cb = crop.onConfirm;
           closeCropper();
           el("crop-confirm").textContent = "この範囲で決定";
@@ -3938,7 +4048,13 @@
         var editDescCount = editing ? descendantIds(sheet().members, editing.id).size : 0;
         var parentOptions = sheet().members.filter(function (m) { return !excluded.has(m.id); });
 
-        var title = editing ? "メンバーを編集" : aboveTarget ? "上に人を追加" : "メンバーを追加";
+        // 最初の1人（最初のポジション）の入力画面。登録直後（mode.first）と、
+        // 空の図の「最初の1人を追加する」から開く（v2.69.0）
+        var isFirst = !editing && !aboveTarget && mode.kind === "add" && mode.parentId == null && sheet().members.length === 0;
+        var title = editing ? "メンバーを編集" : aboveTarget ? "上に人を追加" : isFirst ? "最初のポジション（トップの人）を追加" : "メンバーを追加";
+        var firstNote = isFirst
+          ? '<p class="info-box"><b>まず、組織図の一番上（トップ）の人を1人入れてください。</b>名前だけでも保存できます。写真・肩書き・情報は、あとからその人をタップして「編集する」でも入れられます。入力した内容はサーバーに自動で保存されます。<br/>配布版からファイルで移行する方は、「キャンセル」して「メニュー」の「予備・控え（保存データ／ファイル）」から「ファイルから戻す」を選んでください。</p>'
+          : "";
         var aboveNote = "";
         if (aboveTarget) {
           var origParent = aboveTarget.parent_id != null ? byId(aboveTarget.parent_id) : null;
@@ -3955,7 +4071,7 @@
 
         el("form-sheet").innerHTML =
           '<div class="grab"></div>' +
-          "<h2>" + title + "</h2>" + aboveNote +
+          "<h2>" + title + "</h2>" + aboveNote + firstNote +
           '<div class="btn-row" style="position:static;margin-top:0;margin-bottom:4px"><button type="button" class="btn-cancel" id="f-cancel-top">キャンセル</button>' +
           '<button type="button" class="btn-save" id="f-save-top">' + (editing ? "保存する" : "追加する") + "</button></div>" +
           '<div class="photo-edit"><span id="form-photo">' + photoFace + "</span>" +
@@ -4542,30 +4658,100 @@
       el("sheet-overlay").addEventListener("click", function (e) { if (e.target === el("sheet-overlay")) closeSheetManager(); });
 
       // ================= 書き出し（共有・バックアップ） =================
-      function exportData() {
+      // 保存するファイルの中身を作り、保存前に自動チェックする（v2.68.0）。
+      // 「写真入りで保存できているか」を利用者が疑わなくて済むよう、
+      // 作った文字を読み込み側（parseImportData）で読み戻し、人数・
+      // 写真件数・写真の中身そのものが一致するかまで確認する。
+      // 一致しないときは verified=false とし、呼び出し側は保存しない。
+      // あわせて、黙って落ちるもの（対応していない形式の写真・表示中
+      // 以外のシート）は warnings に入れて必ず知らせる
+      function buildExportFile(now) {
+        now = now instanceof Date ? now : new Date();
+        var sh = sheet();
+        // メンバーは正規化した写しを入れる。写真は読み込み側で拾える
+        // 形式（data:image/jpeg・png・webp）にそろえたものだけが入り、
+        // 対応していない形式はここで落として警告に回す
+        var members = (sh.members || []).map(function (m) { return normalizeMember(m); });
+        var photoCount = photoCountInMembers(members);
+        var warnings = [];
+        var unusablePhotos = (sh.members || []).filter(function (m) {
+          return memberHasPhotoSource(m) && !memberPhotoFrom(m);
+        }).length;
+        if (unusablePhotos > 0) {
+          warnings.push("写真" + unusablePhotos + "件は対応していない形式のためファイルに入りません（画面では見えていても、ファイルには残りません）。その人の写真を選び直してから、もう一度保存してください。");
+        }
+        var otherSheets = state.sheets.filter(function (s) {
+          return s.id !== sh.id && s.members && s.members.length > 0;
+        });
+        if (otherSheets.length > 0) {
+          var otherPeople = otherSheets.reduce(function (a, s) { return a + s.members.length; }, 0);
+          warnings.push("ファイルに入るのは表示中のシート「" + sh.name + "」だけです。他のシート" + otherSheets.length + "つ（" + otherPeople + "人・写真" + photoCountInSheets(otherSheets) + "件）は含まれません。全シートの控えは「保存データ」に残すか、シートを切り替えて1つずつファイルに保存してください。");
+        }
         var payload = {
           app: "orgchart",
           version: 2,
           data_version: DATA_VERSION,
           app_version: APP_VERSION,
-          sheet_name: sheet().name,
-          line_legends: normalizeLineLegends(sheet().line_legends),
-          line_ends: sheet().line_ends || {},
-          tally_mode: sheet().tally_mode === "manual" ? "manual" : "auto",
-          show_stats: sheet().show_stats !== false,
-          show_depth: sheet().show_depth !== false,
-          exported_at: new Date().toISOString(),
-          members: sheet().members
+          sheet_name: sh.name,
+          line_legends: normalizeLineLegends(sh.line_legends),
+          line_ends: sh.line_ends || {},
+          tally_mode: sh.tally_mode === "manual" ? "manual" : "auto",
+          show_stats: sh.show_stats !== false,
+          show_depth: sh.show_depth !== false,
+          exported_at: now.toISOString(),
+          // 読み込み側で「記録と実際の件数が合っているか」を照合するための記録
+          member_count: members.length,
+          photo_count: photoCount,
+          members: members
         };
-        var now = new Date();
-        var stamp = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
+        // ファイル名には日時まで付ける。同日に何度も保存したときに、
+        // 古いファイル（写真が入る前のもの等）と取り違えないため
+        var stamp = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0") +
+          "-" + String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
         var fname = "soshikizu-" + stamp + ".json";
-        // 写真が何件ファイルに入ったかをお知らせに出し、引き継ぎ用ファイルに
-        // 写真が含まれているかその場で確認できるようにする
-        var exportPhotoCount = sheet().members.filter(function (m) { return !!memberPhotoFrom(m); }).length;
-        var exportCountLabel = "「" + sheet().name + "」・" + sheet().members.length + "人・写真" + exportPhotoCount + "件";
-        var exportText = JSON.stringify(payload, null, 2);
+        var text = JSON.stringify(payload, null, 2);
+        var sizeBytes = text.length;
+        try { sizeBytes = new Blob([text], { type: "application/json" }).size; } catch (e) { /* 文字数で代用 */ }
+        var verified = false;
+        var verifyError = "";
+        if (members.length === 0) {
+          verifyError = "表示中のシート「" + sh.name + "」にメンバーがいないため、ファイルに保存しませんでした。保存したいシートに切り替えてから、もう一度「ファイルに保存」を押してください。";
+        } else {
+          try {
+            var check = parseImportData(JSON.parse(text), fname);
+            verified = check.members.length === members.length &&
+              check.photoCount === photoCount &&
+              check.lostPhotos === 0 &&
+              members.every(function (m, i) { return (m.photo || null) === (check.members[i].photo || null); });
+            if (!verified) {
+              verifyError = "ファイルの自動チェックで人数・写真件数が一致しなかったため、保存を中止しました（ファイルは作られていません）。もう一度「ファイルに保存」を試し、それでも出る場合は管理者に連絡してください。";
+            }
+          } catch (e) {
+            verifyError = "ファイルの自動チェックに失敗したため、保存を中止しました（ファイルは作られていません）。もう一度「ファイルに保存」を試し、それでも出る場合は管理者に連絡してください。";
+          }
+        }
+        return {
+          payload: payload, text: text, fname: fname,
+          memberCount: members.length, photoCount: photoCount,
+          sizeBytes: sizeBytes, sizeLabel: fmtFileSize(sizeBytes),
+          warnings: warnings, verified: verified, verifyError: verifyError
+        };
+      }
+      function exportData() {
+        var built = buildExportFile(new Date());
+        if (!built.verified) {
+          showNotice(built.verifyError);
+          return;
+        }
+        var fname = built.fname;
+        var exportPhotoCount = built.photoCount;
+        // 人数・写真件数・ファイルの大きさを必ず出し、保存先のファイル
+        // 一覧でも写真入りかどうか見比べられるようにする
+        var exportCountLabel = "「" + sheet().name + "」・" + built.memberCount + "人・写真" + exportPhotoCount + "件・約" + built.sizeLabel;
+        var exportWarnings = built.warnings;
+        var exportText = built.text;
         var blob = new Blob([exportText], { type: "application/json"});
+        if (exportWarnings.length) showNotice(exportWarnings.join(" "));
         // アプリの中の画面（LINE・Museアプリ内などのアプリ内ブラウザ／
         // 埋め込み画面）では、保存先ピッカーの画面自体が出ずに即座に
         // キャンセル扱いになったり、ダウンロードが静かに失敗したりする
@@ -4601,6 +4787,9 @@
           } else {
             showToast("保存しました（" + exportCountLabel + "）。ファイルは端末の「ダウンロード」の中にあります（ファイル名：「" + fname + "」）。戻すときは、「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルから戻す」を押して、選択画面で左上の「≡」から「ダウンロード」を開いて「" + fname + "」を選んでください。出てこないときは、右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
           }
+          // 含まれなかったもの（対応外形式の写真・他のシート）は、
+          // 保存できたあとにもう一度はっきり出す
+          if (exportWarnings.length) showNotice(exportWarnings.join(" "));
           var loadBtn = el("btn-load-file");
           if (loadBtn) {
             loadBtn.classList.remove("attention");
@@ -4645,7 +4834,8 @@
           sheetEl.innerHTML =
           '<div class="grab"></div>' +
             "<h2>ファイルに保存する別の方法</h2>" +
-            '<p class="lead">保存する内容：「' + esc(sheet().name) + "」・" + sheet().members.length + "人・写真" + exportPhotoCount + "件（ファイル名：" + esc(fname) + "）</p>" +
+            '<p class="lead">保存する内容：' + esc(exportCountLabel) + "（ファイル名：" + esc(fname) + "）</p>" +
+            (exportWarnings.length ? '<p class="save-fb-note"><b>注意：</b>' + esc(exportWarnings.join(" ")) + "</p>" : "") +
             (inInApp
           ? '<p class="save-fb-note">いまは<b>' + esc(inAppLabel) + "</b>で開いています。この開き方では、保存先を選ぶ画面が出なかったり、ダウンロードが端末に残らなかったりすることがあります。下の方法を上から順に試してください。ブラウザ（Chrome／Safari）で開き直してから保存する方法もありますが、この連携版は合言葉で同じデータが出るので、開き直してもデータは消えません。</p>"
             : "") +
@@ -4949,6 +5139,15 @@
         // 完了のお知らせで件数と理由を必ず知らせるための集計）
         var lostPhotosFromFile = 0;
         var droppedFromFile = 0;
+        // ファイルに記録された人数・写真件数（v2.68.0以降の書き出し）。
+        // 実際に読み込めた件数と合わないときは、確認画面で知らせる
+        var declaredMemberCount = null;
+        var declaredPhotoCount = null;
+        // 全シート形式のファイルで、対象外になる他のシートの分。
+        // 黙って落とさず、件数を数えて確認画面で知らせる（v2.68.0）
+        var otherSheetCount = 0;
+        var otherSheetMembers = 0;
+        var otherSheetPhotos = 0;
         if (Array.isArray(parsed)) {
           list = parsed;
         } else if (parsed && Array.isArray(parsed.members) && isMainAppFormat(parsed)) {
@@ -4964,6 +5163,8 @@
           // 写真の引き継ぎ可否は後段で全形式共通に数える（adapted.lostPhotos と二重に数えない）
         } else if (parsed && Array.isArray(parsed.members)) {
           list = parsed.members;
+          if (typeof parsed.member_count === "number") declaredMemberCount = parsed.member_count;
+          if (typeof parsed.photo_count === "number") declaredPhotoCount = parsed.photo_count;
           sheetNameFromFile = parsed.sheet_name;
           legendsFromFile = parsed.line_legends || null;
           endsFromFile = parsed.line_ends || null;
@@ -4989,6 +5190,15 @@
               return memberHasPhotoSource(m) && !memberPhotoFrom(m);
             }).length;
             droppedFromFile = Math.max(0, rawMembers.length - list.length);
+            // 対象シート以外のシートは取り込まれない。人数・写真件数を
+            // 数えて、確認画面で必ず知らせる（黙って落とさない）
+            var targetIndex = mig.sheets.indexOf(target);
+            parsed.sheets.forEach(function (rawOther, idx) {
+              if (idx === targetIndex || !rawOther || !Array.isArray(rawOther.members) || rawOther.members.length === 0) return;
+              otherSheetCount++;
+              otherSheetMembers += rawOther.members.length;
+              otherSheetPhotos += photoCountInMembers(rawOther.members);
+            });
           }
         }
         if (!Array.isArray(list)) throw new Error("bad format");
@@ -5035,18 +5245,18 @@
             if (typeof v === "number" && !ids.has(v)) lostLineEnds++;
           });
         }
-        return { members: cleaned, nextId: maxId + 1, lineLegends: legendsFromFile, lineEnds: endsFromFile, sheetName: typeof sheetNameFromFile === "string" && sheetNameFromFile.trim() ? sheetNameFromFile.trim() : (typeof parsed.sheet_name === "string" && parsed.sheet_name.trim() ? parsed.sheet_name.trim() : null), tallyMode: tallyFromFile === "manual" ? "manual" : tallyFromFile === "auto" ? "auto" : null, showStats: typeof statsFromFile === "boolean" ? statsFromFile : null, showDepth: typeof depthFromFile === "boolean" ? depthFromFile : null, fileName: fileName || "", photoCount: photoCountInFile, lostPhotos: lostPhotosFromFile + lostPhotosInList, droppedMembers: droppedMembers, brokenParents: brokenParents, lostLineEnds: lostLineEnds };
+        return { members: cleaned, nextId: maxId + 1, lineLegends: legendsFromFile, lineEnds: endsFromFile, sheetName: typeof sheetNameFromFile === "string" && sheetNameFromFile.trim() ? sheetNameFromFile.trim() : (typeof parsed.sheet_name === "string" && parsed.sheet_name.trim() ? parsed.sheet_name.trim() : null), tallyMode: tallyFromFile === "manual" ? "manual" : tallyFromFile === "auto" ? "auto" : null, showStats: typeof statsFromFile === "boolean" ? statsFromFile : null, showDepth: typeof depthFromFile === "boolean" ? depthFromFile : null, fileName: fileName || "", photoCount: photoCountInFile, lostPhotos: lostPhotosFromFile + lostPhotosInList, droppedMembers: droppedMembers, brokenParents: brokenParents, lostLineEnds: lostLineEnds, declaredMemberCount: declaredMemberCount, declaredPhotoCount: declaredPhotoCount, otherSheetCount: otherSheetCount, otherSheetMembers: otherSheetMembers, otherSheetPhotos: otherSheetPhotos };
       }
       // 読み込めなかった理由を、操作（戻す／合体）に合わせた文で知らせる
       function showImportFileError(err, file, actionLabel) {
         var reason = err && err.message ? String(err.message) : "";
         var fileLabel = file && file.name ? "「" + file.name + "」" : "";
         if (reason === "empty") {
-          showNotice(actionLabel + "：選んだファイル（" + fileLabel + "）にメンバーが1人も入っていませんでした。『ファイルに保存』で保存したファイル（soshikizu-日付.json）を選んでください。");
+          showNotice(actionLabel + "：選んだファイル（" + fileLabel + "）にメンバーが1人も入っていませんでした。『ファイルに保存』で保存したファイル（soshikizu-日時.json）を選んでください。");
         } else if (reason === "bad format") {
-          showNotice(actionLabel + "：選んだファイル（" + fileLabel + "）は組織図アプリの保存ファイルではないようです。『ファイルに保存』で保存したファイル（soshikizu-日付.json）を選んでください。");
+          showNotice(actionLabel + "：選んだファイル（" + fileLabel + "）は組織図アプリの保存ファイルではないようです。『ファイルに保存』で保存したファイル（soshikizu-日時.json）を選んでください。");
         } else {
-          showNotice(actionLabel + "：選んだファイル（" + fileLabel + "）の中身が読めませんでした。写真や別のアプリのファイルの可能性があります。『ファイルに保存』で保存したファイル（soshikizu-日付.json）を選び直してください。");
+          showNotice(actionLabel + "：選んだファイル（" + fileLabel + "）の中身が読めませんでした。写真や別のアプリのファイルの可能性があります。『ファイルに保存』で保存したファイル（soshikizu-日時.json）を選び直してください。");
         }
       }
       function readImportFile(file, onParsed, actionLabel) {
@@ -5146,11 +5356,28 @@
         p.team = effectiveTeam(sheet().members, target.id) === "right" ? "right" : "left";
         return p;
       }
+      // ファイルの中身そのものに関する警告（戻す／合体共通。v2.68.0）。
+      // 保存時に記録された人数・写真件数と実際に読み込めた件数が
+      // 合わない場合と、全シート形式で対象外になる他のシートがある場合
+      function fileContentWarnings(p) {
+        var parts = [];
+        if (!p) return parts;
+        if (p.declaredPhotoCount != null && p.declaredPhotoCount !== (p.photoCount || 0)) {
+          parts.push("ファイルには写真" + p.declaredPhotoCount + "件と記録されていますが、読み込めた写真は" + (p.photoCount || 0) + "件です（ファイルが途中で切れているか、書き換えられている可能性があります）");
+        }
+        if (p.declaredMemberCount != null && p.declaredMemberCount !== p.members.length) {
+          parts.push("ファイルには" + p.declaredMemberCount + "人と記録されていますが、読み込めたのは" + p.members.length + "人です（ファイルが途中で切れているか、書き換えられている可能性があります）");
+        }
+        if (p.otherSheetMembers > 0) {
+          parts.push("ファイル内の他のシート" + p.otherSheetCount + "つ（" + p.otherSheetMembers + "人・写真" + p.otherSheetPhotos + "件）は取り込まれません（対象は1シートだけです）");
+        }
+        return parts;
+      }
       // 合体で引き継げないもの・付け方が変わるものの件数と理由。
       // ライン設定は今のシートのままにするため、ここには入れない
       // （確認画面でその旨を明記する）
       function mergeWarnings(p) {
-        var parts = [];
+        var parts = fileContentWarnings(p);
         if (!p) return parts;
         if (p.lostPhotos > 0) parts.push("写真" + p.lostPhotos + "件は引き継げませんでした（元の写真の形式が対応していないため）");
         if (p.droppedMembers > 0) parts.push("メンバー" + p.droppedMembers + "人は取り込めませんでした（ファイルの中身が読めない形式のため）");
@@ -5270,7 +5497,7 @@
       // 引き継げなかったものの件数と理由の一覧（確認画面・完了のお知らせ共通）。
       // 何も落ちていなければ空配列＝表示なし
       function importWarnings(p) {
-        var parts = [];
+        var parts = fileContentWarnings(p);
         if (!p) return parts;
         if (p.lostPhotos > 0) parts.push("写真" + p.lostPhotos + "件は引き継げませんでした（元の写真の形式が対応していないため）");
         if (p.droppedMembers > 0) parts.push("メンバー" + p.droppedMembers + "人は取り込めませんでした（ファイルの中身が読めない形式のため）");
@@ -5394,7 +5621,7 @@
         "<p>データ自体はサーバーに残っています。秘密の質問は上の「秘密の質問（合言葉を忘れたときの復元用）」からいつでも設定・変更できます。別の合言葉で開きたいときは、上の「別の合言葉に切り替える」を使ってください。</p></div>" +
 
         '<div class="backup-callout"><h3>保存・引き継ぎ・バックアップ</h3>' +
-        "<p><b>普段の保存はサーバーへの自動保存です。</b>画面の上に「サーバーに保存済み 時刻」と出ます。「保存中…」は送信中、「オフラインのため端末に保持中」のときは、接続が戻ると自動で保存されます。合言葉そのものはサーバーに送られません（ハッシュ化した値だけを使います）。</p>" +
+        "<p><b>普段の保存はサーバーへの自動保存です。</b>画面の上に「サーバーに保存済み 時刻」と出ます。「保存中…」は送信中、「オフラインのため端末に保持中」のときは、接続が戻ると自動で保存されます。<b>写真を入れた直後は、データが大きいため送信に少し時間がかかります。「サーバーに保存済み」になってから閉じると確実です。</b>合言葉そのものはサーバーに送られません（ハッシュ化した値だけを使います）。</p>" +
         "<p>更新しても同じ合言葉でそのまま開けます。</p>" +
         "<p><b>空っぽに見えるときは、合言葉が前回と違う可能性があります。</b>上の設定で今の合言葉を確認し、「別の合言葉に切り替える」からいつもの合言葉で開き直してください。開き方（LINE・ブラウザ・パソコン）の違いでは消えません。</p>" +
         "<ul>" +
@@ -5406,14 +5633,14 @@
         '<p class="backup-note">ファイルへの保存・復元は表示中のシートが対象です（保存データは全シートが対象です）。</p>' +
         '<div class="data-btns">' +
         '<button type="button" class="primary" id="help-export">ファイルに保存（データを書き出す）</button>' +
-        '<p class="backup-note" style="margin:0">写真も含めて1つのファイル（<b>soshikizu-日付.json</b>）に保存されます。アプリの中の画面（LINE・Museアプリ内など）で保存先を選ぶ画面が出ないときは、共有シート（「ファイル」「ドライブ」などへ）→ダウンロード→データのコピーの順に案内が出ます。成功・失敗・キャンセルは必ず画面に出ます。</p>' +
+        '<p class="backup-note" style="margin:0">表示中のシートが、写真も含めて1つのファイル（<b>soshikizu-日時.json</b>）に保存されます。保存する前にアプリ自身がファイルを読み戻して人数・写真件数・写真の中身を自動チェックし、保存のお知らせに人数・写真件数・ファイルの大きさ（約○KB）を出します。含まれないもの（他のシート・対応していない形式の写真）があるときは警告が出ます。保存したファイルを確認したいときは、下の「ファイルから戻す」でそのファイルを選んでください。確認画面に人数と写真件数が出るので、「やめる」を押せば何も変わりません。アプリの中の画面（LINE・Museアプリ内など）で保存先を選ぶ画面が出ないときは、共有シート（「ファイル」「ドライブ」などへ）→ダウンロード→データのコピーの順に案内が出ます。成功・失敗・キャンセルは必ず画面に出ます。</p>' +
         '<label class="file-btn" for="import-file">ファイルから戻す（データを読み込む）</label>' +
         '<p class="backup-note" style="margin:0">配布版・本体アプリ・連携版のどのファイルでも戻せ、メンバー・つながり・ライン設定・集計設定・写真まで引き継げます。保存時と読み込み時に写真の件数を表示し、引き継げないものがある場合は件数と理由を知らせます。読み込むときは「今のシートを置き換える」か「新しいシートとして追加する」かを選べ、読み込んだ内容は自動でサーバーに保存されます。選択画面でファイルが出てこないときは、①左上の「≡」から保存した場所を開く、②右上の虫めがね（検索）で「soshikizu」と入れて探す、のどちらかで見つかります。</p>' +
         "</div></div>" +
 
         '<div class="help-sec"><h3>基本の使い方</h3>' +
         "<ol>" +
-        "<li>まだ誰もいないときは「最初の1人を追加する」でトップの人を登録します。人の追加は、場所を間違えないよう、人をタップしたときの「この人の下に追加」「この人の上に人を追加」から行います（写真・情報の編集も人をタップして行います）。<b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b>名前など未入力でも、会員種別にかかわらず保存できます。</li>" +
+        "<li>はじめて使う方は、合言葉を続けて2回入力して登録すると、そのまま「最初のポジション（トップの人）」の入力画面が開きます（作り方が分からないときは、登録画面の案内と「質問で合言葉を作る」を使ってください）。まだ誰もいないときは「最初の1人を追加する」でもトップの人を登録できます。人の追加は、場所を間違えないよう、人をタップしたときの「この人の下に追加」「この人の上に人を追加」から行います（写真・情報の編集も人をタップして行います）。<b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b>名前など未入力でも、会員種別にかかわらず保存できます。</li>" +
         "<li>「この先だけ表示」で、その人から先だけに図を絞れます（集計の基準＝メインの人とは別の操作です。戻るときは図の上の小さな「全体に戻す」をタップします）。</li>" +
         "<li>図の上の<b>表示フィルタ</b>（「表示フィルタ：全員」をタップして展開。全員／One以上／GM以上／PM以上／ECM以上／メインラインのみ）で、見せる相手に合わせて表示を絞れます。集計は全体のままです。</li>" +
         "<li>ラインは「ライン設定」で第1〜第3×左右の先端を選ぶと、トップまでの経路が自動でその色になります。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。人物の編集画面からも、その人をどのラインの先端にも設定できます。重なった区間は第1＞第2＞第3を優先します。</li>" +
@@ -5443,7 +5670,7 @@
         '<div class="help-sec"><h3>他の人の組織図を配下に合体する</h3>' +
         "<p>他の人が作った組織図を、自分の図の選んだ人の配下にまるごと付けることができます（共同で図を作るときに使います）。</p>" +
         "<ol>" +
-        "<li><b>相手の人：</b>「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルに保存」でファイル（soshikizu-日付.json）を作り、LINEやメールなどで送ってもらいます（配布版・連携版・本体アプリのどのファイルでも合体できます）。</li>" +
+        "<li><b>相手の人：</b>「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルに保存」でファイル（soshikizu-日時.json）を作り、LINEやメールなどで送ってもらいます（配布版・連携版・本体アプリのどのファイルでも合体できます）。</li>" +
         "<li><b>自分の図で付けたい人をタップ</b>し、「この人の配下にファイルを取り込む（合体）」を押して、受け取ったファイルを選びます。</li>" +
         "<li>確認画面で<b>取り込む人数・写真の件数・付け先の人</b>を確認し、<b>左チーム／右チーム</b>のどちら側の配下にするか選んで「合体する」を押します。</li>" +
         "</ol>" +
@@ -6344,7 +6571,7 @@
       // フォルダを開かないと JSON が一覧に出ない端末がある。そのため
       // 開く前に「どこを開くか／検索のしかた」を具体的に知らせ、選ばずに
       // 戻ってきたとき（cancel）にも同じ案内をもう一度出す
-      var LOAD_GUIDE = "選ぶファイルは「soshikizu-日付.json」です。選択画面で出てこないときは、①左上の「≡」から保存した場所（ダウンロード／ドライブなど）を開く、②右上の虫めがね（検索）で「soshikizu」と入れて探す、のどちらかで見つかります。共有で保存したときは、保存先に選んだアプリ（ドライブ等）を開いてください。";
+      var LOAD_GUIDE = "選ぶファイルは「soshikizu-日時.json」です。選択画面で出てこないときは、①左上の「≡」から保存した場所（ダウンロード／ドライブなど）を開く、②右上の虫めがね（検索）で「soshikizu」と入れて探す、のどちらかで見つかります。共有で保存したときは、保存先に選んだアプリ（ドライブ等）を開いてください。";
       el("btn-load-file").addEventListener("click", function () {
         showNotice(LOAD_GUIDE);
         el("import-file").click();
@@ -6366,7 +6593,7 @@
         var html = '<div class="grab"></div>' +
           "<h2>保存データ</h2>" +
           '<p class="lead">この端末・この合言葉の中だけの控えで、他の端末には出ません。ファイルの場所を探さなくても、ここからすぐに戻せます。大事な節目で1つ残しておくと安心です。</p>' +
-          '<p class="lead">いまの状態：全' + state.sheets.length + "シート・合計" + curCount + '人</p>' +
+          '<p class="lead">いまの状態：全' + state.sheets.length + "シート・合計" + curCount + "人・写真" + totalPhotoCount() + '件</p>' +
           '<div style="margin-top:12px"><button type="button" class="backup-save-btn" id="bk-save-now">今の状態を保存データに残す</button></div>' +
           '<p class="backup-note">保存すると、日時と人数が分かる名前（例：12月10日 13:00・34人）で下の一覧に加わります。最大' + BACKUP_MAX + '件まで残せます。</p>';
         if (!backups.length) {
@@ -6378,7 +6605,7 @@
             var sheetCount = Array.isArray(b.sheets) ? b.sheets.length : 1;
             var h = '<div class="backup-item" data-bk-id="' + esc(b.id) + '">' +
               '<div class="bk-name">' + esc(b.name) + (b.auto ? '<span class="bk-auto">自動（保険）</span>' : "") + "</div>" +
-              '<div class="bk-meta">' + esc(when ? when + " 保存" : "") + " ・ " + b.count + "人 ・ " + sheetCount + "シート</div>" +
+              '<div class="bk-meta">' + esc(when ? when + " 保存" : "") + " ・ " + b.count + "人 ・ 写真" + photoCountInSheets(b.sheets) + "件 ・ " + sheetCount + "シート</div>" +
               '<div class="backup-item-actions">' +
               '<button type="button" class="bk-restore" data-bk-restore="' + esc(b.id) + '">このデータに戻す</button>' +
               '<button type="button" class="bk-del" data-bk-del="' + esc(b.id) + '">削除</button>' +
@@ -6557,6 +6784,9 @@
       var syncTimer = null;
       var lastSyncedFingerprint = null;
       var lastSyncedAt = null;
+      var lastServerUpdatedAt = null; // サーバー行の updated_at（軽い照合用）
+      var syncFlushPending = false; // 送信中に閉じようとした（完了後すぐ再送する）
+      var syncFailNotified = false; // サーバー保存失敗の案内を出したか
       var lastRemoteCheckAt = 0;
       var gateCancellable = false;
       // 秘密の質問（復元用）。答え自体はどこにも保存せず、SHA-256ハッシュ
@@ -6675,7 +6905,12 @@
       }
       function syncPushNow(keepalive, force) {
         if (!syncHash || !syncReady) return Promise.resolve(false);
-        if (syncPushing) { scheduleSyncPush(900); return Promise.resolve(false); }
+        if (syncPushing) {
+          // 送信中に画面を閉じようとした場合は、完了後すぐに最新を再送する
+          if (keepalive) syncFlushPending = true;
+          scheduleSyncPush(900);
+          return Promise.resolve(false);
+        }
         var fp = stateFingerprint();
         if (!force && !recoveryPushPending && fp !== null && fp === lastSyncedFingerprint) {
           syncDirty = false;
@@ -6700,17 +6935,24 @@
         // 秘密の質問が設定済みのときだけ recovery_hash を含める。未設定・不明の
         // ときに含めないことで、サーバー側の既存の recovery_hash を消さない
         if (sentRecoveryHash) rowBody.recovery_hash = sentRecoveryHash;
+        var bodyText = JSON.stringify(rowBody);
         var opts = {
           method: "POST",
           headers: headers,
-          body: JSON.stringify(rowBody)
+          body: bodyText
         };
-        if (keepalive) opts.keepalive = true;
+        // keepalive 送信はブラウザの制限で合計64KBまでしか送れず、写真が
+        // 入ったデータは必ず超えて送信自体が失敗する。大きいときは付けずに
+        // 通常送信する（裏に回しただけなら届き、閉じた場合も端末内
+        // キャッシュから次回開いたときに再送される）
+        if (keepalive && bodyText.length <= 60000) opts.keepalive = true;
         return fetch(SYNC_ENDPOINT, opts)
           .then(function (r) {
-            if (!r.ok) throw new Error("http " + r.status);
+            if (!r.ok) { var httpErr = new Error("http " + r.status); httpErr.httpStatus = r.status; throw httpErr; }
             lastSyncedFingerprint = fp;
             lastSyncedAt = now;
+            lastServerUpdatedAt = now.toISOString();
+            syncFailNotified = false;
             // 送信中に秘密の質問が変更されていた場合は、未送信として残す
             if (recoveryHash === sentRecoveryHash) recoveryPushPending = false;
             if (sentRecoveryHash) recoveryKnown = true;
@@ -6719,13 +6961,32 @@
             else setSaveStatus("synced", now);
             return true;
           })
-          .catch(function () {
-            // オフライン等：変更は端末内キャッシュに保持し、復旧時に再送する
+          .catch(function (err) {
+            // 変更は端末内キャッシュに保持し、復旧時に再送する。
+            // サーバーがエラーを返した場合は「オフライン」と混同しないよう
+            // 区別して知らせる（写真が大きい等の理由で送れていない可能性）
             syncDirty = true;
-            setSaveStatus("offline");
+            if (err && err.httpStatus) {
+              setSaveStatus("syncfail");
+              if (!syncFailNotified) {
+                syncFailNotified = true;
+                showNotice("サーバーに保存できませんでした（エラー " + err.httpStatus + "）。写真が大きい等の理由で送れていない可能性があります。このまま閉じると消えることがあるので、画面上部が「サーバーに保存済み」になるまで閉じないでください。");
+              }
+            } else {
+              setSaveStatus("offline");
+              // 接続が戻るまで定期的に再送を試みる（画面に戻ったときも再送する）
+              scheduleSyncPush(15000);
+            }
             return false;
           })
-          .then(function (ok) { syncPushing = false; return ok; });
+          .then(function (ok) {
+            syncPushing = false;
+            if (ok && syncDirty && syncFlushPending) {
+              syncFlushPending = false;
+              syncPushNow(true);
+            }
+            return ok;
+          });
       }
       function flushSyncPush() {
         if (!syncHash || !syncReady || (!syncDirty && !recoveryPushPending)) return;
@@ -6743,7 +7004,22 @@
         }
         syncDirty = true;
         setSaveStatus("syncing");
-        scheduleSyncPush(1500);
+        scheduleSyncPush(600);
+      }
+      // サーバー行の updated_at だけを軽く照合する（写真入りの大きな
+      // データを毎回ダウンロードしないため）
+      function syncFetchMeta(hash) {
+        var fetchCols = function (cols) {
+          return fetch(SYNC_ENDPOINT + "?select=" + cols, { headers: syncHeaders(hash) })
+            .then(function (r) {
+              if (!r.ok) throw new Error("http " + r.status);
+              return r.json();
+            })
+            .then(function (rows) { return Array.isArray(rows) && rows.length ? rows[0] : null; });
+        };
+        return fetchCols("updated_at,recovery_hash").catch(function () {
+          return fetchCols("updated_at");
+        });
       }
       // 他の端末（パソコン等）で編集された分を取り込む。未送信の変更がある
       // ときは上書きしない（こちらを送る側に回る）
@@ -6753,31 +7029,43 @@
         if (!force && nowMs - lastRemoteCheckAt < 20000) return;
         lastRemoteCheckAt = nowMs;
         var hashAtStart = syncHash;
-        syncFetchRow(hashAtStart).then(function (row) {
-          if (!row || !row.data || syncHash !== hashAtStart || syncDirty) return;
+        syncFetchMeta(hashAtStart).then(function (meta) {
+          if (!meta || syncHash !== hashAtStart || syncDirty) return null;
           // 他の端末で秘密の質問が設定・変更されていたら、設定有無を取り込む
+          if ("recovery_hash" in meta && !recoveryPushPending) {
+            recoveryKnown = true;
+            recoveryHash = meta.recovery_hash || null;
+          }
+          // 自分が最後に送った／読み込んだ行と updated_at が同じなら中身も同じ
+          if (meta.updated_at && lastServerUpdatedAt && meta.updated_at === lastServerUpdatedAt) return null;
+          return syncFetchRow(hashAtStart);
+        }).then(function (row) {
+          if (!row || !row.data || syncHash !== hashAtStart || syncDirty) return;
           if ("recovery_hash" in row && !recoveryPushPending) {
             recoveryKnown = true;
             recoveryHash = row.recovery_hash || null;
           }
-          var serverAt = row.data.saved_at || row.updated_at || null;
-          var lastIso = lastSyncedAt ? lastSyncedAt.toISOString() : "";
-          if (!serverAt || serverAt <= lastIso) return;
           var mig = migrateState(row.data);
           if (!mig) return;
           var remoteFp = null;
           try {
             remoteFp = JSON.stringify({ sheets: mig.sheets, activeSheetId: mig.activeSheetId, owner_name: typeof row.data.owner_name === "string" ? row.data.owner_name : "" });
           } catch (e) { remoteFp = null; }
+          var serverAt = row.data.saved_at || row.updated_at || null;
           if (remoteFp !== null && remoteFp === stateFingerprint()) {
-            lastSyncedAt = new Date(serverAt);
+            lastSyncedAt = serverAt ? new Date(serverAt) : lastSyncedAt;
             lastSyncedFingerprint = remoteFp;
+            lastServerUpdatedAt = row.updated_at || lastServerUpdatedAt;
             setSaveStatus("synced", lastSyncedAt);
             return;
           }
+          // 未送信の変更が無い状態でサーバーと中身が違う＝他の開き方・端末で
+          // 編集された分。時刻の前後（端末の時計のずれ）で取りこぼさないよう、
+          // 中身の違いで取り込む
           applyParsedState(row.data);
           lastSyncedFingerprint = stateFingerprint();
-          lastSyncedAt = new Date(serverAt);
+          lastSyncedAt = serverAt ? new Date(serverAt) : new Date();
+          lastServerUpdatedAt = row.updated_at || null;
           syncDirty = false;
           writeCacheOnly(serverAt);
           render();
@@ -6799,6 +7087,16 @@
         syncCode = code;
         syncHash = hash;
         STORAGE_KEY = CACHE_KEY_BASE + ":" + hash;
+        // 合言葉が変わったら、前任者の同期・キャッシュ記録を引き継がない
+        // （内容が偶然同じでも、新しい合言葉のキャッシュ／サーバー行へ
+        // 書き込みを省略しないため）
+        lastSyncedFingerprint = null;
+        lastSyncedAt = null;
+        lastServerUpdatedAt = null;
+        lastCacheFingerprint = null;
+        lastCacheSavedAt = null;
+        lastCacheJson = null;
+        lastCacheLsOk = false;
       }
       function stateIdbKey() { return "state:" + (syncHash || "none"); }
       function backupLsKey() { return BACKUP_LS_KEY + ":" + (syncHash || "none"); }
@@ -6817,8 +7115,12 @@
           });
         } catch (e) { json = null; }
         if (!json) return;
-        var localOk = false;
-        try { localStorage.setItem(STORAGE_KEY, json); localOk = true; lastLocalSavedAt = at; } catch (e) { localOk = false; }
+        var localOk = writeCacheLs(json);
+        if (localOk) lastLocalSavedAt = at;
+        lastCacheFingerprint = currentFingerprint();
+        lastCacheSavedAt = at;
+        lastCacheJson = json;
+        lastCacheLsOk = localOk;
         idbPut(json, true, new Date(at));
         if (!localOk) { /* IndexedDB側に残る */ }
       }
@@ -6924,9 +7226,15 @@
               hideGate();
               render();
               fitZoom();
+              // 新規登録直後だけ、空の図ではなく「最初のポジション
+              // （トップの人）」の入力画面をそのまま開く（v2.69.0）。
+              // ここはサーバーに同じ合言葉のデータが無いことを確認済みの
+              // 新規登録専用の流れで、既存データには一切触れない。
+              // 既存の合言葉で開いた場合は従来どおり図を表示する
+              openForm({ kind: "add", parentId: null, first: true });
               showToast(recoveryHash
-                ? "合言葉を決めました。機種変更やパソコンで開くときに必要なので、メモしておいてください。秘密の質問も設定済みなので、忘れたときは自分で復元できます。"
-                : "合言葉を決めました。機種変更やパソコンで開くときに必要なので、メモしておいてください。秘密の質問は「メニュー」の「合言葉」からいつでも設定できます。", 8000);
+                ? "登録できました。合言葉は必ずメモしておいてください（秘密の質問も設定済みです）。まず最初のポジションを入れてください。"
+                : "登録できました。合言葉は必ずメモしておいてください。まず最初のポジションを入れてください（秘密の質問は「メニュー」の「合言葉」から設定できます）。", 8000);
             });
           }
           // つづきから／自動／切り替え
@@ -6953,7 +7261,8 @@
             var serverData = res.row ? res.row.data : null;
             var serverAt = serverData && serverData.saved_at ? serverData.saved_at : (res.row ? res.row.updated_at : null);
             var cacheAt = cache ? cache.saved_at : null;
-            var serverNewer = !!(serverData && (!cache || (serverAt && (!cacheAt || serverAt > cacheAt))));
+            var serverNewer = !!(serverData && (!cache || (serverAt && (!cacheAt || serverAt >= cacheAt))));
+            if (res.row && res.row.updated_at) lastServerUpdatedAt = res.row.updated_at;
             if (serverNewer) {
               applyParsedState(serverData);
               lastSyncedFingerprint = stateFingerprint();
@@ -6962,12 +7271,43 @@
               writeCacheOnly(serverAt);
             } else if (cache) {
               applyParsedState(cache.parsed);
-              if (res.online && serverData && cacheAt && serverAt && cacheAt <= serverAt) {
+              // キャッシュの中身がサーバーと全く同じなら、時刻の前後によらず
+              // 保存済みとして扱う（同じ内容を送り直して、他の開き方での
+              // 新しい変更を上書きしないため）
+              var cacheFp = stateFingerprint();
+              var serverFp = null;
+              if (serverData) {
+                var migServer = migrateState(serverData);
+                if (migServer) {
+                  try {
+                    serverFp = JSON.stringify({ sheets: migServer.sheets, activeSheetId: migServer.activeSheetId, owner_name: typeof serverData.owner_name === "string" ? serverData.owner_name : "" });
+                  } catch (e) { serverFp = null; }
+                }
+              }
+              if (res.online && serverData && cacheFp && serverFp && cacheFp === serverFp) {
+                lastSyncedFingerprint = cacheFp;
+                lastSyncedAt = serverAt ? new Date(serverAt) : new Date();
+                syncDirty = false;
+                // キャッシュの saved_at がサーバーより新しいままだと、次回も
+                // 「端末側が新しい」と誤判定するので、サーバー時刻にそろえる
+                if (cacheAt && serverAt && cacheAt > serverAt) writeCacheOnly(serverAt);
+                else {
+                  // 内容が同じ間は saveState() で saved_at を進めないよう、
+                  // キャッシュ内容の指紋と時刻を記録しておく（JSONは次回の
+                  // 変更時に作り直すため、ここでは保持しない代わりに
+                  // 指紋だけでは止められないので、サーバー時刻で書き直す）
+                  writeCacheOnly(serverAt || cacheAt);
+                }
+              } else if (res.online && serverData && cacheAt && serverAt && cacheAt <= serverAt) {
                 lastSyncedFingerprint = stateFingerprint();
                 lastSyncedAt = new Date(serverAt);
                 syncDirty = false;
               } else {
                 // 端末側が新しい（オフライン編集など）／サーバー未確認
+                lastCacheFingerprint = cacheFp;
+                lastCacheSavedAt = cacheAt;
+                try { lastCacheJson = JSON.stringify(cache.parsed); } catch (e) { lastCacheJson = null; }
+                lastCacheLsOk = false;
                 lastSyncedFingerprint = null;
                 lastSyncedAt = serverAt ? new Date(serverAt) : null;
                 syncDirty = true;
@@ -7008,11 +7348,73 @@
                 (state.sheets.length > 1 ? "／全" + state.sheets.length + "シート・合計" + totalMemberCount() + "人" : "") + "）", 5000);
             }
             maybePromptRecoverySetup();
+            schedulePhotoShrink();
             return null;
           });
         });
       }
 
+      // 既存の大きな写真（旧版の480px保存など）を384px・品質0.82へ
+      // 自動で軽量化する。データが軽いほどサーバー保存・端末内キャッシュ
+      // の両方が失敗しにくくなる。見た目の解像度は表示・印刷とも十分。
+      // 合言葉ごとにセッション中1回だけ、開いた直後の同期を邪魔しない
+      // よう少し待ってから1枚ずつ処理する
+      var photoShrinkDoneFor = null;
+      function schedulePhotoShrink() {
+        if (!syncHash || !syncReady || photoShrinkDoneFor === syncHash) return;
+        photoShrinkDoneFor = syncHash;
+        var hashAtStart = syncHash;
+        setTimeout(function () {
+          if (syncHash !== hashAtStart || !syncReady) return;
+          var targets = [];
+          state.sheets.forEach(function (sh) {
+            (sh.members || []).forEach(function (m) {
+              if (m.photo && m.photo.length > 120000) {
+                targets.push({ sheetId: sh.id, memberId: m.id, photo: m.photo });
+              }
+            });
+          });
+          if (!targets.length) return;
+          var changed = false;
+          var idx = 0;
+          var step = function () {
+            if (syncHash !== hashAtStart) return;
+            if (idx >= targets.length) {
+              if (changed) { saveState(); render(); }
+              return;
+            }
+            var t = targets[idx++];
+            var img = new Image();
+            img.onload = function () {
+              try {
+                var side = Math.min(img.naturalWidth, img.naturalHeight);
+                var canvas = document.createElement("canvas");
+                canvas.width = 384; canvas.height = 384;
+                var ctx = canvas.getContext("2d");
+                ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 384, 384);
+                var smaller = canvas.toDataURL("image/jpeg", 0.82);
+                if (smaller.length < t.photo.length * 0.85) {
+                  // 処理中に編集・読み直しがあっても、同じ写真のままの
+                  // メンバーにだけ反映する
+                  state.sheets.forEach(function (sh) {
+                    if (sh.id !== t.sheetId) return;
+                    (sh.members || []).forEach(function (m) {
+                      if (m.id === t.memberId && m.photo === t.photo) {
+                        m.photo = smaller;
+                        changed = true;
+                      }
+                    });
+                  });
+                }
+              } catch (e) { /* 軽量化できなくても元の写真のまま */ }
+              step();
+            };
+            img.onerror = function () { step(); };
+            img.src = t.photo;
+          };
+          step();
+        }, 2000);
+      }
       // 秘密の質問で照合済みのデータを、新しい合言葉で開く
       function enterRecovered(pending, code, newHash) {
         setSyncIdentity(code, newHash);
@@ -7031,8 +7433,10 @@
         syncDirty = false;
         lastSyncedFingerprint = stateFingerprint();
         lastSyncedAt = new Date();
+        lastServerUpdatedAt = pending.updated_at || null;
         writeCacheOnly(pending.updated_at || null);
         setSaveStatus("synced", lastSyncedAt);
+        schedulePhotoShrink();
         showToast("新しい合言葉に付け替えて開きました。新しい合言葉を必ずメモしておいてください（古い合言葉では開けません）。", 8000);
       }
       // 既存ユーザーで秘密の質問が未設定のとき、開いたときに設定を案内する
@@ -7186,6 +7590,35 @@
         box.textContent = message || "";
         box.style.display = message ? "" : "none";
       }
+      // 初回登録の合言葉2回入力が一致しているか、その場で知らせる（v2.69.0）。
+      // どちらか空の間は出さない（入力途中で責めない）。一致しないまま
+      // 登録ボタンが押されたときは、送信側でも止めて同じ案内を出す
+      function updateGateCodeMatch(forceShow) {
+        var box = el("gate-code-match");
+        var first = el("gate-code-new");
+        var second = el("gate-code-new2");
+        if (!box || !first || !second) return true;
+        var code = first.value;
+        var code2 = second.value;
+        if ((!code || !code2) && !forceShow) {
+          box.textContent = "";
+          box.style.display = "none";
+          box.className = "gate-code-match";
+          second.classList.remove("mismatch");
+          second.removeAttribute("aria-invalid");
+          return code === code2;
+        }
+        var match = code === code2;
+        box.textContent = match
+          ? "2つの合言葉が一致しています。"
+          : "2つの合言葉が一致していません。1回目と2回目に、同じ合言葉を入れてください（一致しないと登録できません）。";
+        box.className = "gate-code-match " + (match ? "ok" : "ng");
+        box.style.display = "";
+        second.classList.toggle("mismatch", !match);
+        if (match) second.removeAttribute("aria-invalid");
+        else second.setAttribute("aria-invalid", "true");
+        return match;
+      }
       function generateCodeFromAnswers() {
         var nameRaw = qaNormalizeWord(el("qa-name").value);
         var schoolRaw = qaNormalizeWord(el("qa-school").value);
@@ -7220,6 +7653,7 @@
         qaShowError("");
         el("gate-code-new").value = code;
         el("gate-code-new2").value = code;
+        updateGateCodeMatch();
         var breakdown = parts.map(function (p) { return p.text + "（" + p.label + "）"; }).join("＋");
         var notes = "";
         if (!favorite && !number) {
@@ -7235,7 +7669,7 @@
           "できた合言葉はこちらです" +
           '<span class="qa-code">' + esc(code) + "</span>" +
           "<p>" + esc(breakdown) + "</p>" +
-          "<p>上の<b>合言葉欄と確認欄に入れました</b>。そのまま使っても、合言葉欄で自由に編集してもかまいません（編集したら確認欄も同じに直してください）。</p>" +
+          "<p>上の<b>合言葉の1回目・2回目の欄に、同じものを入れました</b>。そのまま使っても、自由に編集してもかまいません（編集したら、もう一方も同じに直してください）。</p>" +
           notes +
           "<p><b>忘れないように、メモ帳や手帳に書いておいてください。</b></p>";
         result.style.display = "";
@@ -7257,6 +7691,11 @@
         if (qaNameInput) qaNameInput.addEventListener("input", function () { qaNameInput.dataset.touched = "1"; });
         var gateNameInput = el("gate-name");
         if (gateNameInput) gateNameInput.addEventListener("input", prefillQaName);
+        // 合言葉の1回目・2回目は、入力のたびに一致をその場で知らせる
+        ["gate-code-new", "gate-code-new2"].forEach(function (id) {
+          var input = el(id);
+          if (input) input.addEventListener("input", function () { updateGateCodeMatch(false); });
+        });
         el("gate-tab-new").addEventListener("click", function () { setGateMode("new"); showGateError(""); });
         el("gate-tab-existing").addEventListener("click", function () { setGateMode("existing"); showGateError(""); });
         el("gate-cancel").addEventListener("click", function () { hideGate(); });
@@ -7267,7 +7706,13 @@
           var code2 = el("gate-code-new2").value;
           if (!name) { showGateError("お名前を入れてください（合言葉を忘れたときの救済に使います）。"); el("gate-name").focus(); return; }
           if (!code || code.length < 4) { showGateError("合言葉は4文字以上にしてください（短いほど推測されやすいので、8文字以上で数字や言葉と組み合わせるのがおすすめです）。"); el("gate-code-new").focus(); return; }
-          if (code !== code2) { showGateError("確認用の合言葉が一致しません。同じ合言葉をもう一度入れてください。"); el("gate-code-new2").focus(); return; }
+          if (code !== code2) {
+            updateGateCodeMatch(true);
+            showGateError("合言葉が一致しませんでした。1回目と2回目に、同じ合言葉を入れてください（登録はまだできていません）。");
+            el("gate-code-new2").focus();
+            try { el("gate-code-new2").scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e2) { /* noop */ }
+            return;
+          }
           var recQ = el("gate-recovery-q").value;
           var recA = el("gate-recovery-a").value;
           var recErr = validateRecoveryInput(recQ, recA, false);
@@ -7416,6 +7861,9 @@
       // 連携版の起動：まず空の図を描き、合言葉ゲート経由でデータを開く。
       // この端末に合言葉が覚えられていれば自動で開き（サーバー照合つき）、
       // 無ければ初回画面（はじめて使う／つづきから）を出す
+      // バージョン表示は APP_VERSION から入れる（HTML側の静的表示と
+      // ずれて古い版に見えるのを防ぐ。v2.67.0で実際にずれた）
+      try { el("ver-badge").textContent = "組織図アプリ（連携版） v" + APP_VERSION; } catch (e) { /* 表示できなくても起動は続ける */ }
       render();
       fitZoom();
       renderUndoBtn();
@@ -7449,7 +7897,13 @@
       window.addEventListener("pagehide", function () { if (syncHash && syncReady) { saveState(); flushSyncPush(); } });
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "hidden") { if (syncHash && syncReady) { saveState(); flushSyncPush(); } }
+        else if (syncHash && syncReady && (syncDirty || recoveryPushPending)) scheduleSyncPush(300); // 未送信があればまず再送する
         else syncCheckRemote(false); // 戻ってきたら他の端末の変更を取り込む
+      });
+      window.addEventListener("pageshow", function () {
+        if (!syncHash || !syncReady) return;
+        if (syncDirty || recoveryPushPending) scheduleSyncPush(300);
+        else syncCheckRemote(false);
       });
       var resizeTimer = null;
       window.addEventListener("resize", function () {

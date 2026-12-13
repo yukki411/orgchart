@@ -120,6 +120,12 @@
       .stats .count { font-size: 15px; }
       .stats .count b { font-size: 20px; font-weight: 800; }
       .stats .sub { font-size: 13px; color: var(--dim); display: inline-flex; align-items: center; gap: 5px; }
+      /* 合計と1:3ポイントは必ず同じ行に並べて出す（v2.75.0）。
+         別々の要素にすると折り返しで片方だけ見落とされやすいため、
+         1行まるごとを1つの要素にして太字で目立たせる */
+      .stats .points-line { flex-basis: 100%; font-size: 15px; font-weight: 700; color: var(--text); }
+      .stats .points-line b { font-size: 17px; font-weight: 800; }
+      .stats .points-line .ratio-break { font-size: 12.5px; font-weight: 600; color: var(--dim); }
       .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
       .team-nums b.left { color: var(--left); }
       .team-nums b.right { color: var(--right); }
@@ -340,6 +346,8 @@
       .filter-slot-row { display: grid; grid-template-columns: minmax(86px, auto) 1fr 1fr; align-items: center; gap: 6px; }
       .filter-slot-row .fs-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; white-space: nowrap; }
       .filter-slot-row .fb-btn { width: 100%; }
+      .filter-pk-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+      .filter-pk-row .fb-btn { width: 100%; }
       .filter-panel-foot { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
       .filter-panel .fb-status { flex: 1 1 180px; font-size: 12px; font-weight: 700; color: var(--dim); line-height: 1.55; }
       .filter-panel .fb-close {
@@ -403,20 +411,26 @@
       #edges { position: absolute; left: 0; top: 0; pointer-events: none; }
       .guide-line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--border); }
 
+      /* ノード（v2.75.0）：名前・情報・肩書きの文字と顔写真・アイコンを
+         大きくし、代わりに列幅・行間・余白を詰める。肩書きバッジと
+         段数は同じ行に並べ、名前が空欄のPS・KSは名前欄の場所を取らない。
+         PS・KS（サブ）は小さめにして段数を稼ぐ */
       .node {
-        position: absolute; width: 168px; display: flex; flex-direction: column; align-items: center;
+        position: absolute; width: 150px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
         padding: 0; background: none;
       }
       .node .photo-box, .print-node .photo-box {
-        position: relative; display: inline-block;
+        position: relative; display: flex; justify-content: center; flex-basis: 100%;
       }
       .node .face {
-        display: flex; width: 64px; height: 64px; align-items: center; justify-content: center;
+        display: flex; width: 74px; height: 74px; align-items: center; justify-content: center;
         overflow: hidden; border-radius: 8px; border: 3px solid var(--line);
         background: var(--surface); color: var(--text);
-        font-size: 25px; font-weight: 800;
+        font-size: 30px; font-weight: 800;
       }
-      .node .face.has-photo { width: 84px; height: 84px; font-size: 29px; border-width: 4px; }
+      .node .face.has-photo { width: 94px; height: 94px; font-size: 32px; border-width: 4px; }
+      .node .face.sub-pos { width: 46px; height: 46px; font-size: 19px; border-width: 2.5px; }
+      .node .face.sub-pos.has-photo { width: 54px; height: 54px; font-size: 20px; border-width: 3px; }
       .node .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
       /* ラインの色は線（接続ライン）だけに付ける。ライン上の人の
          ◯枠・三角・アイコンの塗りつぶし・頭文字はライン色にしない
@@ -567,29 +581,31 @@
       }
       .face-in img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .node .name {
-        margin-top: 5px; width: 100%; min-height: 1.25em; text-align: center;
-        font-size: 16px; font-weight: 800; line-height: 1.25;
+        margin-top: 2px; width: 100%; text-align: center;
+        font-size: 18.5px; font-weight: 800; line-height: 1.15;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
-      .node .badges { margin-top: 3px; display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; align-items: center; gap: 4px; }
-      .node .depth, .print-node .depth { margin-top: 2px; font-size: 11.5px; line-height: 1.35; font-weight: 700; color: var(--dim); }
-      .print-node .depth { font-size: 12px; color: #6f6f68; }
+      .node .name:empty, .print-node .name:empty { display: none; }
+      .node .badges { margin-top: 1px; display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; align-items: center; gap: 4px; }
+      .node .depth, .print-node .depth { margin-top: 1px; margin-left: 0; font-size: 12.5px; line-height: 1.2; font-weight: 700; color: var(--dim); white-space: nowrap; }
+      .node .badges + .depth, .print-node .badges + .depth { margin-left: 5px; }
+      .print-node .depth { font-size: 13.5px; color: #6f6f68; }
       /* メモはノードの名前の下に表示する。レイアウト側（行の高さ・列の幅）で
          メモ分のスペースを確保し、長いメモは小さめの文字で折り返して
          最大3行に収める。背景を付けて線の上でも読めるようにする */
       .node .node-memo, .print-node .node-memo {
-        margin-top: 4px; width: 100%; max-width: 164px; padding: 3px 7px; text-align: center;
-        font-size: 11.5px; line-height: 1.45; white-space: normal; word-break: break-word;
+        margin-top: 2px; width: 100%; max-width: 148px; padding: 2px 6px; text-align: center;
+        font-size: 13px; line-height: 1.3; white-space: normal; word-break: break-word;
         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
         border-radius: 7px;
       }
       .node .node-memo { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
       .print-node .node-memo { color: #555550; background: #fff; border: 1px solid #d8d5cc; box-shadow: 0 0 0 2px #fff; position: relative; }
       .badge {
-        border-radius: 999px; padding: 2px 8px; font-size: 11.5px; line-height: 1.35; font-weight: 800; color: #fff;
+        border-radius: 999px; padding: 1px 8px; font-size: 13.5px; line-height: 1.25; font-weight: 800; color: #fff;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
-      .badge.title { background: var(--navy); max-width: 84px; }
+      .badge.title { background: var(--navy); max-width: 96px; }
       .badge.left { background: var(--left); }
       .badge.right { background: var(--right); }
       .badge.left.inherited { background: #dbeafe; color: #1d4ed8; box-shadow: inset 0 0 0 1px #93c5fd; }
@@ -968,17 +984,20 @@
       .print-body h1 { font-size: 20px; line-height: 1.3; margin: 0; }
       .print-body .print-meta { margin-top: 3px; font-size: 13px; line-height: 1.4; color: #6f6f68; }
       #print-chart { position: relative; margin-top: 8px; }
-      .print-node { position: absolute; width: 172px; display: flex; flex-direction: column; align-items: center; }
+      .print-node { position: absolute; width: 154px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
       /* 印刷・PDFでは顔写真（ノード）を画面表示よりさらに大きくする
-         （写真なし86px／写真あり110px。画面は64px／84px）。
+         （写真なし96px／写真あり122px。画面は74px／94px。PS・KSは
+         小さめの56px／64px。v2.75.0）。
          列幅・世代間隔・用紙余白を詰めることで、A4 1枚への自動縮小後も
          実寸が大きくなるようにしている（layoutForest / printPageGeom） */
       .print-node .face {
-        display: flex; width: 86px; height: 86px; align-items: center; justify-content: center;
+        display: flex; width: 96px; height: 96px; align-items: center; justify-content: center;
         overflow: hidden; border-radius: 8px; border: 3.5px solid #c8c8c0; background: #fff;
-        font-size: 32px; font-weight: 800; color: #1c1c1a;
+        font-size: 36px; font-weight: 800; color: #1c1c1a;
       }
-      .print-node .face.has-photo { width: 110px; height: 110px; font-size: 38px; border-width: 4.5px; }
+      .print-node .face.has-photo { width: 122px; height: 122px; font-size: 40px; border-width: 4.5px; }
+      .print-node .face.sub-pos { width: 56px; height: 56px; font-size: 22px; border-width: 3px; }
+      .print-node .face.sub-pos.has-photo { width: 64px; height: 64px; font-size: 24px; border-width: 3.5px; }
       .print-node .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .print-node .face.shape-tri { border: none; border-radius: 0; background: #c8c8c0; }
       .print-node .face-in { background: #fff; }
@@ -990,18 +1009,18 @@
       .lb-face.expired {
         border-radius: 50%; background: #6b7280; color: #fff; border-color: #6b7280;
       }
-      .print-node .name { margin-top: 5px; width: 100%; min-height: 1.25em; text-align: center; font-size: 18px; line-height: 1.25; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .print-node .name { margin-top: 2px; width: 100%; text-align: center; font-size: 21px; line-height: 1.15; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       /* 名前未入力のPS／KSは図形の中に2文字で出すため少し小さくし、
          三角では幅のある下寄りに置く（v2.66.0。名前欄は空欄） */
-      .node .face.face-type-mark { font-size: 21px; }
-      .print-node .face.face-type-mark { font-size: 27px; }
+      .node .face.face-type-mark { font-size: 17px; }
+      .print-node .face.face-type-mark { font-size: 20px; }
       .panel-photo .face.face-type-mark, .panel-photo-static .face.face-type-mark { font-size: 25px; }
       .lb-face.face-type-mark { font-size: 64px; }
       .shape-tri.face-type-mark .face-in { padding-top: 22%; }
-      .print-node .badges { margin-top: 3px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-      .print-node .badge { font-size: 12.5px; padding: 2px 9px; }
-      .print-node .badge.title { max-width: 92px; }
-      .print-node .node-memo { font-size: 12px; line-height: 1.45; max-width: 168px; }
+      .print-node .badges { margin-top: 1px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+      .print-node .badge { font-size: 15px; padding: 1px 9px; }
+      .print-node .badge.title { max-width: 96px; }
+      .print-node .node-memo { font-size: 14px; line-height: 1.3; max-width: 150px; }
       /* 詳細（基準・集計）は図と同じ1ページ目に入れるため、余白と行間を詰める。
          印刷時の図の縮小率はこの詳細の高さ分を差し引いて決める
          （fitPrintScaler）。凡例（ライン・会員種別・肩書きカラー）は
@@ -1370,6 +1389,10 @@
             </div>
             <p class="fb-note">メインの人からみた左／右のラインを、第1〜第3まで複数選べます。選んだラインの経路上の人だけが表示されます（ラインの先端はメインの人ごとに「ライン設定」で決められます）。</p>
           </div>
+          <div class="filter-pk-row" role="group" aria-label="会員種別で絞る">
+            <button type="button" class="fb-btn" id="filter-pk-only" aria-pressed="false">P・Kのみ表示（PS・KS・失効を隠す）</button>
+            <p class="fb-note">肩書き・ラインの絞り込みと組み合わせられます。隠した人の配下のP・Kの人は表示され続け、線は見えている一番近い上の人につながります。集計は全体のままです。</p>
+          </div>
           <div class="filter-panel-foot">
             <span class="fb-status" id="filter-status" aria-live="polite"></span>
             <button type="button" class="fb-btn" id="filter-clear-all">全員に戻す</button>
@@ -1381,7 +1404,7 @@
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.74.0</span>
+          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.75.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
         <nav class="path-nav" id="path-nav" aria-label="絞り込みの解除" style="display:none"></nav>
@@ -1431,8 +1454,7 @@
               <span class="count"><b id="stat-total">0</b> 人</span>
               <span class="sub"><span class="dot"></span>メインライン <span id="stat-main">0</span>人</span>
               <span class="sub team-nums" id="stat-teams" style="display:none"><b class="left">左</b>&nbsp;<span id="stat-left">0人・0pt</span> ・ <b class="right">右</b>&nbsp;<span id="stat-right">0人・0pt</span> <span class="team-diff" id="stat-diff"></span></span>
-              <span class="sub" id="stat-points" style="display:none">合計 <b id="stat-pt">0</b>pt</span>
-              <span class="sub" id="stat-ratio13" style="display:none">1:3ポイント <b id="stat-ratio13-pt">0</b>pt</span>
+              <span class="sub points-line" id="stat-points">合計 <b id="stat-pt">0</b>pt ・ 1:3ポイント <b id="stat-ratio13-pt">0</b>pt <span class="ratio-break" id="stat-ratio13-break"></span></span>
             </div>
             <p class="menu-note" id="stats-hidden-note" style="display:none">このシートでは集計を表示しない設定になっています。「シート管理」で「表示する」に変えられます。</p>
           </div>
@@ -1596,12 +1618,13 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.74.0";
+      var APP_VERSION = "2.75.0";
       var APP_UPDATED = "2026-12-14";
       var APP_UPDATED_LABEL = "2026年12月14日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.75.0", date: "2026年12月14日", note: "集計の「1:3ポイント」が見当たらない問題を修正しました。画面の集計では、合計ポイントと1:3ポイントを必ず同じ行に並べて、内訳（少ない方＋多い方のうち少ない方の3倍まで）付きで表示します（例：左11.5pt・右2.5ptなら「合計 14pt ・ 1:3ポイント 10pt（2.5＋7.5）」、左1pt・右3.5ptなら「合計 4.5pt ・ 1:3ポイント 4pt（1＋3）」）。印刷・PDFの詳細でも合計と1:3ポイントを内訳付きで必ず表示し、手入力集計でも同じ式で算出します。あわせて、画面・印刷・PDFで名前・情報（メモ）・肩書き（タイトル）の文字と顔写真・アイコンを大きくしました。PS・KSは小さめに表示し、名前が空欄のPS・KSは名前欄の場所も取らないようにして、列幅・行間・余白を詰め、肩書きと段数は同じ行に並べることで、1画面・A4 1ページに表示できる段数を増やしています。あわせて、表示フィルタに「P・Kのみ表示」を追加しました。PS・KS（と失効）を隠して人に見せやすくでき、肩書き・ラインの絞り込みと組み合わせられます。隠した人の配下のP・Kの人は表示され続け、線は見えている一番近い上の人につながります。集計は今までどおり全体のデータで計算し、印刷・PDFにも反映されます（選択は端末に記憶します）。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません" },
         { version: "2.74.0", date: "2026年12月14日", note: "集計に「1:3ポイント」を追加しました。合計ポイントとは別に、左右のうち少ない方を基準（1）として、多い方は少ない方の3倍までを数えます（1:3ポイント＝少ない方＋少ない方×3と多い方のうち小さい方。例：左10pt・右40ptなら10＋30＝40pt、左10pt・右25ptなら10＋25＝35pt）。画面の集計と印刷・PDFの詳細に、左・右・合計と並べて表示し、手入力集計のときも入力された左・右ポイントから同じ式で算出します。あわせて、PS・KSの人は段数を表示しないようにしました（紹介しているわけではないため。自動段数でも手入力の段数でも、PS・KSの間は画面・印刷・PDFとも表示しません）。入力済みの段数の値は消さずに保持するので、種別をP・Kに戻すと段数表示も戻ります。配下の人の段数計算（紹介者のつながり）は今までどおりで、既存データ・写真・保存キー・サーバー側の形式は一切変えていません" },
         { version: "2.73.0", date: "2026年12月13日", note: "ホーム画面に追加したショートカットが古い版のまま更新されない問題を改善しました。原因は、ホーム画面から開く画面には再読み込みの操作が無く、ブラウザのキャッシュにある古いページがそのまま表示され続けていたことです。この版からは、起動時と画面に戻ってきたときにアプリ自身が新しい版が出ていないか確認し、新しい版があれば画面上部に「新しい版があります」と表示します。「今すぐ更新する」を押すと、未送信の変更を保存してから新しい版を読み直します（組織図のデータ・写真・合言葉はそのまま残ります。更新は勝手には行わず、押したときだけ読み直します）。「あとで」で閉じた場合は、次に開いたときにまたお知らせします。「使い方・引き継ぎ・共有」の「ホーム画面に追加する」から「最新版を確認する」でもいつでも確認できます。なお、この仕組みはこの版（v2.73.0）から効くため、それより古い版のままの端末は、一度ブラウザ（Chrome／Safari）で開き直して再読み込みするか、ホーム画面のアイコンを削除して追加し直すとこの版になり、以後は自動でお知らせが出るようになります（既存データ・写真・保存キー・サーバー側の形式は一切変えていません）" },
         { version: "2.72.0", date: "2026年12月13日", note: "段数の自動計算を「付ける位置」ではなく「紹介者」のつながりで数えるようにしました。紹介者を入れた人は、その紹介者からみて1段先（紹介者の段数＋1）になり、直紹介が先端の下に積み上がっていても、付ける位置が一つ下だからといって段数は増えません（人脈の移行での段数に合わせます）。メインの人の次の人が1段目という基準はそのままで、メイン未選択のときはトップの次の人が1段目です。段数を任意入力した場合は、その数字をメインの人から数えるものとして自動計算より最優先し、その人の直紹介も入力した段数＋1で数えます（メインの人に手入力があるときの換算は従来どおり）。紹介者が未設定の人だけ、従来どおり付ける位置から仮に数えます。あわせて、表示フィルタをタブ式にしました。「肩書き」タブ（全員／One以上／GM以上／PM以上／ECM以上）と「ライン」タブで、メインの人からみた左のライン・右のライン、第1〜第3ライン×左右を複数選んで組み合わせられます（「メインラインのみ」「左のラインのみ」「右のラインのみ」の近道ボタンもあります）。さらに、第1〜第3ライン（左・右の先端）をメインの人ごとに決めて覚えられるようにしました。メインの人を変更すると、その人用に設定したラインが表示されます（専用設定がまだ無いメインの人は、従来のライン設定を表示し、そこで変更するとそのメインの人専用として覚えます。他のメインの人の設定は変わりません）。既存の皆さんのデータ・写真・保存キーは変わらず、サーバー・ファイル形式は後方互換です（古いファイルも従来どおり読み込め、開いただけでサーバーへ上書き送信されることもありません）" },
@@ -2440,10 +2463,24 @@
           return '<span class="title-chip"><span class="ring" style="' + ringStyle + '"></span>' + esc(t) + "</span>";
         }).join("");
       }
-      // 顔の大きさ：写真があるメンバーは一回り大きく表示する（写真なし64px／写真あり84px）
-      function faceSize(m) { return m && m.photo && m.member_type !== "失効" ? 84 : 64; }
-      // 印刷・PDF専用の顔の大きさ：画面表示よりさらに大きくする（写真なし86px／写真あり110px）
-      function printFaceSize(m) { return m && m.photo && m.member_type !== "失効" ? 110 : 86; }
+      // 顔の大きさ（v2.75.0）：写真があるメンバーは一回り大きく表示する
+      // （写真なし74px／写真あり94px）。PS・KS（サブ）は小さめ
+      // （46px／54px）にして、1画面・1ページの段数を稼ぐ。
+      // CSS側（.node .face / .face.sub-pos）と必ず同じ値にすること
+      function isSubPosType(m) { return !!m && (m.member_type === "PS" || m.member_type === "KS"); }
+      function faceSize(m) {
+        var hasPhoto = !!(m && m.photo && m.member_type !== "失効");
+        if (isSubPosType(m)) return hasPhoto ? 54 : 46;
+        return hasPhoto ? 94 : 74;
+      }
+      // 印刷・PDF専用の顔の大きさ：画面表示よりさらに大きくする
+      // （写真なし96px／写真あり122px、PS・KSは56px／64px）。
+      // CSS側（.print-node .face）と必ず同じ値にすること
+      function printFaceSize(m) {
+        var hasPhoto = !!(m && m.photo && m.member_type !== "失効");
+        if (isSubPosType(m)) return hasPhoto ? 64 : 56;
+        return hasPhoto ? 122 : 96;
+      }
 
       // 実効チーム：本人に直接指定がなくても、上位から継承して判定する
       function effectiveTeamInfo(members, id) {
@@ -2602,7 +2639,7 @@
       // なく、メインの人（基準の人）から見た図の左右の枝で判定する
       // （sidesFromMain を参照）
       function baselineStats(members, base) {
-        var s = { count: 0, mainCount: 0, left: { count: 0, points: 0 }, right: { count: 0, points: 0 }, totalPoints: 0, ratio13Points: 0, isManual: false, manualLeft: 0, manualRight: 0 };
+        var s = { count: 0, mainCount: 0, left: { count: 0, points: 0 }, right: { count: 0, points: 0 }, totalPoints: 0, ratio13Points: 0, ratio13Base: 0, ratio13Capped: 0, isManual: false, manualLeft: 0, manualRight: 0 };
         if (!base) return s;
         var desc = descendantIds(members, base.id);
         var sides = sidesFromMain(members, base);
@@ -2636,6 +2673,8 @@
         // 1:3ポイントは、自動計算でも手入力でも、集計に使う左・右
         // ポイントから同じ式で算出する（合計ポイントとは別）
         s.ratio13Points = ratio13Points(s.left.points, s.right.points);
+        s.ratio13Base = Math.min(s.left.points, s.right.points);
+        s.ratio13Capped = Math.min(Math.max(s.left.points, s.right.points), s.ratio13Base * 3);
         return s;
       }
       // 段数：紹介者のつながりで自動計算する（v2.72.0）。
@@ -2894,7 +2933,7 @@
           if (tkey === "PM") titleCls = " title-pm";
           style = shape === "tri" ? ' style="background:' + ts.fill + '"' : ' style="border-color:' + ts.frame + '"';
         }
-        return '<span class="face shape-' + shape + titleCls + faceMarkClass(m) + (m.photo ? " has-photo" : "") + '"' + style + ">" + content + "</span>";
+        return '<span class="face shape-' + shape + titleCls + faceMarkClass(m) + (isSubPosType(m) ? " sub-pos" : "") + (m.photo ? " has-photo" : "") + '"' + style + ">" + content + "</span>";
       }
 
       // ================= 元に戻す（Undo） =================
@@ -3012,6 +3051,10 @@
       var filterTitle = "all";
       var filterLines = [];
       var filterTab = "title";
+      // 「P・Kのみ表示」（v2.75.0）：PS・KS・失効を隠す。肩書き・ラインと
+      // 組み合わせ可能で、隠した人の配下のP・Kは表示され続ける
+      // （filteredForest の繋ぎ替え）。集計は全体のまま
+      var filterPkOnly = false;
       function legacyViewFilterValue() {
         var sorted = filterLines.slice().sort().join(",");
         if (filterTitle === "all" && sorted === "1L,1R") return "main";
@@ -3037,6 +3080,9 @@
                 filterLines = LINE_SLOTS.filter(function (slot) { return p.filterLines.indexOf(slot) !== -1; });
               }
               if (p.filterTab === "title" || p.filterTab === "line") filterTab = p.filterTab;
+              if (typeof p.filterPkOnly === "boolean") filterPkOnly = p.filterPkOnly;
+            } else if (typeof p.filterPkOnly === "boolean") {
+              filterPkOnly = p.filterPkOnly;
             } else if (["all", "One", "GM", "PM", "ECM", "main"].indexOf(p.viewFilter) >= 0) {
               // 旧版の1つ選択フィルタを引き継ぐ
               if (p.viewFilter === "main") { filterTitle = "all"; filterLines = ["1L", "1R"]; filterTab = "line"; }
@@ -3047,7 +3093,7 @@
       })();
       function savePanelState() {
         try {
-          var out = { legend: panelOpen.legend, type: panelOpen.type, title: panelOpen.title, lines: panelOpen.lines, headStats: headOpen.stats, headReserve: headOpen.file, lastCount: lastDataInfo.count, lastAt: lastDataInfo.at, printOrient: printOrientation, theme: themeMode, viewFilter: legacyViewFilterValue(), filterTitle: filterTitle, filterLines: filterLines.slice(), filterTab: filterTab };
+          var out = { legend: panelOpen.legend, type: panelOpen.type, title: panelOpen.title, lines: panelOpen.lines, headStats: headOpen.stats, headReserve: headOpen.file, lastCount: lastDataInfo.count, lastAt: lastDataInfo.at, printOrient: printOrientation, theme: themeMode, viewFilter: legacyViewFilterValue(), filterTitle: filterTitle, filterLines: filterLines.slice(), filterTab: filterTab, filterPkOnly: filterPkOnly };
           localStorage.setItem(UI_KEY, JSON.stringify(out));
         } catch (e) { /* 保存できなくても開閉自体はその場で効く */ }
       }
@@ -3191,7 +3237,7 @@
       // （layoutForest が子のライン所属で色を決めるため自動でそうなる）
       var TITLE_RANK = { "One": 1, "GM": 2, "PM": 3, "ECM": 4, "DCM": 5, "PDCM": 6 };
       var FILTER_TITLE_LABELS = { "all": "全員", "One": "One以上", "GM": "GM以上", "PM": "PM以上", "ECM": "ECM以上" };
-      function isFilterActive() { return filterTitle !== "all" || filterLines.length > 0; }
+      function isFilterActive() { return filterTitle !== "all" || filterLines.length > 0 || filterPkOnly; }
       function filterLinesLabel() {
         if (!filterLines.length) return "";
         var sorted = LINE_SLOTS.filter(function (slot) { return filterLines.indexOf(slot) !== -1; });
@@ -3206,6 +3252,7 @@
         if (filterTitle !== "all") parts.push(FILTER_TITLE_LABELS[filterTitle] || filterTitle);
         var lineLabel = filterLinesLabel();
         if (lineLabel) parts.push(lineLabel);
+        if (filterPkOnly) parts.push("P・Kのみ");
         return parts.length ? parts.join("＋") : "全員";
       }
       function filteredForest(members, sh) {
@@ -3221,6 +3268,10 @@
         var minRank = TITLE_RANK[filterTitle] || 0;
         var byIdMap = new Map(members.map(function (m) { return [m.id, m]; }));
         function visible(m) {
+          if (filterPkOnly) {
+            var mt = memberTypeOf(m);
+            if (mt !== "P" && mt !== "K") return false;
+          }
           if (filterTitle !== "all") {
             if (isExpired(m)) return false;
             var rank = TITLE_RANK[normTitle(m.title)];
@@ -3262,16 +3313,18 @@
       // 縦間隔は世代ごとに、その世代で一番背の高いノードの下端と次の
       // 世代の顔の上端が重ならない最小限＋接続ラインの通り道分だけ取る
       // （メモや肩書きが無い世代は間隔が詰まり、ある世代は自動で広がる）
-      var COL_W = 172, DIAG_OFFSET = 30; // 子が1人だけのとき、左／右チームに応じて親からずらす量
-      var PRINT_COL_W = 176, PRINT_DIAG_OFFSET = 12;
+      var COL_W = 154, DIAG_OFFSET = 22; // 子が1人だけのとき、左／右チームに応じて親からずらす量
+      var PRINT_COL_W = 158, PRINT_DIAG_OFFSET = 10;
       // メモの表示行数の見積もり（全角=1文字分、半角=0.55文字分として数え、
-      // 1行12文字分・最大3行。実際より多めに見積もって重なりを防ぐ）
-      function memoLineEstimate(memo) {
+      // 画面は1行10.5文字分・印刷は10文字分・最大3行。文字を大きくし
+      // 列幅を詰めた分（v2.75.0）、実際より多めに見積もって重なりを防ぐ）
+      function memoLineEstimate(memo, printMode) {
+        var perLine = printMode ? 10 : 10.5;
         var total = 0;
         String(memo == null ? "" : memo).split("\n").forEach(function (seg) {
           var w = 0;
           Array.from(seg).forEach(function (ch) { w += ch.charCodeAt(0) < 0x1100 ? 0.55 : 1; });
-          total += Math.max(1, Math.ceil(w / 12));
+          total += Math.max(1, Math.ceil(w / perLine));
         });
         return Math.min(3, Math.max(1, total));
       }
@@ -3279,15 +3332,17 @@
       // CSS側の実寸（名前・バッジ・段数・メモの文字サイズと余白）に合わせる
       function nodeBelowExtent(m, printMode, depths, showDepth) {
         var half = (printMode ? printFaceSize(m) : faceSize(m)) / 2;
-        var h = half + 5 + (printMode ? 18 : 16) * 1.25; // 名前
-        if (m.title || (typeof mainId !== "undefined" && mainId != null && m.id === mainId)) {
-          h += 3 + (printMode ? 12.5 : 11.5) * 1.35 + 4; // 肩書き（／メイン）バッジ
-        }
-        if (showDepth && depths && typeof depths.get(m.id) === "number") {
-          h += 2 + (printMode ? 12 : 11.5) * 1.35; // 段数
-        }
+        var h = half;
+        // 名前（名前が空欄のPS・KS・失効は名前欄自体が出ないので場所を取らない）
+        if (chartNameOf(m)) h += 2 + (printMode ? 21 : 18.5) * 1.15;
+        // 肩書き（／メイン）バッジと段数は同じ行に並ぶので、高い方だけ数える
+        var badgeH = (m.title || (typeof mainId !== "undefined" && mainId != null && m.id === mainId))
+          ? 1 + (printMode ? 15 : 13.5) * 1.25 + 2 : 0;
+        var depthH = (showDepth && depths && typeof depths.get(m.id) === "number")
+          ? 1 + (printMode ? 13.5 : 12.5) * 1.2 : 0;
+        h += Math.max(badgeH, depthH);
         if (m.memo) {
-          h += 4 + memoLineEstimate(m.memo) * (printMode ? 12 : 11.5) * 1.45 + 8; // メモ（最大3行）
+          h += 2 + memoLineEstimate(m.memo, printMode) * (printMode ? 14 : 13) * 1.3 + 6; // メモ（最大3行）
         }
         return h;
       }
@@ -3358,16 +3413,16 @@
         var rootInfos = forest.map(function (r) { return measure(r, 0); });
         // 世代ごとの中心YとガイドラインYを決める。上下の余白も最小限にし、
         // 図全体の高さに無駄な空白を残さない（印刷時の縮小率を下げるため）
-        if (depthHalf[0] == null) depthHalf[0] = (printMode ? 110 : 84) / 2;
+        if (depthHalf[0] == null) depthHalf[0] = (printMode ? 122 : 94) / 2;
         if (depthBelow[0] == null) depthBelow[0] = depthHalf[0];
-        var gap = printMode ? 18 : 20;
-        var minSpacing = printMode ? 160 : 152;
+        var gap = 8;
+        var minSpacing = printMode ? 112 : 104;
         var depthYs = [], guideYs = [];
         for (var d = 0; d <= maxRelDepth; d++) {
           depthYs[d] = d === 0
-            ? depthHalf[0] + (printMode ? 8 : 14)
+            ? depthHalf[0] + (printMode ? 6 : 10)
             : depthYs[d - 1] + Math.max(minSpacing, depthBelow[d - 1] + gap + depthHalf[d]);
-          guideYs[d] = Math.max(2, depthYs[d] - depthHalf[d] - (printMode ? 8 : 10));
+          guideYs[d] = Math.max(2, depthYs[d] - depthHalf[d] - 6);
         }
         function assign(info, left) {
           var self = { member: info.node.member, x: left + info.rootOffset, y: depthYs[info.relDepth], relDepth: info.relDepth, faceHalf: faceSizeFn(info.node.member) / 2 };
@@ -3386,7 +3441,7 @@
         return {
           nodes: nodes, edges: edges,
           width: Math.max(totalWidth, colW),
-          height: depthYs[maxRelDepth] + depthBelow[maxRelDepth] + (printMode ? 10 : 16),
+          height: depthYs[maxRelDepth] + depthBelow[maxRelDepth] + (printMode ? 8 : 12),
           maxRelDepth: maxRelDepth,
           depthYs: depthYs, guideYs: guideYs, printMode: !!printMode
         };
@@ -3409,7 +3464,7 @@
         // 肩書き色になる（faceHTML のインライン指定）
         var cls = (opts.print ? "print-node" : "node") + (!opts.print && m.id === selectedId ? " selected" : "");
         var fh = n.faceHalf || (opts.print ? printFaceSize(m) : faceSize(m)) / 2;
-        var halfNodeW = opts.print ? 86 : 84;
+        var halfNodeW = opts.print ? 77 : 75;
         var style = "left:" + (n.x + (opts.xOffset || 0) - halfNodeW) + "px;top:" + (n.y - fh) + "px;";
         var face = faceHTML(m, "");
         var memList = sheet().members;
@@ -3540,13 +3595,13 @@
           el("stat-left").textContent = lc + "人・" + fmtPt(bs.left.points) + "pt";
           el("stat-right").textContent = rc + "人・" + fmtPt(bs.right.points) + "pt";
         }
-        var showPts = showStats && (bs.isManual ? !!base : bs.count > 0);
+        // 合計と1:3ポイントは同じ行の1要素で、集計を表示する設定で
+        // 基準の人がいれば配下が0人でも必ず出す（v2.75.0）
+        var showPts = showStats && !!base;
         el("stat-points").style.display = showPts ? "" : "none";
-        el("stat-ratio13").style.display = showPts ? "" : "none";
-        if (showPts) {
-          el("stat-pt").textContent = fmtPt(bs.totalPoints);
-          el("stat-ratio13-pt").textContent = fmtPt(bs.ratio13Points);
-        }
+        el("stat-pt").textContent = fmtPt(bs.totalPoints);
+        el("stat-ratio13-pt").textContent = fmtPt(bs.ratio13Points);
+        el("stat-ratio13-break").textContent = "（" + fmtPt(bs.ratio13Base) + "＋" + fmtPt(bs.ratio13Capped) + "）";
         el("stat-diff").textContent = base ? (bs.isManual ? "・ 差 " + fmtPt(Math.abs(bs.left.points - bs.right.points)) + "pt" : "・ 差 " + Math.abs(lc - rc) + "人・" + fmtPt(Math.abs(bs.left.points - bs.right.points)) + "pt") : "";
         el("zoom-ctl").style.display = members.length > 0 ? "" : "none";
         renderSheetBar();
@@ -3592,8 +3647,10 @@
             el("zoom-ctl").style.display = "none";
             var fLabel = filterLabelOf();
             var fMsg = filterLines.length
-              ? "選んだライン（" + esc(filterLinesLabel()) + "）がまだ設定されていないか、経路上の人に肩書きの条件に合う人がいません。「ライン設定」でいまのメインの人のライン先端を設定するか、フィルタの組み合わせを変えてください。"
-              : "「" + esc(fLabel) + "」に当てはまる人がまだいません。肩書きが付いた人が増えると、ここに表示されます。";
+              ? "選んだライン（" + esc(filterLinesLabel()) + "）がまだ設定されていないか、経路上の人に条件に合う人がいません。「ライン設定」でいまのメインの人のライン先端を設定するか、フィルタの組み合わせを変えてください。"
+              : filterPkOnly && filterTitle === "all"
+                ? "P・Kの人がまだいません。「P・Kのみ表示」を外すと、PS・KS・失効の人も表示されます。"
+                : "「" + esc(fLabel) + "」に当てはまる人がまだいません。条件に合う人が増えると、ここに表示されます。";
             scroll.innerHTML =
               '<div class="empty-state"><h2>表示フィルタ「' + esc(fLabel) + '」では、表示できる人がいません</h2>' +
               "<p>" + fMsg + "<br/>集計はフィルタに関係なく全体で計算されています。</p>" +
@@ -4094,6 +4151,11 @@
           btn.classList.toggle("active", on);
           btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
+        var pkBtn = el("filter-pk-only");
+        if (pkBtn) {
+          pkBtn.classList.toggle("active", filterPkOnly);
+          pkBtn.setAttribute("aria-pressed", filterPkOnly ? "true" : "false");
+        }
         var fc = el("filter-current");
         if (fc) fc.textContent = "表示フィルタ：" + filterLabelOf();
         var ft = el("filter-toggle");
@@ -4138,6 +4200,11 @@
       function clearViewFilter() {
         filterTitle = "all";
         filterLines = [];
+        filterPkOnly = false;
+        applyFilterChange();
+      }
+      function toggleFilterPkOnly() {
+        filterPkOnly = !filterPkOnly;
         applyFilterChange();
       }
       // フィルタは折りたたみ式：常時は現在の選択だけ小さく出し、
@@ -4170,6 +4237,7 @@
         btn.addEventListener("click", function () { setFilterPreset(btn.getAttribute("data-filter-preset")); });
       });
       el("filter-clear-all").addEventListener("click", clearViewFilter);
+      el("filter-pk-only").addEventListener("click", toggleFilterPkOnly);
       el("filter-close").addEventListener("click", function () { setFilterPanelOpen(false); });
 
       // ================= 全画面（図だけ）モード =================
@@ -6418,7 +6486,7 @@
         "<li>はじめて使う方は、合言葉を続けて2回入力して登録すると、そのまま「最初のポジション（トップの人）」の入力画面が開きます（作り方が分からないときは、登録画面の案内と「質問で合言葉を作る」を使ってください）。まだ誰もいないときは「最初の1人を追加する」でもトップの人を登録できます。人の追加は、場所を間違えないよう、人をタップしたときの「この人の下に追加」「この人の上に人を追加」から行います（写真・情報の編集も人をタップして行います）。<b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b>名前など未入力でも、会員種別にかかわらず保存できます。</li>" +
         "<li><b>「紹介者」と「付ける位置（すぐ上の人）」は別々に記録できます。</b>図の並び・左／右・ライン・集計は「付ける位置」で決まり、「紹介者」は並びには影響しませんが、<b>段数は紹介者から数えます</b>。編集・追加画面で2つを分けて選べます。<b>直紹介が同じ側に複数いる場合は、紹介者はそのままにして、付ける位置をその側の先端の人の下にすると、系列が分かれず1本のラインに順番に積み上がります</b>（追加画面で先端の人を案内し、ボタン1つで先端の下に付けられます）。積み上がった順番は、その人をタップしたパネルの「直紹介の順番：1つ上へ／1つ下へ」で入れ替えられます。今までのデータは、従来の紹介者がそのまま「付ける位置」として残り、紹介者にも同じ人が入った状態で始まります（並びは変わりません）。</li>" +
         "<li>「この先だけ表示」で、その人から先だけに図を絞れます（集計の基準＝メインの人とは別の操作です。戻るときは図の上の小さな「全体に戻す」をタップします）。</li>" +
-        "<li>図の上の<b>表示フィルタ</b>（「表示フィルタ：全員」をタップして展開）はタブ式です。「肩書き」タブ（全員／One以上／GM以上／PM以上／ECM以上）と「ライン」タブ（メインの人からみた左／右のライン、第1〜第3ライン×左右の複数選択。メインラインのみ／左のラインのみ／右のラインのみの近道あり）を組み合わせて、見せる相手に合わせて表示を絞れます。集計は全体のままです。</li>" +
+        "<li>図の上の<b>表示フィルタ</b>（「表示フィルタ：全員」をタップして展開）はタブ式です。「肩書き」タブ（全員／One以上／GM以上／PM以上／ECM以上）と「ライン」タブ（メインの人からみた左／右のライン、第1〜第3ライン×左右の複数選択。メインラインのみ／左のラインのみ／右のラインのみの近道あり）を組み合わせて、見せる相手に合わせて表示を絞れます。あわせて<b>「P・Kのみ表示」</b>（PS・KS・失効を隠す）も肩書き・ラインと組み合わせられます。隠した人の配下のP・Kの人は表示され続け、線は見えている一番近い上の人につながります。印刷・PDFにも反映され、集計は全体のままです。</li>" +
         "<li>ラインは「ライン設定」で第1〜第3×左右の先端を選ぶと、トップまでの経路が自動でその色になります。<b>ラインはメインの人ごとに覚えます。</b>メインの人を変更すると、その人用に設定した第1〜第3ラインが表示されるので、人ごとに変えて説明できます（専用設定がまだ無いメインの人は従来のライン設定を表示し、そこで変更するとその人専用として覚えます）。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。人物の編集画面からも、その人をどのラインの先端にも設定できます。重なった区間は第1＞第2＞第3を優先します。</li>" +
         "<li>「メニュー」の「凡例」の「ラインの凡例」で各ラインの意味を編集できます（設定中のラインだけ表示されます。凡例は画面のメニューにだけ表示され、印刷・PDFには入りません）。</li>" +
         "<li>印刷・PDFは「メニュー」の「印刷・PDF」→<b>「PDFで保存」</b>が確実です。図と詳細（基準・集計）を合わせてA4 1ページに自動で収め、用紙の向き（横／縦）も選べます。</li>" +
@@ -6426,9 +6494,9 @@
         "<li>表示テーマは「メニュー」の「表示テーマ」でライト／ダーク／自動を切り替えられます（印刷・PDFは常に白背景です）。</li>" +
         "<li>間違えたときは「↶ 元に戻す」で直前の操作を取り消せます（最大20回）。</li>" +
         "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えません）。名前など未入力でも、どの会員種別でも保存できます（名前が空の人は、図形の中にPS＝「PS」、KS＝「KS」、失効＝「＊」と表示され、図形の下の名前欄は空欄になります。P・Kは図形の中が「？」、下は「（名前なし）」です。画面・印刷・PDF共通で、パネルや選択欄では「PS」「KS」「＊」と表示されます）。編集画面の入力順は「名前 → すぐ上の人（付ける位置）→ 紹介者 → チーム → 情報 → 会員種別」で、肩書き・ポイント・段数（手入力の上書き）・ライン先端などは「その他」を開いて入力します。</li>" +
-        "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。合計ポイントとは別に<b>「1:3ポイント」</b>も表示します。左右のうち少ない方を基準（1）として、多い方は少ない方の3倍までを数えたもので、少ない方＋（多い方と少ない方×3のうち小さい方）です（例：左10pt・右40ptなら10＋30＝40pt）。画面の集計と印刷・PDFの詳細に、左・右・合計と並べて出ます。手入力集計のときも、入力した左・右ポイントから同じ式で算出します。</li>" +
+        "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。合計ポイントとは別に<b>「1:3ポイント」</b>も表示します。左右のうち少ない方を基準（1）として、多い方は少ない方の3倍までを数えたもので、少ない方＋（多い方と少ない方×3のうち小さい方）です（例：左10pt・右40ptなら10＋30＝40pt）。画面の集計では合計と同じ行に内訳（少ない方＋多い方のうち少ない方の3倍まで）付きで出て、印刷・PDFの詳細にも合計と並べて出ます。手入力集計のときも、入力した左・右ポイントから同じ式で算出します。</li>" +
         "<li>集計方法（自動計算／手入力）はシート全体の設定で、「シート管理」で切り替えます。</li>" +
-        "<li>ノードには顔・名前・肩書き・段数・情報（最大3行）が出ます。<b>段数は紹介者のつながりから自動で表示されます</b>（メインの人の直紹介が1段目、その人の直紹介が2段目…。直紹介が先端の下に積み上がっていても、付ける位置が一つ下だからといって段数は増えず、同じ紹介者の直紹介は全員同じ段数です。メイン未選択のときはトップの直紹介が1段目で、メインの人自身・トップ自身には表示されません。画面・印刷・PDF共通）。編集画面の「その他」で段数を手入力した人は、その数字をメインの人から数えるものとして最優先します（その人の直紹介は入力値＋1段目。メインの人に手入力があるときは従来どおり換算表示。自動に戻すときは空欄にします）。紹介者が未設定の人だけ、付ける位置から仮に数えます。<b>PS・KSの人は段数を表示しません</b>（自動でも手入力でも同じで、画面・印刷・PDF共通。入力済みの段数の値は保持されるので、種別をP・Kに戻すと表示も戻り、配下の人の段数計算は今までどおりです）。段数の表示自体は「シート管理」で表示／非表示を切り替えられます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
+        "<li>ノードには顔・名前・肩書き・段数・情報（最大3行）が出ます。名前・情報・肩書きの文字と顔写真・アイコンは大きめに表示し、PS・KSは小さめにして、1画面・A4 1ページにできるだけ多くの段数が入るよう詰めています（肩書きと段数は同じ行に並びます）。<b>段数は紹介者のつながりから自動で表示されます</b>（メインの人の直紹介が1段目、その人の直紹介が2段目…。直紹介が先端の下に積み上がっていても、付ける位置が一つ下だからといって段数は増えず、同じ紹介者の直紹介は全員同じ段数です。メイン未選択のときはトップの直紹介が1段目で、メインの人自身・トップ自身には表示されません。画面・印刷・PDF共通）。編集画面の「その他」で段数を手入力した人は、その数字をメインの人から数えるものとして最優先します（その人の直紹介は入力値＋1段目。メインの人に手入力があるときは従来どおり換算表示。自動に戻すときは空欄にします）。紹介者が未設定の人だけ、付ける位置から仮に数えます。<b>PS・KSの人は段数を表示しません</b>（自動でも手入力でも同じで、画面・印刷・PDF共通。入力済みの段数の値は保持されるので、種別をP・Kに戻すと表示も戻り、配下の人の段数計算は今までどおりです）。段数の表示自体は「シート管理」で表示／非表示を切り替えられます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
         "<li>印刷・PDF・集計・凡例・ライン設定・合言葉・予備・控え（保存データ／ファイル）・表示テーマ・シート管理は、「メニュー」から開けます。</li>" +
         "</ol></div>" +
 
@@ -6658,12 +6726,12 @@
         if (base) {
           var baseLabel = (mainId != null && base.id === mainId) ? "基準（メインの人）：" : "基準（トップ・メイン未選択）：";
           if (bs.isManual) {
-            printStatsText = baseLabel + esc(displayName(base)) + "さんの配下（手入力） ・ 左 " + fmtPt(bs.left.points) + "pt ・ 右 " + fmtPt(bs.right.points) + "pt ・ 差 " + fmtPt(Math.abs(bs.left.points - bs.right.points)) + "pt ・ 配下合計 " + fmtPt(bs.totalPoints) + "pt ・ 1:3ポイント " + fmtPt(bs.ratio13Points) + "pt";
+            printStatsText = baseLabel + esc(displayName(base)) + "さんの配下（手入力） ・ 左 " + fmtPt(bs.left.points) + "pt ・ 右 " + fmtPt(bs.right.points) + "pt ・ 差 " + fmtPt(Math.abs(bs.left.points - bs.right.points)) + "pt ・ 配下合計 " + fmtPt(bs.totalPoints) + "pt ・ 1:3ポイント " + fmtPt(bs.ratio13Points) + "pt（" + fmtPt(bs.ratio13Base) + "＋" + fmtPt(bs.ratio13Capped) + "）";
           } else {
             printStatsText = baseLabel + esc(displayName(base)) + "さんの配下（本人は含めない） ・ 配下 " + bs.count + "人 ・ メインライン " + mainCount + "人" +
               " ・ 左（メインから左の枝） " + lc + "人・" + fmtPt(bs.left.points) + "pt ・ 右（メインから右の枝） " + rc + "人・" + fmtPt(bs.right.points) + "pt ・ 差 " + Math.abs(lc - rc) + "人・" + fmtPt(Math.abs(bs.left.points - bs.right.points)) + "pt" +
-              (bs.totalPoints > 0 ? " ・ 配下合計 " + fmtPt(bs.totalPoints) + "pt" : "") +
-              " ・ 1:3ポイント " + fmtPt(bs.ratio13Points) + "pt";
+              " ・ 配下合計 " + fmtPt(bs.totalPoints) + "pt" +
+              " ・ 1:3ポイント " + fmtPt(bs.ratio13Points) + "pt（" + fmtPt(bs.ratio13Base) + "＋" + fmtPt(bs.ratio13Capped) + "）";
           }
         }
         var printPaths = computeLinePaths(members, sheet());
@@ -6997,13 +7065,14 @@
           }
         }
         // 名前
-        ctx.font = "800 18px sans-serif";
+        ctx.font = "800 21px sans-serif";
         ctx.fillStyle = "#1c1c1a";
         ctx.textAlign = "center"; ctx.textBaseline = "top";
-        ctx.fillText(truncateToWidth(ctx, chartNameOf(m), 168), cx, faceTop + size + 5);
+        var pdfName = chartNameOf(m);
+        if (pdfName) ctx.fillText(truncateToWidth(ctx, pdfName, 150), cx, faceTop + size + 2);
         // バッジは肩書きだけ（左／右・種別・ライン・3口目・先○は出さない）。
         // 肩書きバッジの色も枠と同じ肩書きカラーにする
-        var badgeY = faceTop + size + 30;
+        var badgeY = faceTop + size + (pdfName ? 27 : 2);
         var badges = [];
         if (m.title) {
           var bBg = "#1f3a5f", bFg = "#ffffff", bBd = null;
@@ -7017,68 +7086,70 @@
               bBg = ts.badgeBg;
             }
           }
-          badges.push({ t: m.title, bg: bBg, fg: bFg, bd: bBd, max: 74 });
+          badges.push({ t: m.title, bg: bBg, fg: bFg, bd: bBd, max: 86 });
         }
+        // 段数は肩書きバッジと同じ行に並べる（画面・印刷と同じ。v2.75.0）
+        var depthTextPdf = "";
+        if (data.showDepth && data.depths) {
+          var depthValPdf = data.depths.get(m.id);
+          if (typeof depthValPdf === "number") depthTextPdf = depthValPdf + "段目";
+        }
+        var badgeRowW = 0;
         if (badges.length) {
-        badges.forEach(function (b) {
-          ctx.font = b.big ? "800 13px sans-serif" : "800 12.5px sans-serif";
-          var tw = ctx.measureText(b.t).width;
-          if (b.max) tw = Math.min(tw, b.max);
-          b.w = tw + (b.big ? 18 : 18);
-          b.h = b.big ? 22 : 21;
-        });
-        var rows = [], row = [], rowW = 0;
-        badges.forEach(function (b) {
-          var need = (row.length ? 4 : 0) + b.w;
-          if (row.length && rowW + need > 172) { rows.push({ items: row, w: rowW }); row = []; rowW = 0; need = b.w; }
-          row.push(b); rowW += need;
-        });
-        if (row.length) rows.push({ items: row, w: rowW });
-        rows.forEach(function (r) {
-          var x = cx - r.w / 2;
-          r.items.forEach(function (b) {
-            ctx.font = b.big ? "800 13px sans-serif" : "800 12.5px sans-serif";
-            roundRectPath(ctx, x, badgeY, b.w, b.h, b.h / 2);
+          badges.forEach(function (b) {
+            ctx.font = "800 15px sans-serif";
+            var tw = ctx.measureText(b.t).width;
+            if (b.max) tw = Math.min(tw, b.max);
+            b.w = tw + 18;
+            b.h = 21;
+            badgeRowW += (badgeRowW ? 4 : 0) + b.w;
+          });
+        }
+        var depthW = 0;
+        if (depthTextPdf) {
+          ctx.font = "700 13.5px sans-serif";
+          depthW = ctx.measureText(depthTextPdf).width;
+        }
+        if (badges.length || depthTextPdf) {
+          var totalRowW = badgeRowW + (badgeRowW && depthW ? 5 : 0) + depthW;
+          var rx = cx - totalRowW / 2;
+          badges.forEach(function (b) {
+            ctx.font = "800 15px sans-serif";
+            roundRectPath(ctx, rx, badgeY, b.w, b.h, b.h / 2);
             ctx.fillStyle = b.bg; ctx.fill();
             if (b.bd) { ctx.strokeStyle = b.bd; ctx.lineWidth = 1; ctx.stroke(); }
             ctx.fillStyle = b.fg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText(b.max ? truncateToWidth(ctx, b.t, b.max) : b.t, x + b.w / 2, badgeY + b.h / 2 + 0.5);
-            x += b.w + 4;
+            ctx.fillText(b.max ? truncateToWidth(ctx, b.t, b.max) : b.t, rx + b.w / 2, badgeY + b.h / 2 + 0.5);
+            rx += b.w + 4;
           });
-          badgeY += 25;
-        });
-        }
-        // 段数（シート設定で「表示する」のときだけ小さく表示）
-        if (data.showDepth && data.depths) {
-          var depthValPdf = data.depths.get(m.id);
-          if (typeof depthValPdf === "number") {
-            ctx.font = "700 12px sans-serif"; ctx.fillStyle = "#6f6f68";
-            ctx.textAlign = "center"; ctx.textBaseline = "top";
-            ctx.fillText(depthValPdf + "段目", cx, badgeY + 1);
-            badgeY += 18;
+          if (depthTextPdf) {
+            ctx.font = "700 13.5px sans-serif"; ctx.fillStyle = "#6f6f68";
+            ctx.textAlign = "left"; ctx.textBaseline = "middle";
+            ctx.fillText(depthTextPdf, cx - totalRowW / 2 + badgeRowW + (badgeRowW ? 5 : 0), badgeY + 11);
           }
+          badgeY += 23;
         }
         // メモ（メモ一覧は作らず、このポジションに小さく記載する。
         // 背景の箱を先に描き、線と重なっても読めるようにする）
         if (m.memo) {
-          ctx.font = "12px sans-serif";
-          var allMemoLines = wrapLines(ctx, m.memo, 152);
+          ctx.font = "14px sans-serif";
+          var allMemoLines = wrapLines(ctx, m.memo, 136);
           var memoLinesPdf = allMemoLines.slice(0, 3);
           if (allMemoLines.length > 3 && memoLinesPdf.length) {
-            memoLinesPdf[2] = truncateToWidth(ctx, memoLinesPdf[2] + "…", 152);
+            memoLinesPdf[2] = truncateToWidth(ctx, memoLinesPdf[2] + "…", 136);
           }
           var memoW = 0;
           memoLinesPdf.forEach(function (ln) { memoW = Math.max(memoW, ctx.measureText(ln).width); });
-          memoW = Math.min(168, memoW + 16);
+          memoW = Math.min(150, memoW + 14);
           // 白枠のまわりにも白い余白（ハロー）を塗り、接続ラインが文字の
           // すぐ後ろを通っても読み分けられるようにする
           ctx.fillStyle = "#ffffff";
-          ctx.fillRect(cx - memoW / 2 - 2, badgeY - 2, memoW + 4, memoLinesPdf.length * 17.4 + 12);
-          roundRectPath(ctx, cx - memoW / 2, badgeY, memoW, memoLinesPdf.length * 17.4 + 8, 6);
+          ctx.fillRect(cx - memoW / 2 - 2, badgeY - 2, memoW + 4, memoLinesPdf.length * 18.2 + 10);
+          roundRectPath(ctx, cx - memoW / 2, badgeY, memoW, memoLinesPdf.length * 18.2 + 6, 6);
           ctx.fillStyle = "#ffffff"; ctx.fill();
           ctx.strokeStyle = "#d8d5cc"; ctx.lineWidth = 1; ctx.stroke();
           ctx.fillStyle = "#555550"; ctx.textAlign = "center"; ctx.textBaseline = "top";
-          memoLinesPdf.forEach(function (ln, i) { ctx.fillText(ln, cx, badgeY + 4 + i * 17.4); });
+          memoLinesPdf.forEach(function (ln, i) { ctx.fillText(ln, cx, badgeY + 3 + i * 18.2); });
         }
       }
       function buildChartCanvasPdf(data, imgMap) {

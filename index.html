@@ -293,30 +293,57 @@
         white-space: nowrap;
       }
 
-      /* 表示フィルタ（全員／肩書き○○以上／メインラインのみ）。
+      /* 表示フィルタ（肩書きタブ／ラインタブ。v2.72.0）。
          常時は現在の選択（例：表示フィルタ：全員）だけを小さく出し、
-         タップで展開して選ぶ折りたたみ式にして、図の領域を広く取る */
+         タップで展開してタブで選ぶ折りたたみ式にして、図の領域を広く取る。
+         ラインタブでは第1〜第3×左右を複数選べ、肩書きと組み合わせられる */
       .head-row { display: flex; align-items: center; gap: 6px; }
       .head-row .sheet-bar { flex: 1 1 auto; min-width: 0; }
       .filter-toggle {
-        flex-shrink: 0; min-height: 34px; border-radius: 999px; padding: 5px 11px;
+        flex-shrink: 1; min-width: 0; max-width: 62%; min-height: 34px; border-radius: 999px; padding: 5px 11px;
         font-size: 12.5px; font-weight: 800;
         border: 1px solid var(--border); background: var(--surface); color: var(--dim);
         display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
       }
+      .filter-toggle #filter-current { overflow: hidden; text-overflow: ellipsis; }
       .filter-toggle.filtered { border-color: var(--navy); color: var(--navy); }
-      .filter-toggle .ft-chev { font-size: 10px; transition: transform .15s ease; }
+      .filter-toggle .ft-chev { flex-shrink: 0; font-size: 10px; transition: transform .15s ease; }
       .filter-toggle[aria-expanded="true"] .ft-chev { transform: rotate(180deg); }
       @media (prefers-reduced-motion: reduce) { .filter-toggle .ft-chev { transition: none; } }
-      .filter-panel { display: none; margin-top: 6px; flex-wrap: wrap; align-items: center; gap: 5px; }
-      .filter-panel.open { display: flex; }
+      .filter-panel { display: none; margin-top: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); padding: 10px; }
+      .filter-panel.open { display: block; }
+      .filter-tabs { display: flex; gap: 6px; }
+      .filter-tabs .ft-tab {
+        flex: 1 1 0; min-height: 40px; border-radius: 10px; padding: 6px 10px;
+        font-size: 13.5px; font-weight: 800;
+        border: 1px solid var(--border); background: var(--bg); color: var(--dim);
+      }
+      .filter-tabs .ft-tab.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+      .filter-tab-body { margin-top: 10px; }
+      .filter-tab-body[hidden] { display: none; }
+      .filter-btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
       .filter-panel .fb-btn {
-        min-height: 36px; border-radius: 999px; padding: 5px 12px;
+        min-height: 38px; border-radius: 999px; padding: 5px 12px;
         font-size: 13px; font-weight: 700;
-        border: 1px solid var(--border); background: var(--surface); color: var(--dim);
+        border: 1px solid var(--border); background: var(--bg); color: var(--dim);
       }
       .filter-panel .fb-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 800; }
-      .filter-panel .fb-status { font-size: 12px; font-weight: 700; color: var(--dim); }
+      .filter-panel .fb-note { margin: 8px 0 0; font-size: 12px; line-height: 1.65; color: var(--dim); }
+      .filter-slot-grid { margin-top: 8px; display: grid; gap: 6px; }
+      .filter-slot-row { display: grid; grid-template-columns: minmax(86px, auto) 1fr 1fr; align-items: center; gap: 6px; }
+      .filter-slot-row .fs-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+      .filter-slot-row .fb-btn { width: 100%; }
+      .filter-panel-foot { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      .filter-panel .fb-status { flex: 1 1 180px; font-size: 12px; font-weight: 700; color: var(--dim); line-height: 1.55; }
+      .filter-panel .fb-close {
+        min-height: 38px; border-radius: 999px; padding: 5px 16px;
+        font-size: 13px; font-weight: 800;
+        border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      }
+      @media (max-width: 420px) {
+        .filter-slot-row { grid-template-columns: minmax(76px, auto) 1fr 1fr; }
+        .filter-panel .fb-btn { padding: 5px 9px; }
+      }
 
       #notice {
         margin: 0 16px 8px; border-radius: 10px; padding: 8px 12px;
@@ -719,6 +746,10 @@
       }
       textarea.f-input { min-height: 76px; resize: vertical; }
       .f-note { margin-top: 4px; font-size: 12px; line-height: 1.7; color: var(--dim); }
+      /* 直紹介を同じ側に積み上げる案内（追加・編集画面） */
+      .stack-guide { margin-top: 10px; border-radius: 10px; background: var(--bg); padding: 10px 12px; font-size: 12.5px; line-height: 1.7; }
+      .stack-guide:empty { display: none; }
+      .stack-guide button { margin-top: 8px; min-height: 44px; width: 100%; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 800; padding: 8px 12px; }
 
       .photo-edit { margin-top: 16px; display: flex; align-items: center; gap: 16px; }
       .photo-edit .face, .photo-edit .nophoto {
@@ -1275,20 +1306,58 @@
           <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel"><span id="filter-current">表示フィルタ：全員</span><span class="ft-chev" aria-hidden="true">▾</span></button>
         </div>
         <div class="filter-panel" id="filter-panel" role="group" aria-label="表示フィルタ">
-          <button type="button" class="fb-btn active" data-filter="all" aria-pressed="true">全員</button>
-          <button type="button" class="fb-btn" data-filter="One" aria-pressed="false">One以上</button>
-          <button type="button" class="fb-btn" data-filter="GM" aria-pressed="false">GM以上</button>
-          <button type="button" class="fb-btn" data-filter="PM" aria-pressed="false">PM以上</button>
-          <button type="button" class="fb-btn" data-filter="ECM" aria-pressed="false">ECM以上</button>
-          <button type="button" class="fb-btn" data-filter="main" aria-pressed="false">メインラインのみ</button>
-          <span class="fb-status" id="filter-status" aria-live="polite"></span>
+          <div class="filter-tabs" role="tablist" aria-label="表示フィルタの種類">
+            <button type="button" class="ft-tab active" id="filter-tab-title" data-filter-tab="title" role="tab" aria-selected="true" aria-controls="filter-body-title">肩書き</button>
+            <button type="button" class="ft-tab" id="filter-tab-line" data-filter-tab="line" role="tab" aria-selected="false" aria-controls="filter-body-line">ライン</button>
+          </div>
+          <div class="filter-tab-body" id="filter-body-title" role="tabpanel" aria-labelledby="filter-tab-title">
+            <div class="filter-btn-row" role="group" aria-label="肩書きで絞る">
+              <button type="button" class="fb-btn active" data-filter-title="all" aria-pressed="true">全員</button>
+              <button type="button" class="fb-btn" data-filter-title="One" aria-pressed="false">One以上</button>
+              <button type="button" class="fb-btn" data-filter-title="GM" aria-pressed="false">GM以上</button>
+              <button type="button" class="fb-btn" data-filter-title="PM" aria-pressed="false">PM以上</button>
+              <button type="button" class="fb-btn" data-filter-title="ECM" aria-pressed="false">ECM以上</button>
+            </div>
+            <p class="fb-note">肩書きとラインは組み合わせて絞れます（例：GM以上＋第1ライン（左））。</p>
+          </div>
+          <div class="filter-tab-body" id="filter-body-line" role="tabpanel" aria-labelledby="filter-tab-line" hidden>
+            <div class="filter-btn-row" role="group" aria-label="ラインの近道選択">
+              <button type="button" class="fb-btn" data-filter-preset="main" aria-pressed="false">メインラインのみ</button>
+              <button type="button" class="fb-btn" data-filter-preset="left" aria-pressed="false">左のラインのみ</button>
+              <button type="button" class="fb-btn" data-filter-preset="right" aria-pressed="false">右のラインのみ</button>
+              <button type="button" class="fb-btn" data-filter-preset="clear" aria-pressed="true">ライン絞り込みなし</button>
+            </div>
+            <div class="filter-slot-grid" role="group" aria-label="第1から第3ライン、左右の複数選択">
+              <div class="filter-slot-row">
+                <span class="fs-label"><span class="legend-swatch p1"></span>第1ライン</span>
+                <button type="button" class="fb-btn" data-filter-line="1L" aria-pressed="false">左</button>
+                <button type="button" class="fb-btn" data-filter-line="1R" aria-pressed="false">右</button>
+              </div>
+              <div class="filter-slot-row">
+                <span class="fs-label"><span class="legend-swatch p2"></span>第2ライン</span>
+                <button type="button" class="fb-btn" data-filter-line="2L" aria-pressed="false">左</button>
+                <button type="button" class="fb-btn" data-filter-line="2R" aria-pressed="false">右</button>
+              </div>
+              <div class="filter-slot-row">
+                <span class="fs-label"><span class="legend-swatch p3"></span>第3ライン</span>
+                <button type="button" class="fb-btn" data-filter-line="3L" aria-pressed="false">左</button>
+                <button type="button" class="fb-btn" data-filter-line="3R" aria-pressed="false">右</button>
+              </div>
+            </div>
+            <p class="fb-note">メインの人からみた左／右のラインを、第1〜第3まで複数選べます。選んだラインの経路上の人だけが表示されます（ラインの先端はメインの人ごとに「ライン設定」で決められます）。</p>
+          </div>
+          <div class="filter-panel-foot">
+            <span class="fb-status" id="filter-status" aria-live="polite"></span>
+            <button type="button" class="fb-btn" id="filter-clear-all">全員に戻す</button>
+            <button type="button" class="fb-close" id="filter-close">閉じる</button>
+          </div>
         </div>
         <div class="main-actions">
           <button type="button" id="btn-undo" style="display:none">↶ 元に戻す</button>
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.69.0</span>
+          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.72.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
         <nav class="path-nav" id="path-nav" aria-label="絞り込みの解除" style="display:none"></nav>
@@ -1494,12 +1563,15 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.69.0";
-      var APP_UPDATED = "2026-12-12";
-      var APP_UPDATED_LABEL = "2026年12月12日";
+      var APP_VERSION = "2.72.0";
+      var APP_UPDATED = "2026-12-13";
+      var APP_UPDATED_LABEL = "2026年12月13日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.72.0", date: "2026年12月13日", note: "段数の自動計算を「付ける位置」ではなく「紹介者」のつながりで数えるようにしました。紹介者を入れた人は、その紹介者からみて1段先（紹介者の段数＋1）になり、直紹介が先端の下に積み上がっていても、付ける位置が一つ下だからといって段数は増えません（人脈の移行での段数に合わせます）。メインの人の次の人が1段目という基準はそのままで、メイン未選択のときはトップの次の人が1段目です。段数を任意入力した場合は、その数字をメインの人から数えるものとして自動計算より最優先し、その人の直紹介も入力した段数＋1で数えます（メインの人に手入力があるときの換算は従来どおり）。紹介者が未設定の人だけ、従来どおり付ける位置から仮に数えます。あわせて、表示フィルタをタブ式にしました。「肩書き」タブ（全員／One以上／GM以上／PM以上／ECM以上）と「ライン」タブで、メインの人からみた左のライン・右のライン、第1〜第3ライン×左右を複数選んで組み合わせられます（「メインラインのみ」「左のラインのみ」「右のラインのみ」の近道ボタンもあります）。さらに、第1〜第3ライン（左・右の先端）をメインの人ごとに決めて覚えられるようにしました。メインの人を変更すると、その人用に設定したラインが表示されます（専用設定がまだ無いメインの人は、従来のライン設定を表示し、そこで変更するとそのメインの人専用として覚えます。他のメインの人の設定は変わりません）。既存の皆さんのデータ・写真・保存キーは変わらず、サーバー・ファイル形式は後方互換です（古いファイルも従来どおり読み込め、開いただけでサーバーへ上書き送信されることもありません）" },
+        { version: "2.71.0", date: "2026年12月13日", note: "「紹介者」と「付ける位置（すぐ上の人）」を分けました。図の並び・左／右・ライン・集計は「すぐ上の人（付ける位置）」で決まり、「紹介者」は記録として別に入力できます（図の並びには影響しません）。編集・追加画面では2つを分けて選べます。直紹介が同じ側に複数いる場合は、追加画面でその側の先端の人を案内し、ボタン1つで先端の下に積み上げて付けられます（紹介者は元の人のまま）。積み上がった順番は、その人をタップしたパネルの「直紹介の順番：1つ上へ／1つ下へ」で入れ替えられます。段数は構造から自動で表示するようになりました（メインの人の次の人が1段目、その下が2段目…。メイン未選択のときはトップの次の人が1段目。画面・印刷・PDF共通）。手入力の段数は例外用の上書きとして残し、入力がある人は従来どおりその値を優先します（メインの人に手入力があるときの換算も従来どおり）。既存データは、今までの紹介者（親）がそのまま「付ける位置」として残り、紹介者には同じ人が初期値として入ります。開いただけでサーバーへ上書き送信されることはなく、既存の皆さんの人数・並び・写真・設定・保存キーは変わりません（サーバー・ファイル形式は後方互換で、古いファイルも従来どおり読み込めます）" },
+        { version: "2.70.0", date: "2026年12月13日", note: "段数の換算表示を変更しました。メインの人に段数が入力されているときは、メインの人自身には段数を表示せず、メインの人の次の人を1段目として換算して表示します（例：メインが2段目と入力されている人なら、3段目と入力した人は1段目、4段目と入力した人は2段目と表示。メインの人より上の人は従来どおり表示しません）。画面・印刷・PDF共通で、入力済みの段数の値・既存データ・写真・保存キー・サーバー側の形式は一切変えていません" },
         { version: "2.69.0", date: "2026年12月12日", note: "はじめて使う方（新規登録）の流れを見直しました。(1)合言葉は1回目・2回目と続けて2回入力する形にし、入力中から「一致しています／一致していません」をその場で知らせます。一致しないまま登録ボタンを押しても登録できず、理由を表示して2回目の欄へ案内します（質問で作った合言葉は1回目・2回目の両方に自動で入ります）。(2)「合言葉の作り方が分からない方へ」の案内を登録画面に最初から表示し、作り方の例と「質問で合言葉を作る」への導線を見えるようにしました。(3)登録が終わったら、空の図ではなく「最初のポジション（トップの人）」の入力画面がそのまま開き、すぐに最初の1人を入れられます（名前だけでも保存でき、キャンセルすれば従来の空の図に戻ります。配布版からファイルで移行する方はキャンセルして「ファイルから戻す」を選んでください）。この変更は新規登録のときだけに効き、既存の合言葉で開いた場合は従来どおりそのまま図が表示されます。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません" },
         { version: "2.68.0", date: "2026年12月12日", note: "「写真入りでファイルに保存できているか」をその場で確認できるようにしました。ファイルに保存する前に、作ったファイルをアプリ自身が読み戻して人数・写真件数・写真の中身が一致するか自動チェックし、一致しないときは保存を中止して知らせます。保存のお知らせには人数・写真件数に加えてファイルの大きさ（約○KB）も出し、ファイル名には日時を付けました（soshikizu-日時.json。同日に何度保存しても古いファイルと取り違えにくくなります）。あわせて、対応していない形式の写真がファイルに入らない場合や、表示中以外のシート（人数・写真）がファイルに含まれない場合は、保存時に必ず警告を出すようにし、全シート形式のファイルを読み込むときに他のシートが黙って落ちないよう件数を知らせるようにしました。画面上部の保存状態にも写真の件数を出し（「サーバーに保存済み 時刻（写真○件）」）、保存データ一覧にも写真件数を表示します。保存したファイルの確認は、「ファイルから戻す」でそのファイルを選ぶと確認画面に写真件数が出るので、「やめる」で戻れます（既存データの保存キーとファイル形式はそのままで、ファイルに人数・写真件数の記録が増えただけです）" },
         { version: "2.67.0", date: "2026年12月12日", note: "写真を入れて開き直すと消えてしまうことがある問題を修正しました。原因は複数あり、(1)写真入りの大きなデータは、画面を閉じる・裏に回す直前の送信がブラウザの制限（64KB）で必ず失敗し、再送もされなかった、(2)何も変えていない画面を閉じると端末内キャッシュの時刻だけが新しくなり、古い内容がサーバー側の新しい変更（写真など）を上書きしてしまうことがあった、(3)未送信の変更があっても画面に戻ったときに再送されなかった、の3点です。あわせて、写真の保存サイズを小さくし（切り抜き384px・既存の大きな写真も自動で軽量化）、サーバーへの送信開始を早め、送信に失敗したときは「オフライン」と混同しない警告を出すようにしました。写真を入れた直後は、画面上部が「サーバーに保存済み」になってから閉じると確実です（既存データの保存キーとファイル形式はそのままです）" },
@@ -1614,7 +1686,7 @@
         return out;
       }
       // 新規シートの初期値：集計方法＝自動計算、集計の表示＝表示する、段数の表示＝表示する
-      function newSheet(name) { return { id: genSheetId(), name: name, members: [], nextId: 1, line_legends: normalizeLineLegends(null), line_ends: {}, tally_mode: "auto", show_stats: true, show_depth: true }; }
+      function newSheet(name) { return { id: genSheetId(), name: name, members: [], nextId: 1, line_legends: normalizeLineLegends(null), line_ends: {}, line_ends_by_main: {}, tally_mode: "auto", show_stats: true, show_depth: true }; }
       var state = { version: DATA_VERSION, sheets: [], activeSheetId: null };
       (function initSheets() {
         var s = newSheet("シート1");
@@ -1671,6 +1743,13 @@
           nextId: Math.max(typeof s.nextId === "number" ? s.nextId : 1, maxId + 1),
           line_legends: normalizeLineLegends(s.line_legends),
           line_ends: lineEnds,
+          // メインの人ごとのライン先端（v2.72.0）。キーはメインの人の
+          // メンバーID（文字列）、値は line_ends と同じ形。
+          // 旧データには無いため空で始まり、その間は従来の line_ends を
+          // どのメインの人でも表示する（既存のラインが消えないように）。
+          // メインの人を選んでラインを変更した時点で、その人専用の
+          // 設定としてここに覚える。保存キー・サーバー形式は後方互換
+          line_ends_by_main: sanitizeLineEndsByMain(s.line_ends_by_main, members),
           // シート全体の設定。既存シートで変更済みの値（手入力／表示しない）はそのまま維持し、
           // 設定が無いシートだけ初期値（自動計算／集計を表示する／段数を表示する）にする
           tally_mode: s.tally_mode === "manual" ? "manual" : "auto",
@@ -1734,7 +1813,7 @@
       function lineWidth(p) { return p === 1 ? 3.5 : (p === 2 || p === 3) ? 2.8 : 1.5; }
       // ===== ライン（経路）方式 =====
       // ラインはメンバーごとに付けず、シートに「各ラインの先端メンバーID」
-      // （line_ends）を持ち、先端から上へ紹介者をたどってシートのトップまでの
+      // （line_ends）を持ち、先端から上へ「すぐ上の人」をたどってシートのトップまでの
       // 経路全体をそのラインとする。複数のラインが同じメンバー／区間を含む
       // （重なる）ことを許し、表示は番号の小さい（優先順位の高い）ラインを優先する。
       function linePathIds(members, endId) {
@@ -1756,23 +1835,99 @@
       function lineSlotLabel(slot) {
         return "第" + slot.charAt(0) + "ライン（" + (slot.charAt(1) === "L" ? "左" : "右") + "）";
       }
+      // ===== メインの人ごとのライン設定（v2.72.0） =====
+      // 第1〜第3ライン（左・右の先端）は、メインの人によって変わるため、
+      // メインの人ごとに覚える（sheet.line_ends_by_main[メインの人のID]）。
+      // メインを変更すると、その人用に設定したラインが表示される。
+      // 専用設定がまだ無いメインの人は、従来の共通設定（line_ends）を
+      // そのまま表示する（既存のラインが消えたように見えないため）。
+      // その状態でラインを変更すると、表示中の設定を土台に、そのメインの
+      // 人専用の設定として覚える（他のメインの人の設定は変わらない）。
+      // メイン未選択のときの基準はトップの人で、その設定は共通設定
+      // （line_ends）にも写す（旧版・ファイル書き出しでも従来どおり
+      // ラインが残るようにするため）。
+      function lineBaseMember(members) {
+        if (!members || !members.length) return null;
+        try { return baselineMember(members); } catch (e) { return members[0] || null; }
+      }
+      function hasOwnLineEnds(sh, members) {
+        if (!sh || !sh.line_ends_by_main || typeof sh.line_ends_by_main !== "object") return false;
+        var base = lineBaseMember(members || sh.members || []);
+        return !!(base && Object.prototype.hasOwnProperty.call(sh.line_ends_by_main, String(base.id)) &&
+          sh.line_ends_by_main[String(base.id)] && typeof sh.line_ends_by_main[String(base.id)] === "object");
+      }
+      // いまのメインの人（未選択ならトップ）で表示すべきライン先端
+      function effectiveLineEnds(sh, members) {
+        if (!sh) return {};
+        var list = members || sh.members || [];
+        var base = lineBaseMember(list);
+        if (base && sh.line_ends_by_main && typeof sh.line_ends_by_main === "object") {
+          var own = sh.line_ends_by_main[String(base.id)];
+          if (own && typeof own === "object") return own;
+        }
+        return sh.line_ends || {};
+      }
+      function isTopLineBase(sh, members) {
+        var list = members || (sh && sh.members) || [];
+        var base = lineBaseMember(list);
+        if (!base) return false;
+        try {
+          var forest = buildForest(list);
+          return !!(forest.length && forest[0].member.id === base.id);
+        } catch (e) { return false; }
+      }
+      // ラインを変更するときに呼ぶ。いまのメインの人専用の設定を用意し
+      // （無ければ表示中の共通設定を写して土台にする）、それを返す。
+      // 呼び出し側は返ったオブジェクトを変更したあと
+      // mirrorCommonLineEnds() を呼ぶこと
+      function ensureOwnLineEnds(sh) {
+        if (!sh) return {};
+        if (!sh.line_ends_by_main || typeof sh.line_ends_by_main !== "object") sh.line_ends_by_main = {};
+        var base = lineBaseMember(sh.members || []);
+        if (!base) {
+          if (!sh.line_ends || typeof sh.line_ends !== "object") sh.line_ends = {};
+          return sh.line_ends;
+        }
+        var key = String(base.id);
+        if (!sh.line_ends_by_main[key] || typeof sh.line_ends_by_main[key] !== "object") {
+          var copy = {};
+          var cur = effectiveLineEnds(sh, sh.members);
+          LINE_SLOTS.forEach(function (slot) {
+            if (typeof cur[slot] === "number") copy[slot] = cur[slot];
+          });
+          sh.line_ends_by_main[key] = copy;
+        }
+        return sh.line_ends_by_main[key];
+      }
+      // 基準がトップの人のときは、共通設定（line_ends）にも同じ内容を写す
+      function mirrorCommonLineEnds(sh) {
+        if (!sh || !isTopLineBase(sh, sh.members)) return;
+        var own = effectiveLineEnds(sh, sh.members);
+        var copy = {};
+        LINE_SLOTS.forEach(function (slot) {
+          if (typeof own[slot] === "number") copy[slot] = own[slot];
+        });
+        sh.line_ends = copy;
+      }
       // シートのライン設定から、各ラインの経路（メンバーIDの集合）を計算する。
       // スロット別（paths["1L"] など）と、ライン番号別の合算（paths[1] など＝
       // 左右どちらかの経路を含む）の両方を返す。色付け・集計は番号別、
       // 凡例と設定画面はスロット別を使う。
+      // 使う先端は、いまのメインの人用の設定（effectiveLineEnds）
       function computeLinePaths(members, sh) {
         var paths = {};
-        if (!sh || !sh.line_ends) return paths;
+        if (!sh) return paths;
+        var ends = effectiveLineEnds(sh, members);
         var ids = new Set(members.map(function (m) { return m.id; }));
         LINE_SLOTS.forEach(function (slot) {
-          var endId = sh.line_ends[slot];
+          var endId = ends[slot];
           if (typeof endId !== "number" || !ids.has(endId)) return;
           paths[slot] = linePathIds(members, endId);
         });
         [1, 2, 3].forEach(function (p) {
           var union = null;
           [String(p) + "L", String(p) + "R", String(p)].forEach(function (k) {
-            var endId = sh.line_ends[k];
+            var endId = ends[k];
             var set = paths[k];
             if (!set && typeof endId === "number" && ids.has(endId)) set = linePathIds(members, endId);
             if (!set) return;
@@ -1808,6 +1963,22 @@
           try { team = effectiveTeam(members, v); } catch (e) { team = ""; }
           var slots = team === "left" ? [k + "L"] : team === "right" ? [k + "R"] : [k + "L", k + "R"];
           slots.forEach(function (s) { if (typeof out[s] !== "number") out[s] = v; });
+        });
+        return out;
+      }
+      // メインの人ごとのライン先端の正規化。キーが実在するメンバーIDで、
+      // 値がオブジェクトのものだけ残す。空のオブジェクト（そのメインの人は
+      // ライン未設定、という専用設定）もそのまま残す。共通設定へ勝手に
+      // 戻らないようにするため
+      function sanitizeLineEndsByMain(raw, members) {
+        var out = {};
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+        var ids = new Set(members.map(function (m) { return m.id; }));
+        Object.keys(raw).forEach(function (k) {
+          var baseId = Number(k);
+          if (!Number.isInteger(baseId) || !ids.has(baseId)) return;
+          if (!raw[k] || typeof raw[k] !== "object" || Array.isArray(raw[k])) return;
+          out[String(baseId)] = sanitizeLineEnds(raw[k], members);
         });
         return out;
       }
@@ -1847,6 +2018,13 @@
           title: typeof m.title === "string" ? normTitle(m.title) : "",
           memo: typeof m.memo === "string" ? m.memo : "",
           parent_id: typeof m.parent_id === "number" ? m.parent_id : null,
+          // 紹介者（図の並びには影響しないが、段数は紹介者から数える。v2.71.0／v2.72.0）。
+          // 旧データには無いため、その場合は今までの親（＝付ける位置）を
+          // 紹介者の初期値にする。明示的に null（未設定）の場合はそのまま。
+          // parent_id 自体は一切変えないので、並び・左／右・集計は従来どおり
+          introducer_id: ("introducer_id" in m)
+            ? (typeof m.introducer_id === "number" ? m.introducer_id : null)
+            : (typeof m.parent_id === "number" ? m.parent_id : null),
           is_main_line: lp === 1,
           line_priority: lp,
           team: m.team === "left" || m.team === "right" ? m.team : "",
@@ -2404,36 +2582,237 @@
         }
         return s;
       }
-      // 段数：自動計算はしない。手入力の段数上書き（depth_override）がある
-      // メンバーだけが対象で、その値だけを表示する。入力していないメンバーは
-      // このマップに含まれず、画面・印刷・PDFのどこにも段数は表示されない。
-      // メインの人が設定されていて、その人に段数が入力されているときは、
-      // メインの人を1段目として換算して表示する
-      // （表示段数 ＝ 本人の段数 − メインの人の段数 ＋ 1）。
-      // 換算結果が1未満になる人（メインの人より上）は表示しない。
-      // メイン未選択、またはメインの人に段数が無いときは入力値そのまま。
-      // これは表示だけの換算で、保存データの入力値は変更しない。
-      // 画面・印刷・PDF・レイアウト見積もりはすべてこのマップを使うため、
-      // 換算は全表示に共通して反映される
+      // 段数：紹介者のつながりで自動計算する（v2.72.0）。
+      // 人脈の移行での段数なので、「付ける位置（すぐ上の人）」が一つ下に
+      // なるからといって段数は増えない。紹介者を入れた人は、その紹介者
+      // からみて1段先（紹介者の段数＋1）になる。直紹介が先端の下に
+      // 積み上がっていても、同じ紹介者の直紹介は全員同じ段数になる。
+      // - メインの人が選ばれているとき：メインの人の直紹介が1段目、
+      //   その人の直紹介が2段目…（メインの人自身は表示しない）
+      // - メイン未選択のとき：トップの直紹介が1段目、その直紹介が2段目…
+      //   （トップ自身は表示しない。トップが複数いる場合はそれぞれで数える）
+      // 手入力の段数（depth_override）は最優先する。その数字はメインの人
+      // から数えるものとして表示し、その人の直紹介は入力値＋1で数える。
+      // 表示の換算は従来どおり（メインの人に手入力があるときは
+      // 「本人の段数−メインの段数」でメインの次の人を1段目として換算し、
+      // 1未満は表示しない。メインの人に手入力が無いときは入力値そのまま）。
+      // 紹介者が未設定・シートにいない・循環している人だけ、従来どおり
+      // 付ける位置（すぐ上の人）から仮に数える（紹介者を入れれば
+      // そちらが優先される）。これは表示だけの計算で、保存データの
+      // 入力値・付ける位置・紹介者は変更しない。
+      // 画面・印刷・PDF・レイアウト見積もりはすべてこのマップを使う
       function depthMap(members) {
         var out = new Map();
-        var mainDepth = null;
-        if (typeof mainId !== "undefined" && mainId != null) {
-          for (var i = 0; i < members.length; i++) {
-            if (members[i].id === mainId && typeof members[i].depth_override === "number" && isFinite(members[i].depth_override)) {
-              mainDepth = members[i].depth_override;
-              break;
+        var byIdMap = new Map(members.map(function (m) { return [m.id, m]; }));
+        var mainMember = (typeof mainId !== "undefined" && mainId != null) ? byIdMap.get(mainId) : null;
+        var mainDepth = (mainMember && typeof mainMember.depth_override === "number" && isFinite(mainMember.depth_override))
+          ? mainMember.depth_override : null;
+        function manualOf(m) {
+          return (m && typeof m.depth_override === "number" && isFinite(m.depth_override)) ? m.depth_override : null;
+        }
+        // 手入力の表示値（メインの人から数えた段数）。メイン自身は基準（0）
+        function manualShown(m) {
+          var v = manualOf(m);
+          if (v == null) return null;
+          return mainDepth == null ? v : v - mainDepth;
+        }
+        // 基準（メインの人＝0／メイン未選択ならトップ＝0）から数えた
+        // その人の段数。基準より上の人は負の値になり、表示はしないが
+        // その人の直紹介の計算には使う。数えられないときは null
+        var cache = new Map();
+        function resolve(m, visiting) {
+          if (!m) return null;
+          if (mainMember && m.id === mainMember.id) return 0;
+          var manual = manualShown(m);
+          if (manual != null) return manual;
+          if (cache.has(m.id)) return cache.get(m.id);
+          if (visiting.has(m.id)) return null; // 紹介者・付ける位置の循環
+          visiting.add(m.id);
+          var result = null;
+          // 1) 紹介者から数える（本命）。付ける位置は見ない
+          var introducer = (typeof m.introducer_id === "number" && m.introducer_id !== m.id)
+            ? byIdMap.get(m.introducer_id) : null;
+          if (introducer) {
+            var introDepth = resolve(introducer, visiting);
+            if (introDepth != null) result = introDepth + 1;
+          }
+          // 2) 紹介者で数えられないときだけ、付ける位置から仮に数える
+          if (result == null) {
+            var parent = (typeof m.parent_id === "number" && m.parent_id !== m.id)
+              ? byIdMap.get(m.parent_id) : null;
+            if (parent) {
+              var parentDepth = resolve(parent, visiting);
+              if (parentDepth != null) result = parentDepth + 1;
+            } else if (!mainMember) {
+              result = 0; // メイン未選択のときのトップが基準
+            } else {
+              // メインの人より上（付ける位置をたどるとメインに着く人）は、
+              // メインから何段上かで数える
+              var dist = 0, cursor = m, guard = new Set();
+              while (cursor && cursor.id !== mainMember.id && !guard.has(cursor.id)) {
+                guard.add(cursor.id);
+                dist++;
+                cursor = (typeof cursor.parent_id === "number") ? byIdMap.get(cursor.parent_id) : null;
+              }
+              // 上のループは m から親方向へ進むため、メインが配下にいる
+              // 場合は着かない。その場合は子方向に探す
+              if (!cursor || cursor.id !== mainMember.id) {
+                var childrenOf = new Map();
+                members.forEach(function (x) {
+                  if (typeof x.parent_id === "number" && byIdMap.has(x.parent_id)) {
+                    var list = childrenOf.get(x.parent_id) || [];
+                    list.push(x.id); childrenOf.set(x.parent_id, list);
+                  }
+                });
+                var queue = [{ id: m.id, d: 0 }];
+                var seen = new Set([m.id]);
+                var found = null;
+                while (queue.length && found == null) {
+                  var cur = queue.shift();
+                  var kids = childrenOf.get(cur.id) || [];
+                  for (var i = 0; i < kids.length; i++) {
+                    if (seen.has(kids[i])) continue;
+                    if (kids[i] === mainMember.id) { found = cur.d + 1; break; }
+                    seen.add(kids[i]);
+                    queue.push({ id: kids[i], d: cur.d + 1 });
+                  }
+                }
+                if (found != null) result = -found;
+              }
             }
+          }
+          visiting.delete(m.id);
+          if (result != null) cache.set(m.id, result);
+          return result;
+        }
+        // メインの人の紹介者、その紹介者…は、メインから1段上・2段上と
+        // 数える（付ける位置がどこでも）。手入力がある人はそちらを優先する
+        if (mainMember) {
+          var anc = (typeof mainMember.introducer_id === "number") ? byIdMap.get(mainMember.introducer_id) : null;
+          var ancDepth = -1, ancGuard = new Set();
+          while (anc && anc.id !== mainMember.id && !ancGuard.has(anc.id)) {
+            ancGuard.add(anc.id);
+            if (manualOf(anc) == null && !cache.has(anc.id)) cache.set(anc.id, ancDepth);
+            ancDepth--;
+            anc = (typeof anc.introducer_id === "number") ? byIdMap.get(anc.introducer_id) : null;
           }
         }
         members.forEach(function (m) {
-          if (typeof m.depth_override !== "number" || !isFinite(m.depth_override)) return;
-          var shown = mainDepth == null ? m.depth_override : m.depth_override - mainDepth + 1;
-          if (mainDepth != null && shown < 1) return;
-          out.set(m.id, shown);
+          if (mainMember && m.id === mainMember.id) return;
+          var manual = manualShown(m);
+          if (manual != null) {
+            // 手入力を最優先（換算は従来どおり。メインに手入力がある
+            // ときは、メイン自身・メインより上は表示しない）
+            if (mainDepth != null && manual < 1) return;
+            out.set(m.id, manual);
+            return;
+          }
+          var d = resolve(m, new Set());
+          if (d != null && d >= 1) out.set(m.id, d);
         });
         return out;
       }
+
+      // ================= 直紹介の積み上がり（v2.71.0） =================
+      // 紹介者（introducer_id）は図の並びには影響せず（段数は紹介者から
+      // 数える。v2.72.0）、図の並びは付ける位置
+      // （parent_id＝すぐ上の人）で決まる。直紹介が同じ側に複数いる場合は、
+      // 1人目の下に2人目、2人目の下に3人目…と、その側の先端に順番に
+      // 積み上げる形にすると、系列が分かれず1本のラインに並ぶ。
+      // その人の紹介者・チーム・付ける位置から「積み上がりの列」をたどる
+      function stackChainOf(members, memberId) {
+        var byIdMap = new Map(members.map(function (m) { return [m.id, m]; }));
+        var self = byIdMap.get(memberId);
+        if (!self || self.introducer_id == null) return null;
+        var introducerId = self.introducer_id;
+        var team = effectiveTeam(members, self.id);
+        if (team !== "left" && team !== "right") return null;
+        // 列の先頭：紹介者の直下にいて、紹介者が同じ・同じ側の人。
+        // 自分がその列に属している場合だけ列として扱う
+        var childrenOf = new Map();
+        members.forEach(function (m) {
+          if (m.parent_id != null) {
+            var list = childrenOf.get(m.parent_id) || [];
+            list.push(m); childrenOf.set(m.parent_id, list);
+          }
+        });
+        var isStackMember = function (m) {
+          return m && m.introducer_id === introducerId && effectiveTeam(members, m.id) === team;
+        };
+        // 自分から上へ、列のメンバーをたどって先頭を探す
+        var head = self, guard = new Set();
+        while (head && head.parent_id != null && head.parent_id !== introducerId && !guard.has(head.id)) {
+          guard.add(head.id);
+          var up = byIdMap.get(head.parent_id);
+          if (!isStackMember(up)) break;
+          head = up;
+        }
+        if (!head || head.parent_id !== introducerId || !isStackMember(head)) return null;
+        // 先頭から下へ列をたどる（途中で枝分かれしていても、列の続きは
+        // 紹介者が同じ・同じ側の直下の人。複数いる場合は最初の人を続ける）
+        var chain = [head];
+        var seenChain = new Set([head.id]);
+        var cur = head;
+        while (true) {
+          var nexts = (childrenOf.get(cur.id) || []).filter(function (c) { return isStackMember(c) && !seenChain.has(c.id); });
+          if (!nexts.length) break;
+          cur = nexts[0];
+          chain.push(cur);
+          seenChain.add(cur.id);
+        }
+        var index = -1;
+        chain.forEach(function (m, i) { if (m.id === memberId) index = i; });
+        if (index === -1) return null;
+        return { chain: chain, index: index, introducerId: introducerId, team: team };
+      }
+      // 追加画面の案内用：紹介者の同じ側の直紹介の先端（積み上がりの末尾）。
+      // まだ誰もいなければ null。excludeIds（編集中の人の配下など）は除く
+      function stackTipFor(members, introducerId, team, excludeIds) {
+        if (introducerId == null || (team !== "left" && team !== "right")) return null;
+        var byIdMap = new Map(members.map(function (m) { return [m.id, m]; }));
+        if (!byIdMap.has(introducerId)) return null;
+        var desc = descendantIds(members, introducerId);
+        var best = null, bestDist = -1;
+        members.forEach(function (m) {
+          if (m.introducer_id !== introducerId) return;
+          if (excludeIds && excludeIds.has(m.id)) return;
+          if (!desc.has(m.id)) return;
+          if (effectiveTeam(members, m.id) !== team) return;
+          // 紹介者からの距離（深いほど先端に近い）。同点は後から追加された人
+          var dist = 0, cursor = m, guard = new Set();
+          while (cursor && cursor.id !== introducerId && !guard.has(cursor.id)) {
+            guard.add(cursor.id); dist++;
+            cursor = cursor.parent_id != null ? byIdMap.get(cursor.parent_id) : null;
+          }
+          if (!cursor || cursor.id !== introducerId) return;
+          if (dist > bestDist || (dist === bestDist && best && m.id > best.id)) { best = m; bestDist = dist; }
+        });
+        return best;
+      }
+      // 積み上がりの順番を入れ替える。隣り合う2人（上＝upper、下＝lower）の
+      // 位置だけを交換し、それぞれの配下（列の続き以外）はそのまま付いていく。
+      // 列の続き（lower の下の列メンバー）は upper の下へつなぎ直す
+      function swapStackOrder(memberId, dir) {
+        var members = sheet().members;
+        var info = stackChainOf(members, memberId);
+        if (!info) return false;
+        var otherIndex = info.index + dir;
+        if (otherIndex < 0 || otherIndex >= info.chain.length) return false;
+        var upper = dir < 0 ? info.chain[otherIndex] : info.chain[info.index];
+        var lower = dir < 0 ? info.chain[info.index] : info.chain[otherIndex];
+        var lowerIndex = dir < 0 ? info.index : otherIndex;
+        var nextInChain = lowerIndex + 1 < info.chain.length ? info.chain[lowerIndex + 1] : null;
+        snapshot();
+        var upperParent = upper.parent_id;
+        lower.parent_id = upperParent;
+        upper.parent_id = lower.id;
+        if (nextInChain) nextInChain.parent_id = upper.id;
+        saveState();
+        render();
+        showToast("直紹介の順番を入れ替えました（" + displayName(lower) + "さんと" + displayName(upper) + "さん）。間違えたときは「↶ 元に戻す」で取り消せます。", 5000);
+        return true;
+      }
+
       // 顔写真の表示（形は会員種別で決まる。三角は内側の面を重ねて枠に見せる）
       // 写真がある人は一回り大きく（has-photo）。肩書きがある人は枠の色を
       // 肩書きカラーにする（丸＝枠線の色、三角＝三角そのものの色）
@@ -2562,9 +2941,22 @@
       // 端末に合わせる）。どちらも端末に記憶し、次回も引き継ぐ
       var printOrientation = "landscape";
       var themeMode = "auto";
-      // 表示フィルタ（全員／One以上／GM以上／PM以上／ECM以上／メインラインのみ）。
-      // 初期値は「全員」で、選んだフィルタは端末に記憶する
-      var viewFilter = "all";
+      // 表示フィルタ（タブ式。v2.72.0）。
+      // 「肩書き」タブ：全員／One以上／GM以上／PM以上／ECM以上（1つ選択）
+      // 「ライン」タブ：メインの人からみた第1〜第3ライン×左右（複数選択。
+      // 空＝ラインでは絞らない）。両方選ぶと組み合わせ（両方に当てはまる
+      // 人だけ）になる。初期値は「全員」で、選択は端末に記憶する。
+      // 旧版の viewFilter（1つ選択）も読み込めるようにし、保存時も
+      // 旧版で開いたとき近い表示になる値を一緒に残す
+      var filterTitle = "all";
+      var filterLines = [];
+      var filterTab = "title";
+      function legacyViewFilterValue() {
+        var sorted = filterLines.slice().sort().join(",");
+        if (filterTitle === "all" && sorted === "1L,1R") return "main";
+        if (!filterLines.length) return filterTitle;
+        return filterTitle;
+      }
       (function loadPanelState() {
         try {
           var raw = localStorage.getItem(UI_KEY);
@@ -2578,13 +2970,23 @@
             if (typeof p.lastAt === "string") lastDataInfo.at = p.lastAt;
             if (p.printOrient === "portrait" || p.printOrient === "landscape") printOrientation = p.printOrient;
             if (p.theme === "light" || p.theme === "dark" || p.theme === "auto") themeMode = p.theme;
-            if (["all", "One", "GM", "PM", "ECM", "main"].indexOf(p.viewFilter) >= 0) viewFilter = p.viewFilter;
+            if (["all", "One", "GM", "PM", "ECM"].indexOf(p.filterTitle) >= 0 || Array.isArray(p.filterLines)) {
+              if (["all", "One", "GM", "PM", "ECM"].indexOf(p.filterTitle) >= 0) filterTitle = p.filterTitle;
+              if (Array.isArray(p.filterLines)) {
+                filterLines = LINE_SLOTS.filter(function (slot) { return p.filterLines.indexOf(slot) !== -1; });
+              }
+              if (p.filterTab === "title" || p.filterTab === "line") filterTab = p.filterTab;
+            } else if (["all", "One", "GM", "PM", "ECM", "main"].indexOf(p.viewFilter) >= 0) {
+              // 旧版の1つ選択フィルタを引き継ぐ
+              if (p.viewFilter === "main") { filterTitle = "all"; filterLines = ["1L", "1R"]; filterTab = "line"; }
+              else filterTitle = p.viewFilter;
+            }
           }
         } catch (e) { /* 読めなければ初期状態（すべて閉）で始める */ }
       })();
       function savePanelState() {
         try {
-          var out = { legend: panelOpen.legend, type: panelOpen.type, title: panelOpen.title, lines: panelOpen.lines, headStats: headOpen.stats, headReserve: headOpen.file, lastCount: lastDataInfo.count, lastAt: lastDataInfo.at, printOrient: printOrientation, theme: themeMode, viewFilter: viewFilter };
+          var out = { legend: panelOpen.legend, type: panelOpen.type, title: panelOpen.title, lines: panelOpen.lines, headStats: headOpen.stats, headReserve: headOpen.file, lastCount: lastDataInfo.count, lastAt: lastDataInfo.at, printOrient: printOrientation, theme: themeMode, viewFilter: legacyViewFilterValue(), filterTitle: filterTitle, filterLines: filterLines.slice(), filterTab: filterTab };
           localStorage.setItem(UI_KEY, JSON.stringify(out));
         } catch (e) { /* 保存できなくても開閉自体はその場で効く */ }
       }
@@ -2709,37 +3111,64 @@
       }
 
       // ================= 表示フィルタ =================
-      // 見せる相手によって表示を絞るためのフィルタ。画面・印刷・PDFの
-      // すべてに反映するが、集計（人数・ポイント）はフィルタに関係なく
-      // 常に全体で計算する（表示だけを絞る）。
+      // 見せる相手によって表示を絞るためのフィルタ（タブ式。v2.72.0）。
+      // 画面・印刷・PDFのすべてに反映するが、集計（人数・ポイント）は
+      // フィルタに関係なく常に全体で計算する（表示だけを絞る）。
+      // 「肩書き」タブ（全員／One以上／GM以上／PM以上／ECM以上）と
+      // 「ライン」タブ（メインの人からみた第1〜第3ライン×左右の複数選択）
+      // を組み合わせられ、両方選ぶと両方に当てはまる人だけを表示する。
       // 肩書きの順位は One < GM < PM < ECM < DCM < PDCM。
       // 「GM以上」なら GM・PM・ECM・DCM・PDCM を表示し、One・無肩書き・
       // 失効・対象外の肩書きは非表示にする（他の「○○以上」も同様）。
-      // 「メインラインのみ」は第1ラインの経路上の人だけを表示する。
+      // ラインは、選んだスロット（例：第1ライン（左）・第2ライン（右））
+      // の経路上の人だけを表示する。「メインラインのみ」は第1ライン
+      // 左右、「左のラインのみ」は第1〜第3の左、「右のラインのみ」は
+      // 第1〜第3の右を選ぶ近道。ラインの先端はメインの人ごとの設定を使う。
       // 非表示になった人の配下で表示される人は、表示される一番近い上の
       // 人に繋ぎ替えて表示し、構造が途切れないようにする。繋ぎ替えた
       // 線の色は、その人が元の経路で通っているラインの色を引き継ぐ
       // （layoutForest が子のライン所属で色を決めるため自動でそうなる）
       var TITLE_RANK = { "One": 1, "GM": 2, "PM": 3, "ECM": 4, "DCM": 5, "PDCM": 6 };
-      var FILTER_LABELS = { "all": "全員", "One": "One以上", "GM": "GM以上", "PM": "PM以上", "ECM": "ECM以上", "main": "メインラインのみ" };
-      function filterLabelOf(key) { return FILTER_LABELS[key] || "全員"; }
+      var FILTER_TITLE_LABELS = { "all": "全員", "One": "One以上", "GM": "GM以上", "PM": "PM以上", "ECM": "ECM以上" };
+      function isFilterActive() { return filterTitle !== "all" || filterLines.length > 0; }
+      function filterLinesLabel() {
+        if (!filterLines.length) return "";
+        var sorted = LINE_SLOTS.filter(function (slot) { return filterLines.indexOf(slot) !== -1; });
+        var key = sorted.join(",");
+        if (key === "1L,1R") return "メインラインのみ";
+        if (key === "1L,2L,3L") return "左のラインのみ";
+        if (key === "1R,2R,3R") return "右のラインのみ";
+        return sorted.map(function (slot) { return lineSlotLabel(slot); }).join("・");
+      }
+      function filterLabelOf() {
+        var parts = [];
+        if (filterTitle !== "all") parts.push(FILTER_TITLE_LABELS[filterTitle] || filterTitle);
+        var lineLabel = filterLinesLabel();
+        if (lineLabel) parts.push(lineLabel);
+        return parts.length ? parts.join("＋") : "全員";
+      }
       function filteredForest(members, sh) {
-        if (viewFilter === "all") return buildForest(members);
-        var mainPath = null;
-        if (viewFilter === "main") {
+        if (!isFilterActive()) return buildForest(members);
+        var linePath = null;
+        if (filterLines.length) {
           var paths = computeLinePaths(members, sh);
-          mainPath = paths[1] || null;
-          if (!mainPath) return [];
+          linePath = new Set();
+          filterLines.forEach(function (slot) {
+            if (paths[slot]) paths[slot].forEach(function (id) { linePath.add(id); });
+          });
         }
-        var minRank = TITLE_RANK[viewFilter] || 0;
+        var minRank = TITLE_RANK[filterTitle] || 0;
         var byIdMap = new Map(members.map(function (m) { return [m.id, m]; }));
         function visible(m) {
-          if (viewFilter === "main") return mainPath.has(m.id);
-          if (isExpired(m)) return false;
-          var rank = TITLE_RANK[normTitle(m.title)];
-          return typeof rank === "number" && rank >= minRank;
+          if (filterTitle !== "all") {
+            if (isExpired(m)) return false;
+            var rank = TITLE_RANK[normTitle(m.title)];
+            if (!(typeof rank === "number" && rank >= minRank)) return false;
+          }
+          if (linePath && !linePath.has(m.id)) return false;
+          return true;
         }
-        // 表示される人だけを残し、紹介者（親）は「表示される一番近い上の人」に
+        // 表示される人だけを残し、付ける位置（親）は「表示される一番近い上の人」に
         // 繋ぎ替えたコピーで森を作る（元のデータは一切変更しない）
         var copies = [];
         members.forEach(function (m) {
@@ -3098,15 +3527,15 @@
           if (forest.length === 0) {
             // フィルタに当てはまる人がいないときは、空の図ではなく理由と戻し方を出す
             el("zoom-ctl").style.display = "none";
-            var fLabel = filterLabelOf(viewFilter);
-            var fMsg = viewFilter === "main"
-              ? "メインライン（第1ライン）がまだ設定されていないか、経路上の人がいません。「ライン設定」で第1ラインの先端を設定すると表示されます。"
+            var fLabel = filterLabelOf();
+            var fMsg = filterLines.length
+              ? "選んだライン（" + esc(filterLinesLabel()) + "）がまだ設定されていないか、経路上の人に肩書きの条件に合う人がいません。「ライン設定」でいまのメインの人のライン先端を設定するか、フィルタの組み合わせを変えてください。"
               : "「" + esc(fLabel) + "」に当てはまる人がまだいません。肩書きが付いた人が増えると、ここに表示されます。";
             scroll.innerHTML =
               '<div class="empty-state"><h2>表示フィルタ「' + esc(fLabel) + '」では、表示できる人がいません</h2>' +
               "<p>" + fMsg + "<br/>集計はフィルタに関係なく全体で計算されています。</p>" +
               '<button type="button" class="cta" id="filter-reset">全員を表示する</button></div>';
-            el("filter-reset").addEventListener("click", function () { setViewFilter("all"); });
+            el("filter-reset").addEventListener("click", function () { clearViewFilter(); });
           } else {
           var focusNode = focusId != null ? findNode(forest, focusId) : null;
           var viewForest = focusNode ? [focusNode] : forest;
@@ -3180,7 +3609,7 @@
         var slots = isSlot ? [entry] : [String(p) + "L", String(p) + "R"];
         var tipNames = [];
         slots.forEach(function (slot) {
-          var endId = sh && sh.line_ends ? sh.line_ends[slot] : null;
+          var endId = sh ? effectiveLineEnds(sh, members)[slot] : null;
           if (typeof endId !== "number") return;
           var tip = null;
           members.forEach(function (m) { if (m.id === endId) tip = m; });
@@ -3213,7 +3642,9 @@
         var used = usedLineSlots(sheet() ? sheet().members : []);
         if (used.length === 0) { box.innerHTML = ""; box.style.display = "none"; return; }
         box.style.display = "";
-        box.innerHTML = '<div class="line-legend"><div class="legend-head"><b>ラインの凡例</b></div>' +
+        var legendBase = lineBaseMember(sheet() ? sheet().members : []);
+        box.innerHTML = '<div class="line-legend"><div class="legend-head"><b>ラインの凡例</b>' +
+          (legendBase ? '<span class="tl-note">' + esc(displayName(legendBase)) + "さん" + (mainId === legendBase.id ? "（メインの人）" : "（トップ・メイン未選択）") + "用のライン</span>" : "") + "</div>" +
           legendRowsHTML(false, used) +
           '<div class="line-legend-actions"><button type="button" id="legend-lines">ライン設定</button>' +
           '<button type="button" id="legend-edit">コメントを編集</button></div></div>';
@@ -3272,7 +3703,7 @@
       function closeLegendEditor() { el("legend-overlay").classList.remove("show"); }
 
       // ================= ライン設定 =================
-      // ラインごとに先端（末端）の人を1人選ぶ。選んだ人から上へ紹介者を
+      // ラインごとに先端（末端）の人を1人選ぶ。選んだ人から上へ「すぐ上の人」を
       // たどり、シートのトップまでの経路全体がそのラインになる。
       // 変更は選んだ時点で保存され、図にすぐ反映される。
       //
@@ -3315,7 +3746,9 @@
         var eff = effectiveTeam(members, m.id);
         if (eff) parts.push(teamLabel(eff));
         var parent = m.parent_id != null ? members.filter(function (x) { return x.id === m.parent_id; })[0] : null;
-        parts.push(parent ? "紹介者：" + displayName(parent) + "さん" : "トップ");
+        parts.push(parent ? "すぐ上：" + displayName(parent) + "さん" : "トップ");
+        var introducer = m.introducer_id != null ? members.filter(function (x) { return x.id === m.introducer_id; })[0] : null;
+        if (introducer && introducer.id !== m.parent_id) parts.push("紹介者：" + displayName(introducer) + "さん");
         return parts.join(" ・ ");
       }
       // その側（"L"／"R"）の先端候補：その側の枝の全員＋中央・メインより上・
@@ -3345,14 +3778,15 @@
       function lineCandidateListHTML(slot, query) {
         var members = sheet().members;
         var side = slot.charAt(1);
-        var endId = sheet().line_ends ? sheet().line_ends[slot] : null;
+        var endId = effectiveLineEnds(sheet(), members)[slot];
         var ctx = branchContext(members);
         var q = searchFold(query);
         var cands = lineEndCandidates(members, side, endId).filter(function (mm) {
           if (!q) return true;
           var parent = mm.parent_id != null ? members.filter(function (x) { return x.id === mm.parent_id; })[0] : null;
+          var introducer2 = mm.introducer_id != null ? members.filter(function (x) { return x.id === mm.introducer_id; })[0] : null;
           var hay = searchFold(displayName(mm) + " " + (mm.title || "") + " " + memberTypeLabel(mm) + " " +
-            (parent ? displayName(parent) : "") + " " + memberPositionLabel(members, mm, ctx));
+            (parent ? displayName(parent) : "") + " " + (introducer2 ? displayName(introducer2) : "") + " " + memberPositionLabel(members, mm, ctx));
           return hay.indexOf(q) !== -1;
         });
         if (!cands.length) {
@@ -3375,10 +3809,22 @@
         var sh = sheet();
         var members = sh.members;
         var paths = computeLinePaths(members, sh);
-        var ends = sh.line_ends || {};
+        var ends = effectiveLineEnds(sh, members);
+        var base = lineBaseMember(members);
+        var own = hasOwnLineEnds(sh, members);
         var html = "";
         if (!members.length) {
           html += '<p class="info-box">まだメンバーがいません。先に人を追加してください。</p>';
+        } else if (base) {
+          var baseLabel = displayName(base) + "さん" + (mainId === base.id ? "（メインの人）" : "（トップ・メイン未選択）");
+          html += '<p class="info-box"><b>' + esc(baseLabel) + "用のライン設定です。</b>" +
+            (own
+              ? "このメインの人専用に覚えています。メインの人を変更すると、その人用に設定したラインに切り替わります（戻すと、この設定がそのまま出ます）。"
+              : "まだ" + esc(displayName(base)) + "さん専用の設定がないため、従来のライン設定を表示しています。ここで先端を選ぶ／解除すると、" + esc(displayName(base)) + "さん専用として覚えます（他のメインの人の設定は変わりません）。") +
+            (own && !isTopLineBase(sh, members)
+              ? '<span class="line-set-actions" style="display:flex"><button type="button" data-line-reset-own="1">このメインの人専用の設定をやめて、従来のライン設定に戻す</button></span>'
+              : "") +
+            "</p>";
         }
         [1, 2, 3].forEach(function (p) {
           html += '<div class="line-set-row"><div class="line-set-head"><span class="legend-swatch p' + p + '"></span><b>' + lineLabel(p) + "</b></div>";
@@ -3416,7 +3862,7 @@
                 ? '<div class="line-picker">' +
                   '<label class="f-label" for="' + idPrefix + slot + '-search" style="margin-top:8px">' + sideName + '側の先端の人を検索</label>' +
                   '<input class="f-input" id="' + idPrefix + slot + '-search" type="search" data-line-search="' + slot +
-                  '" placeholder="名前・肩書き・紹介者で検索" value="' + esc(linePickerOpen.query) + '" />' +
+                  '" placeholder="名前・肩書き・すぐ上の人・紹介者で検索" value="' + esc(linePickerOpen.query) + '" />' +
                   '<p class="line-cand-count">候補は、メインの人から見て' + sideName + 'の枝にいる全員と、中央・メインより上の人です（その人の左／右チームは関係ありません）。反対側の枝の人は、その人の編集画面から先端に設定できます。</p>' +
                   '<div class="line-cand-list" data-line-list="' + slot + '">' + lineCandidateListHTML(slot, linePickerOpen.query) + "</div>" +
                   "</div>"
@@ -3455,28 +3901,44 @@
             var member = byId(memberId);
             if (!member) return;
             snapshot();
-            if (!sheet().line_ends) sheet().line_ends = {};
-            sheet().line_ends[slot] = memberId;
+            var ownEnds = ensureOwnLineEnds(sheet());
+            ownEnds[slot] = memberId;
+            mirrorCommonLineEnds(sheet());
             linePickerOpen.slot = slot;
             saveState();
             repaint();
             render();
-            showToast(lineSlotLabel(slot) + "の先端を" + displayName(member) + "さんに設定しました。", 4000);
+            var baseForToast = lineBaseMember(sheet().members);
+            showToast((baseForToast ? displayName(baseForToast) + "さん用の" : "") + lineSlotLabel(slot) + "の先端を" + displayName(member) + "さんに設定しました（このメインの人専用に覚えています）。", 5000);
           });
         });
         container.querySelectorAll("[data-line-clear]").forEach(function (b) {
           b.addEventListener("click", function () {
             snapshot();
-            if (sheet().line_ends) delete sheet().line_ends[b.getAttribute("data-line-clear")];
+            var ownEnds2 = ensureOwnLineEnds(sheet());
+            delete ownEnds2[b.getAttribute("data-line-clear")];
+            mirrorCommonLineEnds(sheet());
             saveState();
             repaint();
             render();
           });
         });
+        container.querySelectorAll("[data-line-reset-own]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var base = lineBaseMember(sheet().members);
+            if (!base || !sheet().line_ends_by_main) return;
+            snapshot();
+            delete sheet().line_ends_by_main[String(base.id)];
+            saveState();
+            repaint();
+            render();
+            showToast(displayName(base) + "さん専用のライン設定をやめ、従来のライン設定に戻しました。間違えたときは「↶ 元に戻す」で取り消せます。", 5000);
+          });
+        });
       }
       function paintLineSettings() {
         var html = '<div class="grab"></div><h2>ライン設定</h2>' +
-          '<p class="lead">ラインごとに、左側と右側で別々に先端（末端）の人を選べます（第1〜第3ライン×左右で最大6本）。選んだ人から上へ紹介者をたどり、シートのトップ（自分）までの経路全体が、そのラインとして自動でつながります。先端の候補は、メインの人から見てその側（左／右）の枝にいる全員と、中央・メインより上の人です。その人の左／右チームは関係ないので、左の枝の先で右チームの人も左側の先端に選べます。候補は名前・肩書き・紹介者で検索できます。反対側の枝の人を先端にしたいときは、その人の編集画面から設定してください。ライン同士が重なる区間は、優先順位の高いライン（第1＞第2＞第3）の色で表示されます。</p>' +
+          '<p class="lead">ラインごとに、左側と右側で別々に先端（末端）の人を選べます（第1〜第3ライン×左右で最大6本）。選んだ人から上へ「すぐ上の人」をたどり、シートのトップ（自分）までの経路全体が、そのラインとして自動でつながります。先端の候補は、メインの人から見てその側（左／右）の枝にいる全員と、中央・メインより上の人です。その人の左／右チームは関係ないので、左の枝の先で右チームの人も左側の先端に選べます。候補は名前・肩書き・すぐ上の人・紹介者で検索できます。反対側の枝の人を先端にしたいときは、その人の編集画面から設定してください。ライン同士が重なる区間は、優先順位の高いライン（第1＞第2＞第3）の色で表示されます。<b>ラインはメインの人ごとに覚えます。</b>メインの人を変更すると、その人用に設定した第1〜第3ラインが表示されるので、人ごとに変えて説明できます。</p>' +
           lineSettingsRowsHTML("line-end-") +
           '<div class="btn-row"><button type="button" class="btn-cancel" id="line-comment">凡例のコメントを編集</button>' +
           '<button type="button" class="btn-save" id="line-close">閉じる</button></div>';
@@ -3491,7 +3953,7 @@
         var box = el("line-settings-panel");
         if (!box) return;
         box.innerHTML = '<div class="line-set-panel">' +
-          '<p class="lead">ラインごとに、左側と右側で別々に先端（末端）の人を選べます（第1〜第3ライン×左右で最大6本）。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。選ぶと、その人からトップまでの経路全体がそのラインになります。ライン同士が重なっても大丈夫で、表示は優先順位の高いライン（第1＞第2＞第3）の色が優先されます。</p>' +
+          '<p class="lead">ラインごとに、左側と右側で別々に先端（末端）の人を選べます（第1〜第3ライン×左右で最大6本）。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。選ぶと、その人からトップまでの経路全体がそのラインになります。ライン同士が重なっても大丈夫で、表示は優先順位の高いライン（第1＞第2＞第3）の色が優先されます。<b>ラインはメインの人ごとに覚えます。</b>メインを変更すると、その人用のラインに切り替わります。</p>' +
           lineSettingsRowsHTML("ils-end-") +
           '<div class="line-legend-actions"><button type="button" id="ils-comment">凡例のコメントを編集</button></div>' +
           "</div>";
@@ -3511,7 +3973,8 @@
         el("scroll").scrollTo({ left: 0, top: 0 });
       }
       // メインの人（集計の基準）の設定・解除。図の表示範囲・ズーム・
-      // スクロール位置は変えず、上の集計と段数の表示換算だけを切り替える
+      // スクロール位置は変えず、集計・段数と、そのメインの人用に覚えた
+      // ライン設定だけを切り替える（v2.72.0）
       function setMain(id) {
         mainId = id;
         confirmDelete = false;
@@ -3540,47 +4003,111 @@
       // 表示フィルタの切り替え（選択は端末に記憶し、画面・印刷・PDFに反映する。
       // 集計はフィルタに関係なく全体で計算する）
       function updateFilterUI(visibleCount, totalCount) {
-        document.querySelectorAll("[data-filter]").forEach(function (btn) {
-          var on = btn.getAttribute("data-filter") === viewFilter;
+        document.querySelectorAll("[data-filter-tab]").forEach(function (btn) {
+          var on = btn.getAttribute("data-filter-tab") === filterTab;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        var bodyTitle = el("filter-body-title"), bodyLine = el("filter-body-line");
+        if (bodyTitle) bodyTitle.hidden = filterTab !== "title";
+        if (bodyLine) bodyLine.hidden = filterTab !== "line";
+        document.querySelectorAll("[data-filter-title]").forEach(function (btn) {
+          var on = btn.getAttribute("data-filter-title") === filterTitle;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        document.querySelectorAll("[data-filter-line]").forEach(function (btn) {
+          var on = filterLines.indexOf(btn.getAttribute("data-filter-line")) !== -1;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var sortedKey = LINE_SLOTS.filter(function (slot) { return filterLines.indexOf(slot) !== -1; }).join(",");
+        var presetKey = !filterLines.length ? "clear"
+          : sortedKey === "1L,1R" ? "main"
+          : sortedKey === "1L,2L,3L" ? "left"
+          : sortedKey === "1R,2R,3R" ? "right" : "";
+        document.querySelectorAll("[data-filter-preset]").forEach(function (btn) {
+          var on = btn.getAttribute("data-filter-preset") === presetKey;
           btn.classList.toggle("active", on);
           btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
         var fc = el("filter-current");
-        if (fc) fc.textContent = "表示フィルタ：" + filterLabelOf(viewFilter);
+        if (fc) fc.textContent = "表示フィルタ：" + filterLabelOf();
         var ft = el("filter-toggle");
-        if (ft) ft.classList.toggle("filtered", viewFilter !== "all");
+        if (ft) {
+          ft.classList.toggle("filtered", isFilterActive());
+          ft.title = "表示フィルタ：" + filterLabelOf();
+        }
         var st = el("filter-status");
         if (st) {
-          st.textContent = viewFilter === "all" || !totalCount
-            ? ""
-            : "「" + filterLabelOf(viewFilter) + "」表示中 " + visibleCount + "人／全体 " + totalCount + "人（集計は全体）";
+          st.textContent = !isFilterActive() || !totalCount
+            ? (totalCount ? "全員を表示中（全体 " + totalCount + "人）" : "")
+            : "「" + filterLabelOf() + "」表示中 " + visibleCount + "人／全体 " + totalCount + "人（集計は全体）";
         }
       }
-      function setViewFilter(key) {
-        if (!FILTER_LABELS[key]) return;
-        viewFilter = key;
+      function applyFilterChange() {
         savePanelState();
         render();
         fitZoom();
         el("scroll").scrollTo({ left: 0, top: 0 });
       }
+      function setFilterTitle(key) {
+        if (!FILTER_TITLE_LABELS[key]) return;
+        filterTitle = key;
+        applyFilterChange();
+      }
+      function toggleFilterLine(slot) {
+        if (LINE_SLOTS.indexOf(slot) === -1) return;
+        var i = filterLines.indexOf(slot);
+        if (i === -1) filterLines.push(slot);
+        else filterLines.splice(i, 1);
+        filterLines = LINE_SLOTS.filter(function (s2) { return filterLines.indexOf(s2) !== -1; });
+        applyFilterChange();
+      }
+      function setFilterPreset(preset) {
+        if (preset === "main") filterLines = ["1L", "1R"];
+        else if (preset === "left") filterLines = ["1L", "2L", "3L"];
+        else if (preset === "right") filterLines = ["1R", "2R", "3R"];
+        else if (preset === "clear") filterLines = [];
+        else return;
+        applyFilterChange();
+      }
+      function clearViewFilter() {
+        filterTitle = "all";
+        filterLines = [];
+        applyFilterChange();
+      }
       // フィルタは折りたたみ式：常時は現在の選択だけ小さく出し、
-      // タップで展開して選ぶ。選んだら自動で閉じる
+      // タップで展開してタブで選ぶ。複数選択できるよう、選んでも
+      // 自動では閉じず、「閉じる」か上の表示フィルタで閉じる
       function setFilterPanelOpen(open) {
         var panel = el("filter-panel");
         var toggle = el("filter-toggle");
         if (panel) panel.classList.toggle("open", !!open);
         if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) updateFilterUI(countForestNodes(currentForest()), sheet().members.length);
       }
       el("filter-toggle").addEventListener("click", function () {
         setFilterPanelOpen(!el("filter-panel").classList.contains("open"));
       });
-      document.querySelectorAll("[data-filter]").forEach(function (btn) {
+      document.querySelectorAll("[data-filter-tab]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          setViewFilter(btn.getAttribute("data-filter"));
-          setFilterPanelOpen(false);
+          filterTab = btn.getAttribute("data-filter-tab") === "line" ? "line" : "title";
+          savePanelState();
+          updateFilterUI(countForestNodes(currentForest()), sheet().members.length);
         });
       });
+      document.querySelectorAll("[data-filter-title]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setFilterTitle(btn.getAttribute("data-filter-title")); });
+      });
+      document.querySelectorAll("[data-filter-line]").forEach(function (btn) {
+        btn.addEventListener("click", function () { toggleFilterLine(btn.getAttribute("data-filter-line")); });
+      });
+      document.querySelectorAll("[data-filter-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setFilterPreset(btn.getAttribute("data-filter-preset")); });
+      });
+      el("filter-clear-all").addEventListener("click", clearViewFilter);
+      el("filter-close").addEventListener("click", function () { setFilterPanelOpen(false); });
 
       // ================= 全画面（図だけ）モード =================
       // ヘッダーを隠して図を画面いっぱいに広げる。
@@ -3663,6 +4190,16 @@
         var below = counts.get(m.id) || 0;
         var childCount = sheet().members.filter(function (x) { return x.parent_id === m.id; }).length;
         var parentName = m.parent_id != null && byId(m.parent_id) ? displayName(byId(m.parent_id)) : null;
+        var introducerName = m.introducer_id != null && byId(m.introducer_id) ? displayName(byId(m.introducer_id)) : null;
+        var directLeft = 0, directRight = 0, directCount = 0;
+        sheet().members.forEach(function (x) {
+          if (x.introducer_id !== m.id) return;
+          directCount++;
+          var t = effectiveTeam(sheet().members, x.id);
+          if (t === "left") directLeft++; else if (t === "right") directRight++;
+        });
+        var stackInfo = stackChainOf(sheet().members, m.id);
+        var stackIntroducerName = stackInfo && byId(stackInfo.introducerId) ? displayName(byId(stackInfo.introducerId)) : null;
         var effP = effectiveTeamInfo(sheet().members, m.id);
         var typeInfo = isExpired(m) ? "失効 ○ 0pt（集計の人数にもポイントにも数えません）" : memberTypeLabel(m);
 
@@ -3670,7 +4207,8 @@
         var panelPaths = computeLinePaths(sheet().members, sheet());
         var panelLines = linesOfMember(panelPaths, m.id);
         var panelTop = panelLines.length ? panelLines[0] : 0;
-        var panelEnds = LINE_SLOTS.filter(function (slot) { return sheet().line_ends && sheet().line_ends[slot] === m.id; });
+        var panelEnds = LINE_SLOTS.filter(function (slot) { return effectiveLineEnds(sheet(), sheet().members)[slot] === m.id; });
+        var panelBase = lineBaseMember(sheet().members);
         if (m.photo && !isExpired(m)) {
           photoHtml = '<button type="button" class="panel-photo" id="panel-photo" aria-label="' + esc(displayName(m)) + 'の写真を大きく見る">' + faceHTML(m, displayName(m) + "の顔写真") + "</button>";
         } else {
@@ -3681,7 +4219,8 @@
         if (confirmDelete) {
           deleteHtml =
             '<div class="delete-confirm"><p>' + esc(displayName(m)) + "さんを削除しますか？直下の " + childCount + " 人は、" +
-            (parentName ? esc(parentName) + "さんの下へ" : "トップへ") + "自動でつながります。</p>" +
+            (parentName ? esc(parentName) + "さんの下へ" : "トップへ") + "自動でつながります。" +
+            (directCount > 0 ? "紹介者がこの人になっている " + directCount + " 人は、紹介者が未設定になります。" : "") + "</p>" +
             '<div class="row"><button type="button" class="do" id="del-do">削除する</button>' +
             '<button type="button" class="cancel" id="del-cancel">やめる</button></div></div>';
         } else {
@@ -3701,8 +4240,11 @@
           '<div class="panel-text">' +
           (m.photo && !isExpired(m) ? '<p class="hint">写真をタップすると大きく表示されます</p>' : "") +
           '<p class="hint">' + esc(typeInfo) + "</p>" +
+          '<p class="hint">すぐ上：' + (parentName ? esc(parentName) + "さん" : "トップ") + "／紹介者：" + (introducerName ? esc(introducerName) + "さん" : "未設定") +
+          (directCount > 0 ? "<br/>直紹介：" + directCount + "人（左" + directLeft + "人・右" + directRight + "人）" : "") +
+          (stackInfo && stackInfo.chain.length > 1 ? "<br/>直紹介の積み上がり：" + esc(stackIntroducerName || "") + "さんの" + (stackInfo.team === "left" ? "左" : "右") + "チーム " + stackInfo.chain.length + "人中 " + (stackInfo.index + 1) + "番目" : "") + "</p>" +
           (sheet().tally_mode === "manual" ? '<p class="hint">集計はシート設定「手入力」：この人の入力値（左 ' + fmtPt(manualPointValue(m.manual_left_points)) + "pt／右 " + fmtPt(manualPointValue(m.manual_right_points)) + "pt）が、基準にしたときの集計に使われます</p>" : '<p class="hint">集計はシート設定「自動計算」：メインの人から見て、図の左の枝と右の枝で数えます</p>') +
-          (mainId === m.id ? '<p class="hint"><b>この人がメインの人です。</b>上の集計は、この人の配下だけ（本人は含めない）を、メインの人から見た図の左・右で分けた人数とポイントです。メインにしても図の表示は全体のまま変わりません。</p>' : "") +
+          (mainId === m.id ? '<p class="hint"><b>この人がメインの人です。</b>上の集計は、この人の配下だけ（本人は含めない）を、メインの人から見た図の左・右で分けた人数とポイントです。メインにしても図の表示は全体のまま変わりません。ラインはこの人用に設定したものが表示され、段数はこの人の直紹介が1段目になります。</p>' : "") +
           (focusId === m.id && mainId !== m.id ? '<p class="hint">この人から先だけを表示中です（集計の基準＝メインの人とは別の操作です）。</p>' : "") +
           (m.memo ? '<p class="memo">' + esc(m.memo) + "</p>" : '<p class="memo none">情報はまだありません（「編集する」から追加できます）</p>') +
           "</div></div>" +
@@ -3717,14 +4259,18 @@
           '<button type="button" class="btn-act" id="act-add-above">この人の上に人を追加</button>' +
           '<button type="button" class="btn-act" id="act-edit">編集する</button>' +
           '<button type="button" class="btn-act" id="act-close">閉じる</button>' +
+          (stackInfo && stackInfo.chain.length > 1
+            ? (stackInfo.index > 0 ? '<button type="button" class="btn-act" id="act-stack-up">直紹介の順番：1つ上へ</button>' : "") +
+              (stackInfo.index < stackInfo.chain.length - 1 ? '<button type="button" class="btn-act" id="act-stack-down">直紹介の順番：1つ下へ</button>' : "")
+            : "") +
           '<button type="button" class="btn-act merge" id="act-merge-file" style="grid-column:1/-1">この人の配下にファイルを取り込む（合体）<small>他の人の組織図ファイルを、この人の下にまるごと付けます</small></button>' +
           "</div>" +
           '<p class="hint" style="margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--dim)"><b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b>新しい人がその人の上に入り、つながりは自動でつなぎ直されます。</p>' +
-          '<p class="hint" style="margin:12px 0 0;font-size:12px;color:var(--dim)">ライン：' +
+          '<p class="hint" style="margin:12px 0 0;font-size:12px;color:var(--dim)">ライン' + (panelBase ? "（" + esc(displayName(panelBase)) + "さん" + (mainId === panelBase.id ? "・メインの人" : "・トップ") + "用）" : "") + "：" +
           (panelLines.length
             ? "<b>" + esc(linesText(panelLines)) + "通過</b>" + (panelEnds.length ? "（" + panelEnds.map(function (slot) { return lineSlotLabel(slot) + "の先端"; }).join("・") + "）" : "")
             : "どのラインにも入っていません") +
-          "<br/>ラインは「ライン設定」で先端の人を選ぶか、「編集する」画面でこの人を先端に設定すると、その人からトップまでの経路が自動でつながります。</p>" +
+          "<br/>ラインはメインの人ごとに覚えます。「ライン設定」で先端の人を選ぶか、「編集する」画面でこの人を先端に設定すると、その人からトップまでの経路が自動でつながります。メインを変更すると、その人用のラインに切り替わります。</p>" +
           '<button type="button" class="btn-act" id="act-lines" style="width:100%;margin-top:8px">ライン設定を開く</button>' + deleteHtml;
 
         panel.className = "show";
@@ -3749,6 +4295,10 @@
         el("act-add-above").addEventListener("click", function () { openForm({ kind: "above", target: m }); });
         el("act-edit").addEventListener("click", function () { openForm({ kind: "edit", member: m }); });
         el("act-merge-file").addEventListener("click", function () { startMergeImport(m.id); });
+        var stackUp = el("act-stack-up");
+        if (stackUp) stackUp.addEventListener("click", function () { swapStackOrder(m.id, -1); });
+        var stackDown = el("act-stack-down");
+        if (stackDown) stackDown.addEventListener("click", function () { swapStackOrder(m.id, 1); });
         el("act-lines").addEventListener("click", openLineSettings);
         var ask = el("del-ask");
         if (ask) ask.addEventListener("click", function () { confirmDelete = true; renderPanel(); });
@@ -3757,11 +4307,24 @@
         var doDel = el("del-do");
         if (doDel) doDel.addEventListener("click", function () {
           snapshot();
-          // 直下の人は、この人の紹介者（いなければトップ）へつなぎ直す
-          sheet().members.forEach(function (x) { if (x.parent_id === m.id) x.parent_id = m.parent_id; });
+          // 直下の人は、この人のすぐ上の人（いなければトップ）へつなぎ直す。
+          // 紹介者がこの人だった人は、紹介者を未設定にする（並びは変わらない）
+          sheet().members.forEach(function (x) {
+            if (x.parent_id === m.id) x.parent_id = m.parent_id;
+            if (x.introducer_id === m.id) x.introducer_id = null;
+          });
           sheet().members = sheet().members.filter(function (x) { return x.id !== m.id; });
           // 削除した人がラインの先端だった場合は、そのラインを解除する
+          // （共通設定と、メインの人ごとの設定のすべて。削除した人専用の
+          // ライン設定自体も一緒に消す）
           if (sheet().line_ends) { LINE_SLOTS.concat(["1", "2", "3"]).forEach(function (k) { if (sheet().line_ends[k] === m.id) delete sheet().line_ends[k]; }); }
+          if (sheet().line_ends_by_main) {
+            Object.keys(sheet().line_ends_by_main).forEach(function (baseKey) {
+              var endsForBase = sheet().line_ends_by_main[baseKey];
+              if (endsForBase) LINE_SLOTS.forEach(function (k) { if (endsForBase[k] === m.id) delete endsForBase[k]; });
+            });
+            delete sheet().line_ends_by_main[String(m.id)];
+          }
           if (focusId === m.id) focusId = null;
           if (mainId === m.id) mainId = null;
           selectedId = null; confirmDelete = false;
@@ -3967,13 +4530,15 @@
 
       // 人物の編集画面の「ライン先端」選択。位置（左の枝／右の枝／中央）や
       // チームに関係なく、第1〜第3ライン×左右のどれの先端にも設定できる。
-      // 選択は保存ボタンを押したときに line_ends へ反映する（キャンセルでは変わらない）
+      // 対象は、いまのメインの人用のライン設定（v2.72.0）。
+      // 選択は保存ボタンを押したときに反映する（キャンセルでは変わらない）
       function formLineEndHTML(editing) {
         if (!editing) {
           return '<span class="f-label">ライン先端</span>' +
             '<p class="f-note">ライン（第1＝赤の太線／第2＝青／第3＝緑）の先端は、追加したあと、その人の編集画面か「メニュー」の「ライン設定」で設定できます。先端の人からトップまでの経路全体が自動でそのラインになります。</p>';
         }
-        var ends = sheet().line_ends || {};
+        var ends = effectiveLineEnds(sheet(), sheet().members);
+        var formBase = lineBaseMember(sheet().members);
         var btns = LINE_SLOTS.map(function (slot) {
           var curId = ends[slot];
           var cur = curId != null ? byId(curId) : null;
@@ -3986,7 +4551,7 @@
             '<span class="le-cur">' + esc(curText) + "</span></button>";
         }).join("");
         return '<span class="f-label">ライン先端（この人を先端にする）</span>' +
-          '<p class="f-note">この人は「' + esc(memberPositionLabel(sheet().members, editing)) + '」です。位置や左／右チームに関係なく、どのラインの先端にも設定できます。タップで選び、「保存する」を押すと反映されます。もう一度タップすると解除の予約になります。他の人が先端になっているラインを選ぶと、そのラインの先端はこの人に変わります。先端の人からトップまでの経路全体が自動でそのラインになり、重なる区間は優先順位の高いライン（第1＞第2＞第3）の色で表示されます。各ラインの意味は、「メニュー」の「凡例」の「ラインの凡例」で編集できます。</p>' +
+          '<p class="f-note">' + (formBase ? "<b>" + esc(displayName(formBase)) + "さん" + (mainId === formBase.id ? "（メインの人）" : "（トップ・メイン未選択）") + "用のライン</b>として設定します（メインの人ごとに覚えます）。" : "") + 'この人は「' + esc(memberPositionLabel(sheet().members, editing)) + '」です。位置や左／右チームに関係なく、どのラインの先端にも設定できます。タップで選び、「保存する」を押すと反映されます。もう一度タップすると解除の予約になります。他の人が先端になっているラインを選ぶと、そのラインの先端はこの人に変わります。先端の人からトップまでの経路全体が自動でそのラインになり、重なる区間は優先順位の高いライン（第1＞第2＞第3）の色で表示されます。各ラインの意味は、「メニュー」の「凡例」の「ラインの凡例」で編集できます。</p>' +
           '<div class="line-end-seg" role="group" aria-label="この人をライン先端にする">' + btns + "</div>";
       }
       function paintLineEndSeg() {
@@ -4008,7 +4573,7 @@
         var initTitleTab = (initTitleNorm === "One" || initTitleNorm === "GM" || initTitleNorm === "PM") ? initTitleNorm : "";
         var titleFreeInitial = editing && !initTitleTab ? editing.title : "";
         // チームは必ず左／右のどちらか（2系列）。「未設定」は選べない。
-        // - 追加時：つながる人（紹介者／下の人）の実効チームを初期選択する
+        // - 追加時：つながる人（すぐ上の人／下の人）の実効チームを初期選択する
         //   （決まらないときは左チームを初期選択し、切り替えられる）
         // - 既存の未設定メンバー：上位者から引き継いでいた側を初期選択して
         //   表示位置を壊さず、保存でその側に確定する。引き継ぎも無い人は
@@ -4037,7 +4602,8 @@
           titleTab: initTitleTab,
           memberType: editing ? memberTypeOf(editing) : "P",
           // この人を先端にするライン（第1〜第3×左右）。保存時に line_ends へ反映する
-          lineEndSlots: editing ? LINE_SLOTS.filter(function (slot) { return sheet().line_ends && sheet().line_ends[slot] === editing.id; }) : [],
+          lineEndSlots: editing ? LINE_SLOTS.filter(function (slot) { return effectiveLineEnds(sheet(), sheet().members)[slot] === editing.id; }) : [],
+          lineEndSlotsInitial: editing ? LINE_SLOTS.filter(function (slot) { return effectiveLineEnds(sheet(), sheet().members)[slot] === editing.id; }) : [],
           manualLeft: editing ? manualPointValue(editing.manual_left_points) : 0,
           manualRight: editing ? manualPointValue(editing.manual_right_points) : 0,
           pendingPhoto: null,
@@ -4047,6 +4613,24 @@
         var excluded = editing ? new Set([editing.id].concat(Array.from(descendantIds(sheet().members, editing.id)))) : new Set();
         var editDescCount = editing ? descendantIds(sheet().members, editing.id).size : 0;
         var parentOptions = sheet().members.filter(function (m) { return !excluded.has(m.id); });
+        formState.excludedIds = excluded;
+        // 付ける位置（parent_id）と紹介者（introducer_id）は別々に選ぶ（v2.71.0）。
+        // 追加時はどちらも「この人の下に追加」で選んだ人を初期値にする。
+        // 上に人を追加する場合は、付ける位置は元の上の人で固定し、
+        // 紹介者の初期値もその人にする（下の人の紹介者は変わらない）
+        var initParentId = editing ? editing.parent_id
+          : aboveTarget ? aboveTarget.parent_id
+          : (mode.kind === "add" && mode.parentId != null ? mode.parentId : null);
+        var initIntroducerId = editing
+          ? (typeof editing.introducer_id === "number" ? editing.introducer_id : editing.parent_id)
+          : initParentId;
+        // 紹介者の候補は付ける位置と同じ範囲。ただし現在の紹介者が
+        // 配下など候補外にいる既存データでも、保存で消えないよう候補に残す
+        var introducerOptions = parentOptions.slice();
+        if (initIntroducerId != null && !introducerOptions.some(function (m) { return m.id === initIntroducerId; })) {
+          var curIntroducer = byId(initIntroducerId);
+          if (curIntroducer && (!editing || curIntroducer.id !== editing.id)) introducerOptions.push(curIntroducer);
+        }
 
         // 最初の1人（最初のポジション）の入力画面。登録直後（mode.first）と、
         // 空の図の「最初の1人を追加する」から開く（v2.69.0）
@@ -4060,7 +4644,7 @@
           var origParent = aboveTarget.parent_id != null ? byId(aboveTarget.parent_id) : null;
           aboveNote = '<p class="info-box">' + esc(displayName(aboveTarget)) + "さんの上に新しい人を追加します。" +
             (origParent
-              ? "元の紹介者（" + esc(displayName(origParent)) + "さん）の下に付き、" + esc(displayName(aboveTarget)) + "さんはこの新しい人の下につながります。"
+              ? "元のすぐ上の人（" + esc(displayName(origParent)) + "さん）の下に付き、" + esc(displayName(aboveTarget)) + "さんはこの新しい人の下につながります。"
               : esc(displayName(aboveTarget)) + "さんはトップではなくなり、この新しい人がトップになります。") +
             "<br/><b>間に人を入れる場合は、このように下の人から「上に人を追加」する方が入れやすいです。</b></p>";
         }
@@ -4087,17 +4671,29 @@
           '<input class="f-input" id="f-name" type="text" placeholder="名前（空欄でも保存できます）" value="' + (editing ? esc(editing.name) : "") + '" />' +
           '<p class="f-note">名前など未入力でも保存できます（会員種別にかかわらず。あとから編集で入れられます）。</p>' +
 
-          (!aboveTarget ?
-            '<label class="f-label" for="f-parent">紹介者（上位の人）</label>' +
-            '<select class="f-input" id="f-parent" aria-label="紹介者（上位の人）">' +
-            '<option value="">トップ（最上位）</option>' +
-            parentOptions.map(function (m) {
-              var sel = editing ? editing.parent_id === m.id : (mode.kind === "add" && mode.parentId === m.id);
+          (!isFirst ?
+            (aboveTarget
+              ? '<span class="f-label">すぐ上の人（付ける位置）</span>' +
+                '<p class="info-box" style="margin-top:4px">' + (initParentId != null && byId(initParentId) ? esc(displayName(byId(initParentId))) + "さんの下" : "トップ（最上位）") + "に付き、" + esc(displayName(aboveTarget)) + "さんはこの新しい人の下につながります（" + esc(displayName(aboveTarget)) + "さんの紹介者は変わりません）。</p>"
+              : '<label class="f-label" for="f-parent">すぐ上の人（付ける位置）</label>' +
+                '<select class="f-input" id="f-parent" aria-label="すぐ上の人（付ける位置）">' +
+                '<option value="">トップ（最上位）</option>' +
+                parentOptions.map(function (m) {
+                  var sel = initParentId === m.id;
+                  return '<option value="' + m.id + '"' + (sel ? " selected" : "") + ">" + esc(displayName(m)) + (m.title ? "（" + esc(m.title) + "）" : "") + "</option>";
+                }).join("") + "</select>" +
+                (editing
+                  ? '<p class="f-note">図の並び・左／右は、この「付ける位置」で決まります。変更すると、この人の配下全員も、つながりを保ったまま一緒に移動します（配下との関係は変わりません）。</p>'
+                  : '<p class="f-note">図の並び・左／右は、この「付ける位置」で決まります。<b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b></p>')) +
+            '<label class="f-label" for="f-introducer">紹介者（段数はこの人から数えます）</label>' +
+            '<select class="f-input" id="f-introducer" aria-label="紹介者">' +
+            '<option value="">（未設定）</option>' +
+            introducerOptions.map(function (m) {
+              var sel = initIntroducerId === m.id;
               return '<option value="' + m.id + '"' + (sel ? " selected" : "") + ">" + esc(displayName(m)) + (m.title ? "（" + esc(m.title) + "）" : "") + "</option>";
             }).join("") + "</select>" +
-            (editing
-              ? '<p class="f-note">紹介者を変更すると、この人の配下全員も、つながりを保ったまま一緒に移動します（配下との関係は変わりません）。</p>'
-              : '<p class="f-note"><b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b></p>') : "") +
+            '<p class="f-note">紹介者は図の並び・左／右・集計には影響しませんが、<b>段数は紹介者から数えます</b>（この人は紹介者からみて1段先になります。付ける位置が一つ下でも、段数は増えません）。直紹介が同じ側に複数いる場合は、紹介者はそのままにして「付ける位置」をその側の先端の人の下にすると、系列が分かれず1本のラインに順番に積み上がります（下に案内が出ます）。</p>'
+          : "") +
 
           '<span class="f-label" id="f-team-label">チーム</span>' +
           '<div class="team-seg seg-2" role="group" aria-label="チーム">' +
@@ -4111,6 +4707,7 @@
               : !editing
                 ? '<p class="f-note">ポジションは必ず左チームか右チームのどちらか（2系列）になります。初期選択はつながる人のチームに合わせています。必要なら切り替えてください。</p>'
                 : "") +
+          '<div class="stack-guide" id="f-stack-guide"></div>' +
           (editing && editDescCount > 0
             ? '<p class="f-note">チームを変えたときの配下の扱いは、下の「その他」で変更できます（初期値：配下もまとめて移行）。</p>' : "") +
 
@@ -4162,8 +4759,8 @@
           '<p class="f-note">0.5単位で入力できます。手入力の集計では、人数は「―」になり、入力したポイントと差だけが表示されます。</p>' +
 
           '<label class="f-label" for="f-depth">段数（任意・手入力）</label>' +
-          '<input class="f-input" id="f-depth" type="text" inputmode="numeric" placeholder="空欄なら段数は表示されません" value="' + (editing && editing.depth_override != null ? editing.depth_override : "") + '" />' +
-          '<p class="f-note">段数は自動計算しません。ここに入力した人だけに、その段数が表示されます（画面・印刷・PDF共通）。空欄の人には段数は一切表示されません。メインの人に段数が入力されているときは、メインの人を1段目として換算して表示します（例：メインが2段目の人なら、その配下で3段目と入力した人は2段目と表示）。メインの人より上の人は段数が表示されません。換算は表示だけで、ここに入力した値自体は変わりません。</p>' +
+          '<input class="f-input" id="f-depth" type="text" inputmode="numeric" placeholder="空欄なら自動で表示されます" value="' + (editing && editing.depth_override != null ? editing.depth_override : "") + '" />' +
+          '<p class="f-note">段数は<b>紹介者のつながり</b>から自動で表示されます（メインの人の直紹介が1段目、その人の直紹介が2段目…。付ける位置が一つ下でも、紹介者が同じなら段数は増えません。メイン未選択のときはトップの直紹介が1段目。画面・印刷・PDF共通）。ここへの手入力は最優先で、その数字をメインの人から数えるものとして表示します（その人の直紹介は入力値＋1段目になります）。メインの人に手入力があるときは、メインの人の次の人を1段目として換算して表示します（例：メインが2段目と入力されている人なら、その次の人で3段目と入力した人は1段目、その次の4段目と入力した人は2段目と表示）。メインの人自身には段数が表示されません。換算は表示だけで、ここに入力した値自体は変わりません。自動に戻すときは空欄にしてください。</p>' +
 
           formLineEndHTML(editing) +
           "</div></details>" +
@@ -4183,19 +4780,26 @@
             formState.team = b.getAttribute("data-team") || "";
             formState.teamTouched = true;
             paintTeamSeg();
+            paintStackGuide();
           });
         });
-        // 追加時、紹介者を変えたら（チームを自分で選んでいない間は）
-        // チームの初期選択も新しい紹介者のチームに合わせる
+        // 追加時、付ける位置を変えたら（チームを自分で選んでいない間は）
+        // チームの初期選択も新しいすぐ上の人のチームに合わせる。
+        // 紹介者を変えてもチーム・並びは変わらない（段数だけが変わる）
         var parentSelEl = el("f-parent");
-        if (parentSelEl && !editing && !aboveTarget) {
+        if (parentSelEl) {
           parentSelEl.addEventListener("change", function () {
-            if (formState.teamTouched) return;
-            var pid = parentSelEl.value !== "" ? Number(parentSelEl.value) : null;
-            formState.team = (pid != null ? effectiveTeam(sheet().members, pid) : "") || "left";
-            paintTeamSeg();
+            if (!editing && !aboveTarget && !formState.teamTouched) {
+              var pid = parentSelEl.value !== "" ? Number(parentSelEl.value) : null;
+              formState.team = (pid != null ? effectiveTeam(sheet().members, pid) : "") || "left";
+              paintTeamSeg();
+            }
+            paintStackGuide();
           });
         }
+        var introducerSelEl = el("f-introducer");
+        if (introducerSelEl) introducerSelEl.addEventListener("change", paintStackGuide);
+        paintStackGuide();
         el("form-sheet").querySelectorAll("[data-team-desc]").forEach(function (b) {
           b.addEventListener("click", function () {
             formState.teamWithDesc = b.getAttribute("data-team-desc") === "all";
@@ -4274,6 +4878,44 @@
         if (cancelTop) cancelTop.addEventListener("click", closeForm);
         if (saveTop) saveTop.addEventListener("click", submitForm);
         setTimeout(function () { var n = el("f-name"); if (n) n.focus(); }, 60);
+      }
+      // 直紹介の積み上がり案内（追加・編集画面）。
+      // 紹介者の同じ側にすでに直紹介がいる場合は、その側の先端の人を案内し、
+      // ボタン1つで「付ける位置」を先端の下に変えられるようにする。
+      // 紹介者はそのままなので、系列が分かれず1本のラインに積み上がる
+      function paintStackGuide() {
+        var guide = el("f-stack-guide");
+        if (!guide || !formState) return;
+        var parentSel = el("f-parent");
+        var introSel = el("f-introducer");
+        if (!parentSel || !introSel) { guide.innerHTML = ""; return; }
+        var introducerId = introSel.value !== "" ? Number(introSel.value) : null;
+        var placementId = parentSel.value !== "" ? Number(parentSel.value) : null;
+        var team = formState.team;
+        if (introducerId == null || (team !== "left" && team !== "right")) { guide.innerHTML = ""; return; }
+        var introducer = byId(introducerId);
+        if (!introducer) { guide.innerHTML = ""; return; }
+        var sideLabel = team === "left" ? "左" : "右";
+        var tip = stackTipFor(sheet().members, introducerId, team, formState.excludedIds || null);
+        if (!tip) {
+          guide.innerHTML = placementId === introducerId
+            ? esc(displayName(introducer)) + "さんの" + sideLabel + "側の直紹介はまだいません。そのまま" + esc(displayName(introducer)) + "さんの下に付けられます。"
+            : "";
+          return;
+        }
+        if (tip.id === placementId) {
+          guide.innerHTML = "✓ 先端の<b>" + esc(displayName(tip)) + "さん</b>の下に付きます。" +
+            esc(displayName(introducer)) + "さんの" + sideLabel + "チーム直紹介として、1本のラインに積み上がります（紹介者は" + esc(displayName(introducer)) + "さんのままです）。";
+          return;
+        }
+        guide.innerHTML = esc(displayName(introducer)) + "さんの" + sideLabel + "チーム直紹介は、すでに<b>" + esc(displayName(tip)) + "さん</b>まで積み上がっています。" +
+          "新しい人を紹介者の直下に付けると系列が分かれてしまうため、<b>先端の" + esc(displayName(tip)) + "さんの下</b>に付けるのがおすすめです（紹介者は" + esc(displayName(introducer)) + "さんのままです（段数は紹介者から数えるので、積み上がっても増えません））。" +
+          '<button type="button" id="f-stack-tip">先端の' + esc(displayName(tip)) + "さんの下に付ける（おすすめ）</button>";
+        var btn = el("f-stack-tip");
+        if (btn) btn.addEventListener("click", function () {
+          parentSel.value = String(tip.id);
+          paintStackGuide();
+        });
       }
       function paintTeamSeg() {
         el("form-sheet").querySelectorAll("[data-team]").forEach(function (b) {
@@ -4378,7 +5020,7 @@
         var depthValue = null;
         if (depthText !== "") {
           var n = Number(depthText);
-          if (!Number.isInteger(n) || n < 1 || n > 99) { formError("段数は1〜99の数字で入力してください（空欄なら段数は表示されません）", "f-depth"); return; }
+          if (!Number.isInteger(n) || n < 1 || n > 99) { formError("段数は1〜99の数字で入力してください（空欄なら自動で表示されます）", "f-depth"); return; }
           depthValue = n;
         }
         // 肩書き：自由入力があればそれを優先し、なければタブ選択を使う
@@ -4409,6 +5051,8 @@
           editing.title = title;
           editing.memo = memo;
           editing.parent_id = parentSel && parentSel.value !== "" ? Number(parentSel.value) : null;
+          var introducerSel = el("f-introducer");
+          editing.introducer_id = introducerSel && introducerSel.value !== "" ? Number(introducerSel.value) : null;
           editing.is_main_line = isMain;
           editing.line_priority = linePri;
           var oldEffectiveTeam = effectiveTeam(sheet().members, editing.id);
@@ -4417,7 +5061,7 @@
           // ときは、配下全員のチーム設定も同じチームに書き換える。
           // 既存の未設定メンバーが引き継いでいた側のまま確定する場合や、
           // 初めて側を決める場合は、配下の表示位置を壊さないよう移行しない。
-          // 紹介者（親）の変更は、配下の parent_id を変えないため、
+          // 付ける位置（親）の変更は、配下の parent_id を変えないため、
           // 配下全員がつながったまま一緒に移動する（サブツリーごと移動）
           if (formState.teamWithDesc && oldEffectiveTeam && oldEffectiveTeam !== formState.team) {
             var teamDescIds = descendantIds(sheet().members, editing.id);
@@ -4428,21 +5072,32 @@
           editing.manual_right_points = manualRightValue;
           editing.depth_override = depthValue;
           editing.photo = photo;
-          // ライン先端の選択を line_ends へ反映する（形式は従来どおり
-          // "1L"〜"3R" → 先端メンバーID。選んだスロットはこの人が先端になり、
-          // 外したスロットは、この人が先端だった場合だけ解除する。
-          // 他の人が先端のスロットは触らない）
-          if (!sheet().line_ends) sheet().line_ends = {};
-          LINE_SLOTS.forEach(function (slot) {
-            if (formState.lineEndSlots.indexOf(slot) !== -1) sheet().line_ends[slot] = editing.id;
-            else if (sheet().line_ends[slot] === editing.id) delete sheet().line_ends[slot];
+          // ライン先端の選択を、いまのメインの人用の設定へ反映する
+          // （形式は従来どおり "1L"〜"3R" → 先端メンバーID。選んだ
+          // スロットはこの人が先端になり、外したスロットは、この人が
+          // 先端だった場合だけ解除する。他の人が先端のスロットは触らない）。
+          // 選択が開いたときと変わっていない場合は何もしない
+          // （名前だけ直したときに、そのメインの人専用の設定を
+          // 勝手に作って共通設定から切り離さないため）
+          var lineEndChanged = LINE_SLOTS.some(function (slot) {
+            return (formState.lineEndSlots.indexOf(slot) !== -1) !==
+              ((formState.lineEndSlotsInitial || []).indexOf(slot) !== -1);
           });
+          if (lineEndChanged) {
+            var ownEndsForm = ensureOwnLineEnds(sheet());
+            LINE_SLOTS.forEach(function (slot) {
+              if (formState.lineEndSlots.indexOf(slot) !== -1) ownEndsForm[slot] = editing.id;
+              else if (ownEndsForm[slot] === editing.id) delete ownEndsForm[slot];
+            });
+            mirrorCommonLineEnds(sheet());
+          }
           newId = editing.id;
         } else if (aboveTarget) {
           newId = sheet().nextId++;
           var nm = {
             id: newId, name: name, title: title, memo: memo,
             parent_id: aboveTarget.parent_id,
+            introducer_id: (function () { var is2 = el("f-introducer"); return is2 && is2.value !== "" ? Number(is2.value) : null; })(),
             is_main_line: isMain, line_priority: linePri, team: formState.team,
             member_type: (formState.memberType === "PS" || formState.memberType === "K" || formState.memberType === "KS" || formState.memberType === "失効") ? formState.memberType : "P",
             tally_mode: "auto", manual_left_points: manualLeftValue, manual_right_points: manualRightValue,
@@ -4456,6 +5111,7 @@
           sheet().members.push({
             id: newId, name: name, title: title, memo: memo,
             parent_id: parentSel2 && parentSel2.value !== "" ? Number(parentSel2.value) : null,
+            introducer_id: (function () { var is3 = el("f-introducer"); return is3 && is3.value !== "" ? Number(is3.value) : null; })(),
             is_main_line: isMain, line_priority: linePri, team: formState.team,
             member_type: (formState.memberType === "PS" || formState.memberType === "K" || formState.memberType === "KS" || formState.memberType === "失効") ? formState.memberType : "P",
             tally_mode: "auto", manual_left_points: manualLeftValue, manual_right_points: manualRightValue,
@@ -4553,7 +5209,7 @@
           '<button type="button" data-sheet-depth="show"' + (cur.show_depth !== false ? ' class="on"' : "") + '>表示する</button>' +
           '<button type="button" data-sheet-depth="hide"' + (cur.show_depth === false ? ' class="on"' : "") + '>表示しない</button>' +
           "</div>" +
-          '<p class="f-note">段数は自動計算しません。「表示する」にしても、編集画面で段数を手入力したメンバーだけに、その段数が小さく表示されます。手入力していないメンバーには段数は出ません。メインの人に段数が入力されているときは、メインの人を1段目として換算して表示し、メインの人より上の人は表示されません（入力値自体は変わりません）。画面と印刷・PDFの両方とも同じ扱いです。</p>' +
+          '<p class="f-note">段数は<b>紹介者のつながり</b>から自動で表示されます（メインの人の直紹介が1段目、その人の直紹介が2段目…。付ける位置が一つ下でも、紹介者が同じなら段数は増えません。メイン未選択のときはトップの直紹介が1段目。メインの人自身・トップ自身には表示されません）。編集画面で段数を手入力した人は、その数字をメインの人から数えるものとして最優先します（メインの人に手入力があるときは従来どおり換算して表示し、入力値自体は変わりません）。紹介者が未設定の人だけ、付ける位置から仮に数えます。画面と印刷・PDFの両方とも同じ扱いです。</p>' +
           "</div>";
         state.sheets.forEach(function (s) {
           var active = s.id === state.activeSheetId;
@@ -4694,7 +5350,13 @@
           app_version: APP_VERSION,
           sheet_name: sh.name,
           line_legends: normalizeLineLegends(sh.line_legends),
-          line_ends: sh.line_ends || {},
+          // line_ends は「いまのメインの人用のライン」を入れる
+          // （旧版で読み込んでも、見えているラインがそのまま残るように）。
+          // 共通設定とメインの人ごとの設定は別欄にも入れ、新版で
+          // 読み戻したときはそちらを優先して元どおりに戻す
+          line_ends: effectiveLineEnds(sh, sh.members),
+          line_ends_common: sh.line_ends || {},
+          line_ends_by_main: sh.line_ends_by_main || {},
           tally_mode: sh.tally_mode === "manual" ? "manual" : "auto",
           show_stats: sh.show_stats !== false,
           show_depth: sh.show_depth !== false,
@@ -5082,6 +5744,10 @@
           Object.keys(m).forEach(function (k) { copy[k] = m[k]; });
           copy.id = i + 1;
           copy.parent_id = idAt(m.parent_index); // null / -1 / 範囲外は null
+          // 紹介者は introducer_index があればそれを使い、無ければ
+          // 付ける位置（parent_id）を初期値にする（旧ファイル互換）
+          if ("introducer_index" in m) copy.introducer_id = idAt(m.introducer_index);
+          else delete copy.introducer_id;
           copy.photo = photo;
           return copy;
         });
@@ -5132,6 +5798,7 @@
         var sheetNameFromFile = null;
         var legendsFromFile = null;
         var endsFromFile = null;
+        var endsByMainFromFile = null;
         var tallyFromFile = null;
         var statsFromFile = null;
         var depthFromFile = null;
@@ -5167,7 +5834,12 @@
           if (typeof parsed.photo_count === "number") declaredPhotoCount = parsed.photo_count;
           sheetNameFromFile = parsed.sheet_name;
           legendsFromFile = parsed.line_legends || null;
-          endsFromFile = parsed.line_ends || null;
+          // 共通設定が別欄にある新版ファイルはそちらを共通設定として使う
+          // （line_ends は旧版向けに、いまのメインの人用が入っているため）
+          endsFromFile = (parsed.line_ends_common && typeof parsed.line_ends_common === "object")
+            ? parsed.line_ends_common : (parsed.line_ends || null);
+          endsByMainFromFile = (parsed.line_ends_by_main && typeof parsed.line_ends_by_main === "object")
+            ? parsed.line_ends_by_main : null;
           tallyFromFile = parsed.tally_mode;
           statsFromFile = parsed.show_stats;
           depthFromFile = parsed.show_depth;
@@ -5179,6 +5851,7 @@
             sheetNameFromFile = target.name;
             legendsFromFile = target.line_legends || null;
             endsFromFile = target.line_ends || null;
+            endsByMainFromFile = target.line_ends_by_main || null;
             tallyFromFile = target.tally_mode;
             statsFromFile = target.show_stats;
             depthFromFile = target.show_depth;
@@ -5214,14 +5887,18 @@
           var photo = memberPhotoFrom(m);
           if (photo) photoCountInFile++;
           else if (memberHasPhotoSource(m)) lostPhotosInList++;
-          return normalizeMember({
+          var memberObj = {
             id: typeof m.id === "number" ? m.id : i + 1,
             name: typeof m.name === "string" ? m.name : "", title: m.title, memo: m.memo,
             parent_id: m.parent_id, is_main_line: m.is_main_line, line_priority: m.line_priority,
             team: m.team, member_type: m.member_type,
             tally_mode: m.tally_mode, manual_left_points: m.manual_left_points, manual_right_points: m.manual_right_points,
             depth_override: m.depth_override, photo: photo
-          });
+          };
+          // 紹介者が記録されているファイルはそのまま引き継ぐ。
+          // 無い旧ファイルは normalizeMember が付ける位置を初期値にする
+          if ("introducer_id" in m) memberObj.introducer_id = m.introducer_id;
+          return normalizeMember(memberObj);
         });
         if (cleaned.length === 0) throw new Error("empty");
         // IDの重複を直す（重複分は、ファイル内の最大IDより後ろへ振り直す）
@@ -5232,12 +5909,22 @@
           seen.add(m.id);
         });
         var ids = new Set(cleaned.map(function (m) { return m.id; }));
-        // 紹介者がファイルにいない人のつながりは外れる。件数を数えて知らせる
+        // すぐ上の人がファイルにいない人のつながりは外れる。件数を数えて知らせる。
+        // 紹介者がファイルにいない場合も未設定にし、付ける位置とは別の
+        // 記録が落ちた分だけを数える（旧ファイルで紹介者＝付ける位置の
+        // 場合は二重に数えない）
         var brokenParents = 0;
+        var brokenIntroducers = 0;
         cleaned.forEach(function (m) {
+          var origParentId = m.parent_id;
           if (m.parent_id != null && !ids.has(m.parent_id)) { m.parent_id = null; brokenParents++; }
+          if (m.introducer_id != null && !ids.has(m.introducer_id)) {
+            if (m.introducer_id !== origParentId) brokenIntroducers++;
+            m.introducer_id = null;
+          }
         });
         // ラインの先端がファイルにいない設定も、件数を数えて知らせる
+        // （共通設定と、メインの人ごとの設定の両方）
         var lostLineEnds = 0;
         if (endsFromFile && typeof endsFromFile === "object") {
           Object.keys(endsFromFile).forEach(function (k) {
@@ -5245,7 +5932,18 @@
             if (typeof v === "number" && !ids.has(v)) lostLineEnds++;
           });
         }
-        return { members: cleaned, nextId: maxId + 1, lineLegends: legendsFromFile, lineEnds: endsFromFile, sheetName: typeof sheetNameFromFile === "string" && sheetNameFromFile.trim() ? sheetNameFromFile.trim() : (typeof parsed.sheet_name === "string" && parsed.sheet_name.trim() ? parsed.sheet_name.trim() : null), tallyMode: tallyFromFile === "manual" ? "manual" : tallyFromFile === "auto" ? "auto" : null, showStats: typeof statsFromFile === "boolean" ? statsFromFile : null, showDepth: typeof depthFromFile === "boolean" ? depthFromFile : null, fileName: fileName || "", photoCount: photoCountInFile, lostPhotos: lostPhotosFromFile + lostPhotosInList, droppedMembers: droppedMembers, brokenParents: brokenParents, lostLineEnds: lostLineEnds, declaredMemberCount: declaredMemberCount, declaredPhotoCount: declaredPhotoCount, otherSheetCount: otherSheetCount, otherSheetMembers: otherSheetMembers, otherSheetPhotos: otherSheetPhotos };
+        if (endsByMainFromFile && typeof endsByMainFromFile === "object") {
+          Object.keys(endsByMainFromFile).forEach(function (baseKey) {
+            var endsForBase = endsByMainFromFile[baseKey];
+            if (!endsForBase || typeof endsForBase !== "object") return;
+            if (!ids.has(Number(baseKey))) { lostLineEnds++; return; }
+            Object.keys(endsForBase).forEach(function (k) {
+              var v = endsForBase[k];
+              if (typeof v === "number" && !ids.has(v)) lostLineEnds++;
+            });
+          });
+        }
+        return { members: cleaned, nextId: maxId + 1, lineLegends: legendsFromFile, lineEnds: endsFromFile, lineEndsByMain: endsByMainFromFile, sheetName: typeof sheetNameFromFile === "string" && sheetNameFromFile.trim() ? sheetNameFromFile.trim() : (typeof parsed.sheet_name === "string" && parsed.sheet_name.trim() ? parsed.sheet_name.trim() : null), tallyMode: tallyFromFile === "manual" ? "manual" : tallyFromFile === "auto" ? "auto" : null, showStats: typeof statsFromFile === "boolean" ? statsFromFile : null, showDepth: typeof depthFromFile === "boolean" ? depthFromFile : null, fileName: fileName || "", photoCount: photoCountInFile, lostPhotos: lostPhotosFromFile + lostPhotosInList, droppedMembers: droppedMembers, brokenParents: brokenParents, brokenIntroducers: brokenIntroducers, lostLineEnds: lostLineEnds, declaredMemberCount: declaredMemberCount, declaredPhotoCount: declaredPhotoCount, otherSheetCount: otherSheetCount, otherSheetMembers: otherSheetMembers, otherSheetPhotos: otherSheetPhotos };
       }
       // 読み込めなかった理由を、操作（戻す／合体）に合わせた文で知らせる
       function showImportFileError(err, file, actionLabel) {
@@ -5314,7 +6012,7 @@
         mergeTargetId = null;
         showNotice("ファイルが選ばれませんでした。合体はしていません。" + LOAD_GUIDE);
       });
-      // 合体の下準備：トップの人（紹介者がファイルにいない人）を数え、
+      // 合体の下準備：トップの人（すぐ上の人がファイルにいない人）を数え、
       // つながりが循環していてトップからたどれない人がいれば、そのつながりを
       // 外してトップ扱いにする（合体後に見えなくなる人を出さないため）
       function prepareMerge(p) {
@@ -5381,7 +6079,8 @@
         if (!p) return parts;
         if (p.lostPhotos > 0) parts.push("写真" + p.lostPhotos + "件は引き継げませんでした（元の写真の形式が対応していないため）");
         if (p.droppedMembers > 0) parts.push("メンバー" + p.droppedMembers + "人は取り込めませんでした（ファイルの中身が読めない形式のため）");
-        if (p.brokenParents > 0) parts.push("紹介者がファイルにいない" + p.brokenParents + "人は、付け先の人の直下に付きます");
+        if (p.brokenParents > 0) parts.push("すぐ上の人がファイルにいない" + p.brokenParents + "人は、付け先の人の直下に付きます");
+        if (p.brokenIntroducers > 0) parts.push("紹介者の記録" + p.brokenIntroducers + "件は、紹介者がファイルにいないため未設定になります");
         if (p.cycleBroken > 0) parts.push("つながりが循環していた" + p.cycleBroken + "人は、付け先の人の直下に付きます");
         return parts;
       }
@@ -5470,6 +6169,15 @@
             copy.parent_id = target.id;
             copy.team = p.team;
           }
+          // 紹介者の記録もIDを振り直して引き継ぐ。ファイル内に紹介者が
+          // いないトップの人は、付け先の人を紹介者として記録する
+          if (src.introducer_id != null && incomingIds.has(src.introducer_id)) {
+            copy.introducer_id = idMap[src.introducer_id];
+          } else if (!(src.parent_id != null && incomingIds.has(src.parent_id))) {
+            copy.introducer_id = target.id;
+          } else {
+            copy.introducer_id = null;
+          }
           copy.line_priority = 0;
           copy.is_main_line = false;
         });
@@ -5501,7 +6209,8 @@
         if (!p) return parts;
         if (p.lostPhotos > 0) parts.push("写真" + p.lostPhotos + "件は引き継げませんでした（元の写真の形式が対応していないため）");
         if (p.droppedMembers > 0) parts.push("メンバー" + p.droppedMembers + "人は取り込めませんでした（ファイルの中身が読めない形式のため）");
-        if (p.brokenParents > 0) parts.push("紹介者のつながり" + p.brokenParents + "件は、紹介者がファイルにいないため外れました");
+        if (p.brokenParents > 0) parts.push("付ける位置のつながり" + p.brokenParents + "件は、すぐ上の人がファイルにいないため外れました");
+        if (p.brokenIntroducers > 0) parts.push("紹介者の記録" + p.brokenIntroducers + "件は、紹介者がファイルにいないため未設定になりました");
         if (p.lostLineEnds > 0) parts.push("ライン設定" + p.lostLineEnds + "件は、先端の人がファイルにいないため引き継げませんでした");
         return parts;
       }
@@ -5557,6 +6266,9 @@
           // メンバーごとのライン優先度から移行する。その後、優先度は 0 にそろえる
           if (pendingImport.lineEnds) target.line_ends = sanitizeLineEnds(pendingImport.lineEnds, target.members);
           else target.line_ends = deriveLineEnds(target.members);
+          // メインの人ごとのライン設定。ファイルに無い旧ファイルでは空にし、
+          // 置き換え前のシートの設定が別人のIDに残らないようにする
+          target.line_ends_by_main = sanitizeLineEndsByMain(pendingImport.lineEndsByMain, target.members);
           target.members.forEach(function (mm) { mm.line_priority = 0; mm.is_main_line = false; });
           if (pendingImport.lineLegends) target.line_legends = normalizeLineLegends(pendingImport.lineLegends);
           if (pendingImport.tallyMode) target.tally_mode = pendingImport.tallyMode;
@@ -5641,18 +6353,19 @@
         '<div class="help-sec"><h3>基本の使い方</h3>' +
         "<ol>" +
         "<li>はじめて使う方は、合言葉を続けて2回入力して登録すると、そのまま「最初のポジション（トップの人）」の入力画面が開きます（作り方が分からないときは、登録画面の案内と「質問で合言葉を作る」を使ってください）。まだ誰もいないときは「最初の1人を追加する」でもトップの人を登録できます。人の追加は、場所を間違えないよう、人をタップしたときの「この人の下に追加」「この人の上に人を追加」から行います（写真・情報の編集も人をタップして行います）。<b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b>名前など未入力でも、会員種別にかかわらず保存できます。</li>" +
+        "<li><b>「紹介者」と「付ける位置（すぐ上の人）」は別々に記録できます。</b>図の並び・左／右・ライン・集計は「付ける位置」で決まり、「紹介者」は並びには影響しませんが、<b>段数は紹介者から数えます</b>。編集・追加画面で2つを分けて選べます。<b>直紹介が同じ側に複数いる場合は、紹介者はそのままにして、付ける位置をその側の先端の人の下にすると、系列が分かれず1本のラインに順番に積み上がります</b>（追加画面で先端の人を案内し、ボタン1つで先端の下に付けられます）。積み上がった順番は、その人をタップしたパネルの「直紹介の順番：1つ上へ／1つ下へ」で入れ替えられます。今までのデータは、従来の紹介者がそのまま「付ける位置」として残り、紹介者にも同じ人が入った状態で始まります（並びは変わりません）。</li>" +
         "<li>「この先だけ表示」で、その人から先だけに図を絞れます（集計の基準＝メインの人とは別の操作です。戻るときは図の上の小さな「全体に戻す」をタップします）。</li>" +
-        "<li>図の上の<b>表示フィルタ</b>（「表示フィルタ：全員」をタップして展開。全員／One以上／GM以上／PM以上／ECM以上／メインラインのみ）で、見せる相手に合わせて表示を絞れます。集計は全体のままです。</li>" +
-        "<li>ラインは「ライン設定」で第1〜第3×左右の先端を選ぶと、トップまでの経路が自動でその色になります。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。人物の編集画面からも、その人をどのラインの先端にも設定できます。重なった区間は第1＞第2＞第3を優先します。</li>" +
+        "<li>図の上の<b>表示フィルタ</b>（「表示フィルタ：全員」をタップして展開）はタブ式です。「肩書き」タブ（全員／One以上／GM以上／PM以上／ECM以上）と「ライン」タブ（メインの人からみた左／右のライン、第1〜第3ライン×左右の複数選択。メインラインのみ／左のラインのみ／右のラインのみの近道あり）を組み合わせて、見せる相手に合わせて表示を絞れます。集計は全体のままです。</li>" +
+        "<li>ラインは「ライン設定」で第1〜第3×左右の先端を選ぶと、トップまでの経路が自動でその色になります。<b>ラインはメインの人ごとに覚えます。</b>メインの人を変更すると、その人用に設定した第1〜第3ラインが表示されるので、人ごとに変えて説明できます（専用設定がまだ無いメインの人は従来のライン設定を表示し、そこで変更するとその人専用として覚えます）。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。人物の編集画面からも、その人をどのラインの先端にも設定できます。重なった区間は第1＞第2＞第3を優先します。</li>" +
         "<li>「メニュー」の「凡例」の「ラインの凡例」で各ラインの意味を編集できます（設定中のラインだけ表示されます。凡例は画面のメニューにだけ表示され、印刷・PDFには入りません）。</li>" +
         "<li>印刷・PDFは「メニュー」の「印刷・PDF」→<b>「PDFで保存」</b>が確実です。図と詳細（基準・集計）を合わせてA4 1ページに自動で収め、用紙の向き（横／縦）も選べます。</li>" +
-        "<li>チームは必ず左チームか右チームのどちらか（2系列）です（「未設定」はありません）。追加時は紹介者のチームが初期選択され、既存の未設定の人は編集・保存のときに左右どちらか選ぶよう案内されます。変更時の配下の扱い（「配下もまとめて移行」か「この人だけ変更」）は編集画面の「その他」で選べ、紹介者の変更では配下ごと移動します。</li>" +
+        "<li>チームは必ず左チームか右チームのどちらか（2系列）です（「未設定」はありません）。追加時はすぐ上の人のチームが初期選択され、既存の未設定の人は編集・保存のときに左右どちらか選ぶよう案内されます。変更時の配下の扱い（「配下もまとめて移行」か「この人だけ変更」）は編集画面の「その他」で選べ、付ける位置の変更では配下ごと移動します（紹介者の変更では並びは変わりません）。</li>" +
         "<li>表示テーマは「メニュー」の「表示テーマ」でライト／ダーク／自動を切り替えられます（印刷・PDFは常に白背景です）。</li>" +
         "<li>間違えたときは「↶ 元に戻す」で直前の操作を取り消せます（最大20回）。</li>" +
-        "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えません）。名前など未入力でも、どの会員種別でも保存できます（名前が空の人は、図形の中にPS＝「PS」、KS＝「KS」、失効＝「＊」と表示され、図形の下の名前欄は空欄になります。P・Kは図形の中が「？」、下は「（名前なし）」です。画面・印刷・PDF共通で、パネルや選択欄では「PS」「KS」「＊」と表示されます）。編集画面の入力順は「名前 → 紹介者（上位の人）→ チーム → 情報 → 会員種別」で、肩書き・ポイント・段数・ライン先端などは「その他」を開いて入力します。</li>" +
+        "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えません）。名前など未入力でも、どの会員種別でも保存できます（名前が空の人は、図形の中にPS＝「PS」、KS＝「KS」、失効＝「＊」と表示され、図形の下の名前欄は空欄になります。P・Kは図形の中が「？」、下は「（名前なし）」です。画面・印刷・PDF共通で、パネルや選択欄では「PS」「KS」「＊」と表示されます）。編集画面の入力順は「名前 → すぐ上の人（付ける位置）→ 紹介者 → チーム → 情報 → 会員種別」で、肩書き・ポイント・段数（手入力の上書き）・ライン先端などは「その他」を開いて入力します。</li>" +
         "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。</li>" +
         "<li>集計方法（自動計算／手入力）はシート全体の設定で、「シート管理」で切り替えます。</li>" +
-        "<li>ノードには顔・名前・肩書き・段数（手入力した人だけ。メインの人に段数があるときはメインの人を1段目に換算して表示）・情報（最大3行）が出ます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
+        "<li>ノードには顔・名前・肩書き・段数・情報（最大3行）が出ます。<b>段数は紹介者のつながりから自動で表示されます</b>（メインの人の直紹介が1段目、その人の直紹介が2段目…。直紹介が先端の下に積み上がっていても、付ける位置が一つ下だからといって段数は増えず、同じ紹介者の直紹介は全員同じ段数です。メイン未選択のときはトップの直紹介が1段目で、メインの人自身・トップ自身には表示されません。画面・印刷・PDF共通）。編集画面の「その他」で段数を手入力した人は、その数字をメインの人から数えるものとして最優先します（その人の直紹介は入力値＋1段目。メインの人に手入力があるときは従来どおり換算表示。自動に戻すときは空欄にします）。紹介者が未設定の人だけ、付ける位置から仮に数えます。段数の表示自体は「シート管理」で表示／非表示を切り替えられます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
         "<li>印刷・PDF・集計・凡例・ライン設定・合言葉・予備・控え（保存データ／ファイル）・表示テーマ・シート管理は、「メニュー」から開けます。</li>" +
         "</ol></div>" +
 
@@ -5674,7 +6387,7 @@
         "<li><b>自分の図で付けたい人をタップ</b>し、「この人の配下にファイルを取り込む（合体）」を押して、受け取ったファイルを選びます。</li>" +
         "<li>確認画面で<b>取り込む人数・写真の件数・付け先の人</b>を確認し、<b>左チーム／右チーム</b>のどちら側の配下にするか選んで「合体する」を押します。</li>" +
         "</ol>" +
-        "<p>ファイルのトップの人が付け先の人の直下に付き、配下全員の写真・情報・つながりはそのまま入ります（トップの人が複数いるファイルでは、全員が付け先の人の直下に付きます）。ライン設定・集計設定は今のシートのままで、段数はファイルの値のまま入るので、必要なら「編集する」で直してください。合体した後は自分の組織図として編集でき、サーバーへ自動で保存されます。</p>" +
+        "<p>ファイルのトップの人が付け先の人の直下に付き、配下全員の写真・情報・つながりはそのまま入ります（トップの人が複数いるファイルでは、全員が付け先の人の直下に付きます）。ライン設定・集計設定は今のシートのままで、紹介者の記録もファイルのまま入ります（紹介者が記録されていない古いファイルでは、付ける位置が紹介者の初期値になります）。段数は紹介者のつながりから自動で表示され、手入力の段数がある人はその値が入ります。必要なら「編集する」で直してください。合体した後は自分の組織図として編集でき、サーバーへ自動で保存されます。</p>" +
         "<p>間違えて合体したときは「↶ 元に戻す」で取り消せます。<b>同じファイルをもう一度合体すると二重に入ってしまう</b>ので、相手の図が更新されたときは、古い分を消すか「元に戻す」で取り消してから、新しいファイルで合体し直してください。合体したコピーは相手の図とは自動で同期されません。ファイル選択画面でファイルが出てこないときは、①左上の「≡」から保存した場所を開く、②右上の虫めがね（検索）で「soshikizu」と入れて探してください。</p></div>" +
 
         '<div class="help-sec"><h3>ホーム画面に追加する（アプリのように使う）</h3>' +
@@ -5790,6 +6503,7 @@
                 sheet().members = [];
                 sheet().nextId = 1;
                 sheet().line_ends = {};
+                sheet().line_ends_by_main = {};
                 focusId = null; mainId = null; selectedId = null; confirmDelete = false;
                 saveState();
                 closeHelp();
@@ -5863,10 +6577,10 @@
         var mainCount = bs.mainCount;
         var lc = bs.left.count;
         var rc = bs.right.count;
-        var filterMeta = viewFilter === "all" ? "" : " ・ 表示フィルタ：" + filterLabelOf(viewFilter) + "（表示" + layout.nodes.length + "人）";
+        var filterMeta = !isFilterActive() ? "" : " ・ 表示フィルタ：" + filterLabelOf() + "（表示" + layout.nodes.length + "人）";
 
         var chart = (layout.nodes.length === 0
-            ? '<p class="print-meta">表示フィルタ「' + esc(filterLabelOf(viewFilter)) + '」に当てはまる人がいません。画面でフィルタを「全員」に戻してから印刷してください。</p>'
+            ? '<p class="print-meta">表示フィルタ「' + esc(filterLabelOf()) + '」に当てはまる人がいません。画面でフィルタを「全員」に戻してから印刷してください。</p>'
             : "") +
           '<div id="print-viewport"><div id="print-chart" style="width:' + layout.width + "px;height:" + layout.height + 'px">' +
           '<div style="position:relative;width:' + layout.width + "px;height:" + layout.height + 'px;transform-origin:0 0" id="print-scaler">' +

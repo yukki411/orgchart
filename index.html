@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <!-- ホーム画面のショートカット（スタンドアロン表示）では再読み込み操作が
+         無く、ブラウザのキャッシュにある古い版がそのまま開き続けることがある。
+         ページ自体はキャッシュさせない指定にし、あわせて起動時・画面復帰時に
+         アプリ自身が新しい版を確認して更新を案内する（checkForAppUpdate） -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <script>
       // 表示テーマ（ライト／ダークを固定している場合）を、描画前に反映して
       // 一瞬だけ逆のテーマで表示されるのを防ぐ。自動のときは何もしない
@@ -353,6 +360,22 @@
       #notice.show { display: block; }
       #notice button { text-decoration: underline; font-weight: 700; color: inherit; min-height: 32px; padding: 0 4px; }
 
+      /* ---------- 新しい版のお知らせ（ホーム画面ショートカット対策） ---------- */
+      #update-banner {
+        margin: 0 16px 8px; border-radius: 12px; padding: 12px 14px;
+        background: var(--navy, #1f3a5f); color: #fff; display: none;
+      }
+      #update-banner.show { display: block; }
+      #update-banner .ub-text { font-size: 14px; font-weight: 700; line-height: 1.7; margin: 0 0 10px; }
+      #update-banner .ub-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+      #update-banner button {
+        min-height: 48px; border-radius: 999px; padding: 8px 20px;
+        font-size: 15px; font-weight: 800; cursor: pointer;
+      }
+      #update-apply { background: #fff; color: #1f3a5f; border: 1px solid #fff; flex: 1 1 auto; }
+      #update-apply:disabled { opacity: .6; }
+      #update-dismiss { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.7); }
+
       /* ---------- トースト（保存・読込などの短いお知らせ） ---------- */
       /* 画面上部中央に短く浮かび、数秒で消える。タップでも閉じられる。
          下部の操作パネルやフォームのボタンを隠さないよう上部に置く */
@@ -625,7 +648,7 @@
       /* ---------- 全画面（図だけ）モード ---------- */
       /* ヘッダーを隠し、図を画面いっぱいに表示する。
          人のタップ・選択パネル・追加はそのまま使える */
-      #app.chart-full header, #app.chart-full #notice { display: none !important; }
+      #app.chart-full header, #app.chart-full #notice, #app.chart-full #update-banner { display: none !important; }
       #app.chart-full #canvas-wrap, #app.chart-full:has(#panel.show) #canvas-wrap { min-height: 0; }
 
       .empty-state { padding: 56px 24px; text-align: center; }
@@ -1160,6 +1183,7 @@
         #gate-overlay { display: none !important; }
         .overlay { display: none !important; }
         #toast { display: none !important; }
+        #update-banner { display: none !important; }
         #print-view { display: block !important; background: #fff !important; color: #1c1c1a !important; color-scheme: light; }
         .print-bar { display: none !important; }
         #print-viewport { overflow: visible !important; max-height: none !important; border: none !important; border-radius: 0; touch-action: auto; cursor: auto; }
@@ -1357,13 +1381,21 @@
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.72.0</span>
+          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.73.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
         <nav class="path-nav" id="path-nav" aria-label="絞り込みの解除" style="display:none"></nav>
       </header>
 
       <p id="notice" role="alert"><span id="notice-text"></span><button type="button" id="notice-close">閉じる</button></p>
+
+      <div id="update-banner" role="alert">
+        <p class="ub-text" id="update-banner-text"></p>
+        <div class="ub-btns">
+          <button type="button" id="update-apply">今すぐ更新する</button>
+          <button type="button" id="update-dismiss">あとで</button>
+        </div>
+      </div>
 
       <div id="canvas-wrap">
         <div id="scroll" aria-label="組織図"></div>
@@ -1563,12 +1595,13 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.72.0";
+      var APP_VERSION = "2.73.0";
       var APP_UPDATED = "2026-12-13";
       var APP_UPDATED_LABEL = "2026年12月13日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.73.0", date: "2026年12月13日", note: "ホーム画面に追加したショートカットが古い版のまま更新されない問題を改善しました。原因は、ホーム画面から開く画面には再読み込みの操作が無く、ブラウザのキャッシュにある古いページがそのまま表示され続けていたことです。この版からは、起動時と画面に戻ってきたときにアプリ自身が新しい版が出ていないか確認し、新しい版があれば画面上部に「新しい版があります」と表示します。「今すぐ更新する」を押すと、未送信の変更を保存してから新しい版を読み直します（組織図のデータ・写真・合言葉はそのまま残ります。更新は勝手には行わず、押したときだけ読み直します）。「あとで」で閉じた場合は、次に開いたときにまたお知らせします。「使い方・引き継ぎ・共有」の「ホーム画面に追加する」から「最新版を確認する」でもいつでも確認できます。なお、この仕組みはこの版（v2.73.0）から効くため、それより古い版のままの端末は、一度ブラウザ（Chrome／Safari）で開き直して再読み込みするか、ホーム画面のアイコンを削除して追加し直すとこの版になり、以後は自動でお知らせが出るようになります（既存データ・写真・保存キー・サーバー側の形式は一切変えていません）" },
         { version: "2.72.0", date: "2026年12月13日", note: "段数の自動計算を「付ける位置」ではなく「紹介者」のつながりで数えるようにしました。紹介者を入れた人は、その紹介者からみて1段先（紹介者の段数＋1）になり、直紹介が先端の下に積み上がっていても、付ける位置が一つ下だからといって段数は増えません（人脈の移行での段数に合わせます）。メインの人の次の人が1段目という基準はそのままで、メイン未選択のときはトップの次の人が1段目です。段数を任意入力した場合は、その数字をメインの人から数えるものとして自動計算より最優先し、その人の直紹介も入力した段数＋1で数えます（メインの人に手入力があるときの換算は従来どおり）。紹介者が未設定の人だけ、従来どおり付ける位置から仮に数えます。あわせて、表示フィルタをタブ式にしました。「肩書き」タブ（全員／One以上／GM以上／PM以上／ECM以上）と「ライン」タブで、メインの人からみた左のライン・右のライン、第1〜第3ライン×左右を複数選んで組み合わせられます（「メインラインのみ」「左のラインのみ」「右のラインのみ」の近道ボタンもあります）。さらに、第1〜第3ライン（左・右の先端）をメインの人ごとに決めて覚えられるようにしました。メインの人を変更すると、その人用に設定したラインが表示されます（専用設定がまだ無いメインの人は、従来のライン設定を表示し、そこで変更するとそのメインの人専用として覚えます。他のメインの人の設定は変わりません）。既存の皆さんのデータ・写真・保存キーは変わらず、サーバー・ファイル形式は後方互換です（古いファイルも従来どおり読み込め、開いただけでサーバーへ上書き送信されることもありません）" },
         { version: "2.71.0", date: "2026年12月13日", note: "「紹介者」と「付ける位置（すぐ上の人）」を分けました。図の並び・左／右・ライン・集計は「すぐ上の人（付ける位置）」で決まり、「紹介者」は記録として別に入力できます（図の並びには影響しません）。編集・追加画面では2つを分けて選べます。直紹介が同じ側に複数いる場合は、追加画面でその側の先端の人を案内し、ボタン1つで先端の下に積み上げて付けられます（紹介者は元の人のまま）。積み上がった順番は、その人をタップしたパネルの「直紹介の順番：1つ上へ／1つ下へ」で入れ替えられます。段数は構造から自動で表示するようになりました（メインの人の次の人が1段目、その下が2段目…。メイン未選択のときはトップの次の人が1段目。画面・印刷・PDF共通）。手入力の段数は例外用の上書きとして残し、入力がある人は従来どおりその値を優先します（メインの人に手入力があるときの換算も従来どおり）。既存データは、今までの紹介者（親）がそのまま「付ける位置」として残り、紹介者には同じ人が初期値として入ります。開いただけでサーバーへ上書き送信されることはなく、既存の皆さんの人数・並び・写真・設定・保存キーは変わりません（サーバー・ファイル形式は後方互換で、古いファイルも従来どおり読み込めます）" },
         { version: "2.70.0", date: "2026年12月13日", note: "段数の換算表示を変更しました。メインの人に段数が入力されているときは、メインの人自身には段数を表示せず、メインの人の次の人を1段目として換算して表示します（例：メインが2段目と入力されている人なら、3段目と入力した人は1段目、4段目と入力した人は2段目と表示。メインの人より上の人は従来どおり表示しません）。画面・印刷・PDF共通で、入力済みの段数の値・既存データ・写真・保存キー・サーバー側の形式は一切変えていません" },
@@ -6392,7 +6425,9 @@
 
         '<div class="help-sec"><h3>ホーム画面に追加する（アプリのように使う）</h3>' +
         "<p>iPhone：Safariで開き、共有（四角に↑）→「ホーム画面に追加」。Android：Chromeで開き、右上の「︙」→「ホーム画面に追加」。</p>" +
-        "<p>LINEやMuseアプリなどのアプリの中の画面では追加できないので、ブラウザで開き直してください。追加しなくても、同じ合言葉で同じデータが出ます。</p></div>" +
+        "<p>LINEやMuseアプリなどのアプリの中の画面では追加できないので、ブラウザで開き直してください。追加しなくても、同じ合言葉で同じデータが出ます。</p>" +
+        "<p><b>アプリの更新について：</b>新しい版が出ると、開いたときや画面に戻ってきたときに、画面上部に「新しい版があります」とお知らせが出ます。「今すぐ更新する」を押すと新しい版に切り替わります（組織図のデータ・写真・合言葉はそのまま残ります）。お知らせが出ないときや、古い版のままに見えるときは、下のボタンで確認できます。</p>" +
+        '<div class="data-btns"><button type="button" id="help-check-update">最新版を確認する（今の版：v' + esc(APP_VERSION) + '）</button></div></div>' +
 
         '<div class="danger-zone"><h3>現在のシートのデータをすべて消す</h3>' +
         "<p>表示中のシート「" + esc(sheet().name) + "」に保存された組織図を全部消して、最初から作り直します。他のシートは消えません。</p>" +
@@ -6417,6 +6452,8 @@
           el("help-sheet").scrollTop = 0;
         }
         el("help-close").addEventListener("click", closeHelp);
+        var hcu = el("help-check-update");
+        if (hcu) hcu.addEventListener("click", function () { checkForAppUpdate(true); });
         var hsc = el("help-show-code");
         if (hsc) hsc.addEventListener("click", function () {
             var v = el("help-code-value");
@@ -8596,6 +8633,116 @@
         setTimeout(function () {
           showToast("アプリが更新されました（連携版 v" + APP_VERSION + "）。更新内容は「使い方・引き継ぎ・共有」の一番下で見られます。", 5000);
         }, 2500);
+      })();
+      // ================= 新しい版の確認（ホーム画面ショートカット対策） =================
+      // ホーム画面から開く画面（スタンドアロン）には再読み込み操作が無く、
+      // ブラウザのキャッシュにある古いページが開き続けることがある。
+      // そのため、起動時と画面に戻ってきたときに、このページ自体を
+      // キャッシュを使わずに取得し直して APP_VERSION を比べ、新しい版が
+      // あれば上部バナーで知らせる。読み直しは利用者がボタンを押した
+      // ときだけ行い（編集中の入力を勝手に消さないため）、押したときは
+      // 未送信の変更を保存・送信してから切り替える。データ・写真・
+      // 合言葉の保存先は変わらないので、更新してもそのまま残る。
+      var updateCheckLastAt = 0;
+      var updateChecking = false;
+      var updateFoundVersion = null;
+      var updateDismissedVersion = null; // 「あとで」を押した版（この起動中だけ黙る）
+      function showUpdateBanner(newVersion) {
+        updateFoundVersion = newVersion;
+        var b = el("update-banner");
+        if (!b) return;
+        el("update-banner-text").textContent =
+          "新しい版（v" + newVersion + "）が出ています。今の版は v" + APP_VERSION +
+          " です。「今すぐ更新する」を押すと新しい版に切り替わります（組織図のデータ・写真・合言葉はそのまま残ります）。";
+        var apply = el("update-apply");
+        if (apply) { apply.disabled = false; apply.textContent = "今すぐ更新する"; }
+        b.classList.add("show");
+      }
+      function checkForAppUpdate(force) {
+        if (updateChecking) return;
+        if (!/^https?:$/.test(location.protocol)) return;
+        if (typeof fetch !== "function") return;
+        var now = Date.now();
+        if (!force && now - updateCheckLastAt < 10 * 60 * 1000) return;
+        updateCheckLastAt = now;
+        updateChecking = true;
+        // キャッシュを避けるため、時刻付きのアドレスで取得し直す
+        fetch(location.pathname + "?_upd=" + now, { cache: "no-store", credentials: "same-origin" })
+          .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.text(); })
+          .then(function (html) {
+            updateChecking = false;
+            var m = /APP_VERSION\s*=\s*"(\d+\.\d+\.\d+)"/.exec(html);
+            if (!m) {
+              if (force) showToast("更新を確認できませんでした。通信環境を確認して、もう一度お試しください。", 6000);
+              return;
+            }
+            if (compareVersions(m[1], APP_VERSION) > 0) {
+              if (force) closeHelp();
+              if (m[1] !== updateDismissedVersion || force) showUpdateBanner(m[1]);
+            } else if (force) {
+              showToast("最新版です（v" + APP_VERSION + "）。", 5000);
+            }
+          })
+          .catch(function () {
+            updateChecking = false;
+            if (force) showToast("更新を確認できませんでした。通信環境を確認して、もう一度お試しください。", 6000);
+          });
+      }
+      function applyAppUpdate() {
+        var apply = el("update-apply");
+        if (apply) { apply.disabled = true; apply.textContent = "更新しています…"; }
+        // 未送信の変更があれば、まず保存・送信してから切り替える
+        try { if (syncHash && syncReady) { saveState(); flushSyncPush(); } } catch (e) { /* 保存できなくても端末内キャッシュは残る */ }
+        var waited = 0;
+        var go = function () {
+          // 次回ホーム画面から開いたときも新しい版になるよう、
+          // 通常のアドレスのキャッシュ自体を新しい内容で上書きしてから、
+          // 版番号付きアドレスで読み直す（キャッシュが残っていても確実に新版）
+          var done = false;
+          var jump = function () {
+            if (done) return;
+            done = true;
+            location.replace(location.pathname + "?v=" + encodeURIComponent(updateFoundVersion || APP_VERSION));
+          };
+          try {
+            fetch(location.pathname, { cache: "reload", credentials: "same-origin" })
+              .then(jump, jump);
+          } catch (e) { jump(); }
+          setTimeout(jump, 4000); // 取得が返らなくても読み直しへ進む
+        };
+        var waitSync = function () {
+          if ((!syncDirty && !recoveryPushPending) || waited >= 3000) { go(); return; }
+          waited += 300;
+          setTimeout(waitSync, 300);
+        };
+        waitSync();
+      }
+      (function initUpdateCheck() {
+        var apply = el("update-apply");
+        if (apply) apply.addEventListener("click", applyAppUpdate);
+        var dismiss = el("update-dismiss");
+        if (dismiss) dismiss.addEventListener("click", function () {
+          updateDismissedVersion = updateFoundVersion;
+          el("update-banner").classList.remove("show");
+        });
+        // 更新直後のアドレス（?v=版番号）は、表示をきれいにするため外す
+        // （LINE用の openExternalBrowser など他の指定はそのまま残す）
+        try {
+          var params = new URLSearchParams(location.search);
+          var changed = false;
+          if (params.get("v") === APP_VERSION) { params.delete("v"); changed = true; }
+          if (params.has("_upd")) { params.delete("_upd"); changed = true; }
+          if (changed) {
+            var q = params.toString();
+            history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+          }
+        } catch (e) { /* アドレスを整えられなくても通常起動は続ける */ }
+        setTimeout(function () { checkForAppUpdate(false); }, 4000);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") checkForAppUpdate(false);
+        });
+        window.addEventListener("pageshow", function () { checkForAppUpdate(false); });
+        window.addEventListener("online", function () { checkForAppUpdate(false); });
       })();
       (function bootWithCode() {
         var remembered = rememberedCode();

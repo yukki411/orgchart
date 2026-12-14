@@ -969,6 +969,36 @@
       .print-orient .po-label { font-size: 13px; font-weight: 800; color: #1c1c1a; }
       .print-orient button { min-height: 40px; border-radius: 999px; padding: 6px 16px; font-size: 14px; font-weight: 800; border: 1px solid #e3e1d8; color: #1c1c1a; background: #fff; }
       .print-orient button.active { background: #1c1c1a; color: #fff; border-color: #1c1c1a; }
+      /* 印刷方式（1枚に収める／読みやすさ優先）と、方式・ページ数・
+         おおよその文字の大きさを知らせる要約（v2.77.0） */
+      #pv-summary {
+        flex-basis: 100%; font-size: 13.5px; line-height: 1.7; font-weight: 700;
+        color: #1c1c1a; background: #f4f4ef; border: 1px solid #e3e1d8;
+        border-radius: 10px; padding: 8px 12px; margin: 0;
+      }
+      #pv-summary .pv-warn { color: #b91c1c; }
+      /* 読みやすさ優先：A4 1ページ分の枠を縦に並べてプレビューする。
+         枠の中の図は最低倍率（READABLE_MIN_SCALE）より小さくしない */
+      #print-pages { transform-origin: 0 0; }
+      .print-page {
+        position: relative; box-sizing: border-box; overflow: hidden;
+        background: #fff; border: 1px solid #d8d5cc; border-radius: 4px;
+        box-shadow: 0 2px 10px rgba(28,28,26,.14); margin: 0 auto 18px;
+        padding: 8px 0 26px;
+      }
+      .print-page-head { display: flex; align-items: baseline; gap: 12px; padding: 0 2px; }
+      .print-page-title { font-size: 19px; line-height: 1.3; font-weight: 800; color: #1c1c1a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .print-page-num { margin-left: auto; font-size: 15px; font-weight: 800; color: #1c1c1a; white-space: nowrap; }
+      .print-page-meta { font-size: 12.5px; line-height: 1.4; color: #6f6f68; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .print-page-chart { position: relative; overflow: hidden; margin: 6px auto 0; }
+      .print-page-scaler { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+      .print-page .print-details { margin: 10px 2px 0; }
+      .print-page-foot {
+        position: absolute; left: 2px; right: 2px; bottom: 6px;
+        border-top: 1px solid #e3e1d8; padding-top: 4px;
+        font-size: 12px; color: #6f6f68; text-align: center;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
       /* 印刷プレビューの表示エリア：この中だけを拡大・縮小・パンする（印刷には影響しない） */
       #print-viewport {
         margin-top: 8px; overflow: auto; max-height: 70dvh; min-height: 180px;
@@ -1213,6 +1243,11 @@
         #print-viewport { overflow: visible !important; max-height: none !important; border: none !important; border-radius: 0; touch-action: auto; cursor: auto; }
         .print-body, .print-body.portrait { max-width: none; padding: 0; }
         #print-chart { page-break-inside: avoid; }
+        /* 読みやすさ優先：プレビューの縮小を外し、1枠＝A4 1ページで出す */
+        #print-pages { transform: none !important; }
+        #print-pages-wrap { width: auto !important; height: auto !important; }
+        .print-page { border: none !important; box-shadow: none !important; border-radius: 0; margin: 0 !important; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; }
+        .print-page:last-child { page-break-after: auto; break-after: auto; }
         .print-details { page-break-before: auto; page-break-inside: avoid; break-inside: avoid; }
         * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       }
@@ -1409,7 +1444,7 @@
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.76.0</span>
+          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.77.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
         <nav class="path-nav" id="path-nav" aria-label="絞り込みの解除" style="display:none"></nav>
@@ -1623,12 +1658,13 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.76.0";
+      var APP_VERSION = "2.77.0";
       var APP_UPDATED = "2026-12-14";
       var APP_UPDATED_LABEL = "2026年12月14日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.77.0", date: "2026年12月14日", note: "印刷・PDFに「読みやすさ優先」を追加しました。人数が増えると、従来の「1枚に収める」方式では全体をA4 1枚に入れるために顔写真も名前・メモ・肩書きの文字も小さくなって見えなくなっていました。印刷プレビューで「1枚に収める（従来どおり）」と「読みやすさ優先（複数ページ）」を選べるようになり、選んだ方式は端末に覚えます。読みやすさ優先では、名前約11pt・メモ約7.4pt・肩書き約7.9pt・顔写真約23mm（PS・KSの写真も約12mm）より小さく縮小せず、収まらない分は段数の方向（縦）と横方向に分けて複数ページにします（人の途中で切れないよう、分割位置は人の切れ目に寄せます）。各ページにはシート名とページ番号（例：2／4ページ。横・縦の位置も表示）を入れ、詳細（メインの人の名前・左右の人数とポイント・太字の1:3有効ポイント・ライン表記）は最後のページに付けます。印刷プレビューには、選んだ方式・全ページ数・おおよその文字の大きさ（名前・メモのptと顔写真のmm）を表示し、「1枚に収める」で文字が小さくなるときは読みやすさ優先をおすすめとして知らせます。表示フィルタ（P・Kのみ表示など）や「この先だけ表示」と組み合わせた場合も、表示されている範囲のまま同じ方式で印刷・PDF保存できます。用紙の向き（横／縦）も従来どおり選べます。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません（印刷方式の選択は表示設定として端末にだけ覚えます）" },
         { version: "2.76.0", date: "2026年12月14日", note: "印刷・PDFの下部「詳細」を簡素化しました。載せるのは、メインの人の名前（名前のみ）・左の人数とポイント・右の人数とポイント・太字の「1:3有効ポイント」だけです（例：「○○○○ ・ 左 13人・11.5pt ・ 右 3人・2.5pt ・ 1:3有効ポイント 10pt」で、1:3有効ポイントの部分が太字になります）。配下人数の重複・メインライン人数・差・合計・内訳などの表示は外しました。優先ライン（第1〜第3ライン）の選択がある場合だけ、「赤線 第一ライン」「青線 第二ライン」「緑線 第三ライン」の表記を添えます（先端の人名やラインの意味は載せず、選択がないラインは載せません。ラインはメインの人ごとの設定で判定します）。手入力集計のときは人数を出さず、左・右ポイントと太字の1:3有効ポイントだけを出します。画面の集計表示は今までどおりです。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません" },
         { version: "2.75.0", date: "2026年12月14日", note: "集計の「1:3ポイント」が見当たらない問題を修正しました。画面の集計では、合計ポイントと1:3ポイントを必ず同じ行に並べて、内訳（少ない方＋多い方のうち少ない方の3倍まで）付きで表示します（例：左11.5pt・右2.5ptなら「合計 14pt ・ 1:3ポイント 10pt（2.5＋7.5）」、左1pt・右3.5ptなら「合計 4.5pt ・ 1:3ポイント 4pt（1＋3）」）。印刷・PDFの詳細でも合計と1:3ポイントを内訳付きで必ず表示し、手入力集計でも同じ式で算出します。あわせて、画面・印刷・PDFで名前・情報（メモ）・肩書き（タイトル）の文字と顔写真・アイコンを大きくしました。PS・KSは小さめに表示し、名前が空欄のPS・KSは名前欄の場所も取らないようにして、列幅・行間・余白を詰め、肩書きと段数は同じ行に並べることで、1画面・A4 1ページに表示できる段数を増やしています。あわせて、表示フィルタに「P・Kのみ表示」を追加しました。PS・KS（と失効）を隠して人に見せやすくでき、肩書き・ラインの絞り込みと組み合わせられます。隠した人の配下のP・Kの人は表示され続け、線は見えている一番近い上の人につながります。集計は今までどおり全体のデータで計算し、印刷・PDFにも反映されます（選択は端末に記憶します）。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません" },
         { version: "2.74.0", date: "2026年12月14日", note: "集計に「1:3ポイント」を追加しました。合計ポイントとは別に、左右のうち少ない方を基準（1）として、多い方は少ない方の3倍までを数えます（1:3ポイント＝少ない方＋少ない方×3と多い方のうち小さい方。例：左10pt・右40ptなら10＋30＝40pt、左10pt・右25ptなら10＋25＝35pt）。画面の集計と印刷・PDFの詳細に、左・右・合計と並べて表示し、手入力集計のときも入力された左・右ポイントから同じ式で算出します。あわせて、PS・KSの人は段数を表示しないようにしました（紹介しているわけではないため。自動段数でも手入力の段数でも、PS・KSの間は画面・印刷・PDFとも表示しません）。入力済みの段数の値は消さずに保持するので、種別をP・Kに戻すと段数表示も戻ります。配下の人の段数計算（紹介者のつながり）は今までどおりで、既存データ・写真・保存キー・サーバー側の形式は一切変えていません" },
@@ -3046,6 +3082,10 @@
       // 印刷・PDFの用紙の向き（初期値は横向き）と、表示テーマ（初期値は自動＝
       // 端末に合わせる）。どちらも端末に記憶し、次回も引き継ぐ
       var printOrientation = "landscape";
+      // 印刷・PDFの方式（v2.77.0）：fit＝1枚に収める（従来）／
+      // readable＝読みやすさ優先（最低サイズを保って複数ページ）。
+      // 選択は表示設定として端末に覚える（組織図データには入れない）
+      var printMode = "fit";
       var themeMode = "auto";
       // 表示フィルタ（タブ式。v2.72.0）。
       // 「肩書き」タブ：全員／One以上／GM以上／PM以上／ECM以上（1つ選択）
@@ -3079,6 +3119,7 @@
             if (typeof p.lastCount === "number" && isFinite(p.lastCount)) lastDataInfo.count = p.lastCount;
             if (typeof p.lastAt === "string") lastDataInfo.at = p.lastAt;
             if (p.printOrient === "portrait" || p.printOrient === "landscape") printOrientation = p.printOrient;
+            if (p.printMode === "readable" || p.printMode === "fit") printMode = p.printMode;
             if (p.theme === "light" || p.theme === "dark" || p.theme === "auto") themeMode = p.theme;
             if (["all", "One", "GM", "PM", "ECM"].indexOf(p.filterTitle) >= 0 || Array.isArray(p.filterLines)) {
               if (["all", "One", "GM", "PM", "ECM"].indexOf(p.filterTitle) >= 0) filterTitle = p.filterTitle;
@@ -3099,7 +3140,7 @@
       })();
       function savePanelState() {
         try {
-          var out = { legend: panelOpen.legend, type: panelOpen.type, title: panelOpen.title, lines: panelOpen.lines, headStats: headOpen.stats, headReserve: headOpen.file, lastCount: lastDataInfo.count, lastAt: lastDataInfo.at, printOrient: printOrientation, theme: themeMode, viewFilter: legacyViewFilterValue(), filterTitle: filterTitle, filterLines: filterLines.slice(), filterTab: filterTab, filterPkOnly: filterPkOnly };
+          var out = { legend: panelOpen.legend, type: panelOpen.type, title: panelOpen.title, lines: panelOpen.lines, headStats: headOpen.stats, headReserve: headOpen.file, lastCount: lastDataInfo.count, lastAt: lastDataInfo.at, printOrient: printOrientation, printMode: printMode, theme: themeMode, viewFilter: legacyViewFilterValue(), filterTitle: filterTitle, filterLines: filterLines.slice(), filterTab: filterTab, filterPkOnly: filterPkOnly };
           localStorage.setItem(UI_KEY, JSON.stringify(out));
         } catch (e) { /* 保存できなくても開閉自体はその場で効く */ }
       }
@@ -3504,7 +3545,7 @@
         (layout.guideYs || []).forEach(function (gy) {
           html += '<div class="guide-line" style="top:' + gy + 'px"></div>';
         });
-        html += '<svg id="' + (opts.print ? "print-edges" : "edges") + '" width="' + contentW + '" height="' + layout.height + '" style="position:absolute;left:0;top:0;pointer-events:none">';
+        html += '<svg id="' + (opts.svgId || (opts.print ? "print-edges" : "edges")) + '" width="' + contentW + '" height="' + layout.height + '" style="position:absolute;left:0;top:0;pointer-events:none">';
         layout.edges.forEach(function (e) {
           var f = { x: e.from.x + xOffset, y: e.from.y, faceHalf: e.from.faceHalf }, t = { x: e.to.x + xOffset, y: e.to.y, faceHalf: e.to.faceHalf };
           var p = typeof e.priority === "number" ? e.priority : (e.main ? 1 : 0);
@@ -6495,14 +6536,14 @@
         "<li>図の上の<b>表示フィルタ</b>（「表示フィルタ：全員」をタップして展開）はタブ式です。「肩書き」タブ（全員／One以上／GM以上／PM以上／ECM以上）と「ライン」タブ（メインの人からみた左／右のライン、第1〜第3ライン×左右の複数選択。メインラインのみ／左のラインのみ／右のラインのみの近道あり）を組み合わせて、見せる相手に合わせて表示を絞れます。あわせて<b>「P・Kのみ表示」</b>（PS・KS・失効を隠す）も肩書き・ラインと組み合わせられます。隠した人の配下のP・Kの人は表示され続け、線は見えている一番近い上の人につながります。印刷・PDFにも反映され、集計は全体のままです。</li>" +
         "<li>ラインは「ライン設定」で第1〜第3×左右の先端を選ぶと、トップまでの経路が自動でその色になります。<b>ラインはメインの人ごとに覚えます。</b>メインの人を変更すると、その人用に設定した第1〜第3ラインが表示されるので、人ごとに変えて説明できます（専用設定がまだ無いメインの人は従来のライン設定を表示し、そこで変更するとその人専用として覚えます）。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。人物の編集画面からも、その人をどのラインの先端にも設定できます。重なった区間は第1＞第2＞第3を優先します。</li>" +
         "<li>「メニュー」の「凡例」の「ラインの凡例」で各ラインの意味を編集できます（設定中のラインだけ表示されます。凡例（ラインの意味・先端の人名）は画面のメニューにだけ表示され、印刷・PDFの下部「詳細」には、選択があるラインだけ「赤線 第一ライン」「青線 第二ライン」「緑線 第三ライン」の表記のみが入ります）。</li>" +
-        "<li>印刷・PDFは「メニュー」の「印刷・PDF」→<b>「PDFで保存」</b>が確実です。図と詳細を合わせてA4 1ページに自動で収め、用紙の向き（横／縦）も選べます。下部の「詳細」に載るのは、メインの人の名前（名前のみ）・左の人数とポイント・右の人数とポイント・太字の<b>「1:3有効ポイント」</b>だけです。優先ライン（第1〜第3ライン）の選択がある場合だけ「赤線 第一ライン」「青線 第二ライン」「緑線 第三ライン」の表記を添え、先端の人名やラインの意味は載せません（選択がないラインは載せません）。</li>" +
+        "<li>印刷・PDFは「メニュー」の「印刷・PDF」→<b>「PDFで保存」</b>が確実です。印刷のしかたは2つから選べ、選択は覚えます。<b>「1枚に収める」</b>は従来どおり図と詳細をA4 1ページに自動で収めます（人数が多いと顔も文字も小さくなります）。<b>「読みやすさ優先」</b>は、名前約11pt・メモ約7.4pt・肩書き約7.9pt・顔写真約23mmより小さくせず、収まらない分を複数ページに分けます（各ページにシート名とページ番号が入り、詳細は最後のページに付きます）。プレビューには方式・全ページ数・おおよその文字の大きさが出るので、見てから選んでください。用紙の向き（横／縦）も選べ、表示フィルタ（P・Kのみ表示など）や「この先だけ表示」と組み合わせても同じ方式で印刷できます。詳細に載るのは、メインの人の名前（名前のみ）・左の人数とポイント・右の人数とポイント・太字の<b>「1:3有効ポイント」</b>だけです。優先ライン（第1〜第3ライン）の選択がある場合だけ「赤線 第一ライン」「青線 第二ライン」「緑線 第三ライン」の表記を添え、先端の人名やラインの意味は載せません（選択がないラインは載せません）。</li>" +
         "<li>チームは必ず左チームか右チームのどちらか（2系列）です（「未設定」はありません）。追加時はすぐ上の人のチームが初期選択され、既存の未設定の人は編集・保存のときに左右どちらか選ぶよう案内されます。変更時の配下の扱い（「配下もまとめて移行」か「この人だけ変更」）は編集画面の「その他」で選べ、付ける位置の変更では配下ごと移動します（紹介者の変更では並びは変わりません）。</li>" +
         "<li>表示テーマは「メニュー」の「表示テーマ」でライト／ダーク／自動を切り替えられます（印刷・PDFは常に白背景です）。</li>" +
         "<li>間違えたときは「↶ 元に戻す」で直前の操作を取り消せます（最大20回）。</li>" +
         "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えません）。名前など未入力でも、どの会員種別でも保存できます（名前が空の人は、図形の中にPS＝「PS」、KS＝「KS」、失効＝「＊」と表示され、図形の下の名前欄は空欄になります。P・Kは図形の中が「？」、下は「（名前なし）」です。画面・印刷・PDF共通で、パネルや選択欄では「PS」「KS」「＊」と表示されます）。編集画面の入力順は「名前 → すぐ上の人（付ける位置）→ 紹介者 → チーム → 情報 → 会員種別」で、肩書き・ポイント・段数（手入力の上書き）・ライン先端などは「その他」を開いて入力します。</li>" +
         "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。合計ポイントとは別に<b>「1:3ポイント」</b>も表示します。左右のうち少ない方を基準（1）として、多い方は少ない方の3倍までを数えたもので、少ない方＋（多い方と少ない方×3のうち小さい方）です（例：左10pt・右40ptなら10＋30＝40pt）。画面の集計では合計と同じ行に内訳（少ない方＋多い方のうち少ない方の3倍まで）付きで出て、印刷・PDFの下部「詳細」では<b>「1:3有効ポイント」</b>として太字で出ます（詳細には合計・差・内訳は載せません）。手入力集計のときも、入力した左・右ポイントから同じ式で算出します（詳細では人数を出さず、左・右ポイントと太字の1:3有効ポイントだけを出します）。</li>" +
         "<li>集計方法（自動計算／手入力）はシート全体の設定で、「シート管理」で切り替えます。</li>" +
-        "<li>ノードには顔・名前・肩書き・段数・情報（最大3行）が出ます。名前・情報・肩書きの文字と顔写真・アイコンは大きめに表示し、PS・KSは小さめにして、1画面・A4 1ページにできるだけ多くの段数が入るよう詰めています（肩書きと段数は同じ行に並びます）。<b>段数は紹介者のつながりから自動で表示されます</b>（メインの人の直紹介が1段目、その人の直紹介が2段目…。直紹介が先端の下に積み上がっていても、付ける位置が一つ下だからといって段数は増えず、同じ紹介者の直紹介は全員同じ段数です。メイン未選択のときはトップの直紹介が1段目で、メインの人自身・トップ自身には表示されません。画面・印刷・PDF共通）。編集画面の「その他」で段数を手入力した人は、その数字をメインの人から数えるものとして最優先します（その人の直紹介は入力値＋1段目。メインの人に手入力があるときは従来どおり換算表示。自動に戻すときは空欄にします）。紹介者が未設定の人だけ、付ける位置から仮に数えます。<b>PS・KSの人は段数を表示しません</b>（自動でも手入力でも同じで、画面・印刷・PDF共通。入力済みの段数の値は保持されるので、種別をP・Kに戻すと表示も戻り、配下の人の段数計算は今までどおりです）。段数の表示自体は「シート管理」で表示／非表示を切り替えられます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
+        "<li>ノードには顔・名前・肩書き・段数・情報（最大3行）が出ます。名前・情報・肩書きの文字と顔写真・アイコンは大きめに表示し、PS・KSは小さめにして、1画面にできるだけ多くの段数が入るよう詰めています（印刷・PDFは「1枚に収める」と、文字・顔写真の大きさを保って複数ページに分ける「読みやすさ優先」を選べます）（肩書きと段数は同じ行に並びます）。<b>段数は紹介者のつながりから自動で表示されます</b>（メインの人の直紹介が1段目、その人の直紹介が2段目…。直紹介が先端の下に積み上がっていても、付ける位置が一つ下だからといって段数は増えず、同じ紹介者の直紹介は全員同じ段数です。メイン未選択のときはトップの直紹介が1段目で、メインの人自身・トップ自身には表示されません。画面・印刷・PDF共通）。編集画面の「その他」で段数を手入力した人は、その数字をメインの人から数えるものとして最優先します（その人の直紹介は入力値＋1段目。メインの人に手入力があるときは従来どおり換算表示。自動に戻すときは空欄にします）。紹介者が未設定の人だけ、付ける位置から仮に数えます。<b>PS・KSの人は段数を表示しません</b>（自動でも手入力でも同じで、画面・印刷・PDF共通。入力済みの段数の値は保持されるので、種別をP・Kに戻すと表示も戻り、配下の人の段数計算は今までどおりです）。段数の表示自体は「シート管理」で表示／非表示を切り替えられます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
         "<li>印刷・PDF・集計・凡例・ライン設定・合言葉・予備・控え（保存データ／ファイル）・表示テーマ・シート管理は、「メニュー」から開けます。</li>" +
         "</ol></div>" +
 
@@ -6671,10 +6712,75 @@
       function printPageGeom() {
         if (printOrientation === "portrait") {
           // A4縦 210×297mm・余白6mm → 印字範囲 198×285mm（高さはタイトル・日付行の分を引く）
-          return { label: "A4縦", pdfW: 595.28, pdfH: 841.89, printAvailW: 742, printAvailH: 1017, detailsW: 567 };
+          // printableW/H は印字範囲そのもの（CSS px）、readableChartH は
+          // 読みやすさ優先で1ページの見出し・フッターを除いた図の範囲、
+          // detailsReserve は詳細を最後のページに入れるための確保高さ
+          return { label: "A4縦", pdfW: 595.28, pdfH: 841.89, printAvailW: 742, printAvailH: 1017, detailsW: 567, printableW: 742, printableH: 1077, readableChartH: 967, detailsReserve: 170 };
         }
         // A4横 297×210mm・余白6mm → 印字範囲 285×198mm（高さはタイトル・日付行の分を引く）
-        return { label: "A4横", pdfW: 841.89, pdfH: 595.28, printAvailW: 1070, printAvailH: 688, detailsW: 802 };
+        return { label: "A4横", pdfW: 841.89, pdfH: 595.28, printAvailW: 1070, printAvailH: 688, detailsW: 802, printableW: 1070, printableH: 748, readableChartH: 638, detailsReserve: 125 };
+      }
+      // 読みやすさ優先の最低倍率（v2.77.0）。印刷用ノードの実寸
+      // （名前21px・メモ14px・肩書き15px・顔写真122px。CSS px）に
+      // この倍率を掛け、1px＝0.75pt／25.4÷96mmで紙の実寸にすると、
+      // 名前約11.0pt・メモ約7.4pt・肩書き約7.9pt・段数約7.1pt・
+      // 顔写真約22.6mm・アイコン約17.8mm・PS/KS写真約11.9mmになる。
+      // これより小さくは縮小せず、収まらない分はページを分ける
+      var READABLE_MIN_SCALE = 0.7;
+      // 軸方向の分割位置を決める。等間隔の切れ目が人の途中を通る場合は、
+      // その人の手前まで切れ目を寄せて、人がページをまたいで切れないようにする
+      // （寄せすぎてページが極端に細くなる場合だけ等間隔のまま切る）
+      function splitPrintAxis(end, maxLen, extents) {
+        var cuts = [0], cur = 0;
+        while (end - cur > maxLen) {
+          var b = cur + maxLen;
+          var cand = null;
+          extents.forEach(function (e) {
+            if (e[0] < b && e[1] > b) cand = cand == null ? e[0] : Math.min(cand, e[0]);
+          });
+          if (cand != null && cand > cur + maxLen * 0.45) b = cand;
+          if (!(b > cur)) b = cur + maxLen;
+          cuts.push(b);
+          cur = b;
+        }
+        cuts.push(end);
+        var out = [];
+        for (var i = 0; i + 1 < cuts.length; i++) out.push({ start: cuts[i], len: cuts[i + 1] - cuts[i] });
+        return out;
+      }
+      // 読みやすさ優先のページ割り。1ページに最低倍率以上で収まる場合は
+      // その倍率（最大1倍）のまま1ページにし、収まらない場合は最低倍率で
+      // 横・縦に分ける。詳細は最後のページに付け、最後のページに収まらない
+      // ときだけ詳細だけのページを最後に足す
+      function planReadablePages(layout, geom, extentsX, extentsY, hasDetails) {
+        var reserve = hasDetails ? geom.detailsReserve : 0;
+        var fitK = Math.min(1, geom.printableW / layout.width,
+          Math.max(120, geom.readableChartH - reserve) / layout.height);
+        if (fitK >= READABLE_MIN_SCALE) {
+          return { scale: fitK, cols: 1, rows: 1, pages: [{ x0: 0, y0: 0, w: layout.width, h: layout.height, col: 1, row: 1, detailsOnly: false }] };
+        }
+        var k = READABLE_MIN_SCALE;
+        var xs = splitPrintAxis(layout.width, geom.printableW / k, extentsX);
+        var ys = splitPrintAxis(layout.height, geom.readableChartH / k, extentsY);
+        var pages = [];
+        ys.forEach(function (yy, r) {
+          xs.forEach(function (xx, c) {
+            pages.push({ x0: xx.start, y0: yy.start, w: xx.len, h: yy.len, col: c + 1, row: r + 1, detailsOnly: false });
+          });
+        });
+        if (hasDetails && pages.length) {
+          var last = pages[pages.length - 1];
+          if (last.h * k + reserve > geom.readableChartH) {
+            pages.push({ x0: 0, y0: 0, w: 0, h: 0, col: xs.length, row: ys.length, detailsOnly: true });
+          }
+        }
+        return { scale: k, cols: xs.length, rows: ys.length, pages: pages };
+      }
+      // 倍率から紙の上のおおよその大きさ（名前・メモのpt、顔写真のmm）
+      function printSizeLabel(k) {
+        function pt(px) { return Math.round(px * k * 0.75 * 10) / 10; }
+        var photoMm = Math.round(122 * k * 25.4 / 96);
+        return "名前 約" + pt(21) + "pt・メモ 約" + pt(14) + "pt・顔写真 約" + photoMm + "mm";
       }
       // 選んだ向きをプレビューへ反映する（ボタンの選択状態・説明文・
       // プレビュー本文の幅・ブラウザ印刷用の @page）。
@@ -6686,6 +6792,9 @@
         if (bp) { bp.classList.toggle("active", portrait); bp.setAttribute("aria-pressed", portrait ? "true" : "false"); }
         var lab = el("pv-orient-label");
         if (lab) lab.textContent = printPageGeom().label;
+        var mf = el("pv-mode-fit"), mr = el("pv-mode-readable");
+        if (mf) { mf.classList.toggle("active", printMode === "fit"); mf.setAttribute("aria-pressed", printMode === "fit" ? "true" : "false"); }
+        if (mr) { mr.classList.toggle("active", printMode === "readable"); mr.setAttribute("aria-pressed", printMode === "readable" ? "true" : "false"); }
         var body = el("print-body");
         if (body) body.classList.toggle("portrait", portrait);
         var st = document.getElementById("print-page-rule");
@@ -6698,10 +6807,20 @@
       }
       function setPrintOrientation(o) {
         if (o !== "portrait" && o !== "landscape") return;
+        if (printOrientation === o) return;
         printOrientation = o;
         savePanelState();
-        applyPrintOrientation();
-        pvZoomFit();
+        // 向きが変わるとページ割りも変わるため、プレビューを作り直す
+        // （表示フィルタ・「この先だけ表示」の範囲はそのまま引き継ぐ）
+        if (el("print-view").classList.contains("show")) openPrint();
+        else applyPrintOrientation();
+      }
+      function setPrintMode(m) {
+        if (m !== "fit" && m !== "readable") return;
+        if (printMode === m) return;
+        printMode = m;
+        savePanelState();
+        if (el("print-view").classList.contains("show")) openPrint();
       }
       function openPrint() {
         var members = sheet().members;
@@ -6718,14 +6837,6 @@
         var lc = bs.left.count;
         var rc = bs.right.count;
         var filterMeta = !isFilterActive() ? "" : " ・ 表示フィルタ：" + filterLabelOf() + "（表示" + layout.nodes.length + "人）";
-
-        var chart = (layout.nodes.length === 0
-            ? '<p class="print-meta">表示フィルタ「' + esc(filterLabelOf()) + '」に当てはまる人がいません。画面でフィルタを「全員」に戻してから印刷してください。</p>'
-            : "") +
-          '<div id="print-viewport"><div id="print-chart" style="width:' + layout.width + "px;height:" + layout.height + 'px">' +
-          '<div style="position:relative;width:' + layout.width + "px;height:" + layout.height + 'px;transform-origin:0 0" id="print-scaler">' +
-          chartHTML(layout, counts, layout.width, 0, { print: true }) +
-          "</div></div></div>";
 
         var printPaths = computeLinePaths(members, sheet());
         // 印刷・PDFの下部「詳細」は簡素化する（v2.76.0）。載せるのは
@@ -6774,8 +6885,8 @@
           }
         }
         // 凡例（会員種別・肩書きカラー・ラインの意味）は印刷・PDFには
-        // 入れない（画面のメニューのみ）。詳細は図の下に記載し、図と
-        // 合わせてA4 1ページに収める（fitPrintScaler / PDF生成側）。
+        // 入れない（画面のメニューのみ）。詳細は、1枚に収める方式では
+        // 図の下に、読みやすさ優先では最後のページに付ける。
         // メモは一覧を作らず、各メンバーのノード（ポジション）のところに記載する
         var detailsHtml = printDetailsLines.length
           ? '<section class="print-details"><h2>詳細</h2>' +
@@ -6790,13 +6901,81 @@
             }).join("") +
             "</section>"
           : "";
+        // 印刷方式（v2.77.0）：fit＝1枚に収める（従来）／readable＝
+        // 読みやすさ優先（最低倍率を保って複数ページ）。表示フィルタや
+        // 「この先だけ表示」で絞った layout のままページ割りを決めるので、
+        // どちらの絞り込みと組み合わせても同じ方式で印刷できる
+        var geom = printPageGeom();
+        var focusMeta = focusNodeP ? " ・ この先だけ表示（" + displayName(focusNodeP.member) + "さんから先）" : "";
+        var metaText = dateLabel + "時点 ・ シート全体 " + members.length + "人" + filterMeta + focusMeta;
+        var detailsReserve = printDetailsLines.length ? geom.detailsReserve : 0;
+        var fitK = Math.min(1, geom.printAvailW / layout.width,
+          Math.max(120, geom.printAvailH - detailsReserve) / layout.height);
+        var plan = null;
+        if (printMode === "readable") {
+          var printDepths = depthMap(members);
+          var printShowDepth = sheet().show_depth !== false;
+          var extentsX = layout.nodes.map(function (n) { return [n.x - 77, n.x + 77]; });
+          var extentsY = layout.nodes.map(function (n) {
+            return [n.y - n.faceHalf, n.y + nodeBelowExtent(n.member, true, printDepths, printShowDepth)];
+          });
+          plan = planReadablePages(layout, geom, extentsX, extentsY, printDetailsLines.length > 0);
+        }
+        var summaryHtml = printMode === "readable"
+          ? "読みやすさ優先（複数ページ）：全" + plan.pages.length + "ページ ・ " + printSizeLabel(plan.scale) +
+            "（これ以上小さくしません。詳細は最後のページに付きます）"
+          : "1枚に収める：全1ページ ・ " + printSizeLabel(fitK) +
+            (fitK < READABLE_MIN_SCALE
+              ? ' <span class="pv-warn">人数が多いため顔も文字も小さくなります。「読みやすさ優先」にすると、読みやすい大きさのまま複数ページに分けられます。</span>'
+              : "");
+        var emptyMsg = layout.nodes.length === 0
+          ? '<p class="print-meta">表示フィルタ「' + esc(filterLabelOf()) + '」に当てはまる人がいません。画面でフィルタを「全員」に戻してから印刷してください。</p>'
+          : "";
+        var chart;
+        if (printMode === "readable") {
+          var totalPages = plan.pages.length;
+          var pagesHtml = plan.pages.map(function (pg, i) {
+            var posLabel = pg.detailsOnly ? "（詳細）"
+              : (plan.cols > 1 || plan.rows > 1)
+                ? "（横 " + pg.col + "／" + plan.cols + "・縦 " + pg.row + "／" + plan.rows + "）" : "";
+            var chartHtml = pg.detailsOnly ? ""
+              : '<div class="print-page-chart" style="width:' + Math.round(pg.w * plan.scale) + "px;height:" + Math.round(pg.h * plan.scale) + 'px">' +
+                '<div class="print-page-scaler" style="width:' + layout.width + "px;height:" + layout.height +
+                "px;transform:translate(" + (-pg.x0 * plan.scale) + "px," + (-pg.y0 * plan.scale) + "px) scale(" + plan.scale + ')">' +
+                chartHTML(layout, counts, layout.width, 0, { print: true, svgId: "print-edges-" + i }) +
+                "</div></div>";
+            return '<section class="print-page" style="width:' + geom.printableW + "px;height:" + (geom.printableH - 16) + 'px">' +
+              '<div class="print-page-head"><div class="print-page-title">組織図 ― ' + esc(sheet().name) + "</div>" +
+              '<div class="print-page-num">' + (i + 1) + "／" + totalPages + "ページ</div></div>" +
+              '<div class="print-page-meta">' + esc(metaText + posLabel) + "</div>" +
+              chartHtml +
+              (i === totalPages - 1 ? detailsHtml : "") +
+              '<div class="print-page-foot">' + esc(sheet().name) + " ・ " + (i + 1) + "／" + totalPages + "ページ</div>" +
+              "</section>";
+          }).join("");
+          chart = emptyMsg +
+            '<div id="print-viewport"><div id="print-pages-wrap"><div id="print-pages" style="width:' + geom.printableW + 'px">' +
+            pagesHtml + "</div></div></div>";
+        } else {
+          chart = emptyMsg +
+            '<div id="print-viewport"><div id="print-chart" style="width:' + layout.width + "px;height:" + layout.height + 'px">' +
+            '<div style="position:relative;width:' + layout.width + "px;height:" + layout.height + 'px;transform-origin:0 0" id="print-scaler">' +
+            chartHTML(layout, counts, layout.width, 0, { print: true }) +
+            "</div></div></div>";
+        }
         el("print-view").innerHTML =
-          '<div class="print-bar"><p>印刷プレビューです（現在：<span id=\"pv-orient-label\">A4横</span>）。図と詳細を合わせて、選んだ向きのA4 1ページに自動で収めます。<b>「PDFで保存」が一番確実です。</b>プレビューは＋／−やピンチで拡大でき、印刷結果には影響しません。</p>' +
+          '<div class="print-bar"><p>印刷プレビューです（現在：<span id=\"pv-orient-label\">A4横</span>）。印刷のしかたを選んでください。<b>「PDFで保存」が一番確実です。</b>プレビューは＋／−やピンチで拡大でき、印刷結果には影響しません。</p>' +
+          '<div class="print-orient" role="group" aria-label="印刷のしかた">' +
+          '<span class="po-label">印刷のしかた</span>' +
+          '<button type="button" id="pv-mode-fit" aria-pressed="true">1枚に収める</button>' +
+          '<button type="button" id="pv-mode-readable" aria-pressed="false">読みやすさ優先（複数ページ）</button>' +
+          "</div>" +
           '<div class="print-orient" role="group" aria-label="用紙の向き">' +
           '<span class="po-label">用紙の向き</span>' +
           '<button type="button" id="pv-orient-landscape" aria-pressed="true">横向き</button>' +
           '<button type="button" id="pv-orient-portrait" aria-pressed="false">縦向き</button>' +
           "</div>" +
+          '<p id="pv-summary">' + summaryHtml + "</p>" +
           '<div class="print-zoom" role="group" aria-label="プレビューの拡大・縮小">' +
           '<button type="button" id="pv-zoom-out" aria-label="プレビューを縮小">−</button>' +
           '<span id="pv-zoom-label" aria-live="polite">100%</span>' +
@@ -6807,20 +6986,26 @@
           '<div class="spacer"><button type="button" class="back" id="pv-back">戻る</button>' +
           '<button type="button" class="pdf-btn" id="pv-pdf">PDFで保存</button></div>' +
           '<p id="pv-pdf-status" role="status"></p></div>' +
-          '<div class="print-body" id="print-body"><h1>組織図 ― ' + esc(sheet().name) + "</h1>" +
-          '<p class="print-meta">' + dateLabel + "時点 ・ シート全体 " + members.length + "人" + esc(filterMeta) + "（集計などの詳細は図の下に記載）</p>" +
-          chart + detailsHtml + "</div>";
+          (printMode === "readable"
+            ? '<div class="print-body" id="print-body">' + chart + "</div>"
+            : '<div class="print-body" id="print-body"><h1>組織図 ― ' + esc(sheet().name) + "</h1>" +
+              '<p class="print-meta">' + esc(metaText) + "（集計などの詳細は図の下に記載）</p>" +
+              chart + detailsHtml + "</div>");
 
         el("app").style.display = "none";
         el("print-view").classList.add("show");
         window.scrollTo(0, 0);
         openPrint._layout = layout;
-        // PDF生成用に、プレビューと同じ内容（図・詳細）を保持する
+        openPrint._plan = plan;
+        // PDF生成用に、プレビューと同じ内容（図・詳細・ページ割り）を保持する
         // （メモは一覧ではなく、図の各ノードに描画する）
         openPrint._pdf = {
           layout: layout, counts: counts, members: members, paths: printPaths,
           title: "組織図 ― " + sheet().name,
-          meta: dateLabel + "時点 ・ シート全体 " + members.length + "人" + filterMeta,
+          sheetName: sheet().name,
+          meta: metaText,
+          mode: printMode,
+          plan: plan,
           statsLines: printDetailsLines,
           depths: depthMap(members),
           showDepth: sheet().show_depth !== false,
@@ -6830,6 +7015,8 @@
         pvScale = 1;
         bindPrintZoom();
         pvZoomFit();
+        el("pv-mode-fit").addEventListener("click", function () { setPrintMode("fit"); });
+        el("pv-mode-readable").addEventListener("click", function () { setPrintMode("readable"); });
         el("pv-orient-landscape").addEventListener("click", function () { setPrintOrientation("landscape"); });
         el("pv-orient-portrait").addEventListener("click", function () { setPrintOrientation("portrait"); });
         el("pv-back").addEventListener("click", closePrint);
@@ -6837,8 +7024,16 @@
         if (!openPrint._bpBound) {
           openPrint._bpBound = true;
           window.addEventListener("beforeprint", function () {
-            var lay = openPrint._layout;
-            if (lay && el("print-view").classList.contains("show")) fitPrintScaler(lay, true);
+            if (!el("print-view").classList.contains("show")) return;
+            if (printMode === "readable") {
+              // プレビューの縮小を外し、1枠＝A4 1ページの実寸で印刷する
+              var pagesEl = el("print-pages"), wrapEl = el("print-pages-wrap");
+              if (pagesEl) pagesEl.style.transform = "none";
+              if (wrapEl) { wrapEl.style.width = "auto"; wrapEl.style.height = "auto"; }
+            } else {
+              var lay = openPrint._layout;
+              if (lay) fitPrintScaler(lay, true);
+            }
           });
           window.addEventListener("afterprint", function () {
             if (el("print-view").classList.contains("show")) applyPvZoom(pvScale);
@@ -6891,7 +7086,27 @@
       var pvDrag = null;
       function applyPvZoom(scale, anchor) {
         var layout = openPrint._layout;
-        var scaler = el("print-scaler"), box = el("print-chart"), vp = el("print-viewport");
+        var vp = el("print-viewport");
+        // 読みやすさ優先：ページの束全体をプレビュー倍率で縮小・拡大する
+        // （印刷・PDFの実寸には影響しない。beforeprint で等倍に戻す）
+        var pagesEl = el("print-pages"), wrapEl = el("print-pages-wrap");
+        if (pagesEl && wrapEl) {
+          var prevR = pvScale;
+          pvScale = Math.min(4, Math.max(0.1, scale));
+          pagesEl.style.transform = "scale(" + pvScale + ")";
+          wrapEl.style.width = pagesEl.offsetWidth * pvScale + "px";
+          wrapEl.style.height = pagesEl.offsetHeight * pvScale + "px";
+          wrapEl.style.margin = "0 auto";
+          var labelR = el("pv-zoom-label");
+          if (labelR) labelR.textContent = Math.round(pvScale * 100) + "%";
+          if (anchor && vp && prevR && prevR !== pvScale) {
+            var ratioR = pvScale / prevR;
+            vp.scrollLeft = (vp.scrollLeft + anchor.x) * ratioR - anchor.x;
+            vp.scrollTop = (vp.scrollTop + anchor.y) * ratioR - anchor.y;
+          }
+          return;
+        }
+        var scaler = el("print-scaler"), box = el("print-chart");
         if (!layout || !scaler || !box) return;
         var prev = pvScale;
         pvScale = Math.min(4, Math.max(0.15, scale));
@@ -6910,6 +7125,13 @@
       function pvZoomFit() {
         var layout = openPrint._layout, vp = el("print-viewport");
         if (!layout || !vp) return;
+        if (el("print-pages")) {
+          // 読みやすさ優先の初期表示は、A4 1ページの幅が画面に収まる倍率
+          applyPvZoom(Math.min(1, (vp.clientWidth || 864) / printPageGeom().printableW));
+          vp.scrollLeft = 0;
+          vp.scrollTop = 0;
+          return;
+        }
         var avail = vp.clientWidth || 864;
         var availH = vp.clientHeight || 600;
         applyPvZoom(Math.min(1, avail / layout.width, availH / layout.height));
@@ -7199,9 +7421,10 @@
           memoLinesPdf.forEach(function (ln, i) { ctx.fillText(ln, cx, badgeY + 3 + i * 18.2); });
         }
       }
-      function buildChartCanvasPdf(data, imgMap) {
+      function buildChartCanvasPdf(data, imgMap, headless) {
         var layout = data.layout;
-        var HEAD = 58;
+        // 読みやすさ優先では見出しを各ページに描くため、図だけのcanvasにする
+        var HEAD = headless ? 0 : 58;
         var w = layout.width, h = layout.height + HEAD;
         var S = 2;
         while ((w * S > 6000 || h * S > 6000) && S > 0.5) S -= 0.25;
@@ -7210,11 +7433,13 @@
         var ctx = canvas.getContext("2d");
         ctx.scale(S, S);
         ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
-        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = "#1c1c1a"; ctx.font = "800 20px sans-serif";
-        ctx.fillText(truncateToWidth(ctx, data.title, w - 4), 0, 23);
-        ctx.fillStyle = "#6f6f68"; ctx.font = "13.5px sans-serif";
-        ctx.fillText(truncateToWidth(ctx, data.meta, w - 4), 0, 45);
+        if (!headless) {
+          ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+          ctx.fillStyle = "#1c1c1a"; ctx.font = "800 20px sans-serif";
+          ctx.fillText(truncateToWidth(ctx, data.title, w - 4), 0, 23);
+          ctx.fillStyle = "#6f6f68"; ctx.font = "13.5px sans-serif";
+          ctx.fillText(truncateToWidth(ctx, data.meta, w - 4), 0, 45);
+        }
         ctx.save();
         ctx.translate(0, HEAD);
         ctx.strokeStyle = "#e9e7df"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
@@ -7386,6 +7611,69 @@
         }
         return [{ jpeg: jpegBytes(canvas.toDataURL("image/jpeg", 0.92)), w: canvas.width, h: canvas.height, pw: geom.pdfW, ph: geom.pdfH, x: 0, yTop: 0 }];
       }
+      // 読みやすさ優先のPDF（v2.77.0）：プレビューと同じページ割りで、
+      // 最低倍率（名前約11pt・メモ約7.4pt・顔写真約23mm）を保ったまま
+      // A4複数ページに分ける。各ページに見出し（シート名・ページ番号）と
+      // フッターを入れ、詳細は最後のページに付ける
+      function composePdfReadable(data, chartCanvas, detailsCanvas) {
+        var geom = printPageGeom();
+        var plan = data.plan;
+        var S = 3; // pt → px（A4で約216dpi相当）
+        var pageW = Math.round(geom.pdfW * S), pageH = Math.round(geom.pdfH * S);
+        var availW = geom.pdfW - PDF_M * 2;
+        var chartScale = chartCanvas.width / data.layout.width;
+        var total = plan.pages.length;
+        return plan.pages.map(function (pg, i) {
+          var canvas = document.createElement("canvas");
+          canvas.width = pageW; canvas.height = pageH;
+          var ctx = canvas.getContext("2d");
+          ctx.scale(S, S);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, geom.pdfW, geom.pdfH);
+          // 見出し：シート名とページ番号
+          ctx.textBaseline = "alphabetic";
+          ctx.textAlign = "left"; ctx.fillStyle = "#1c1c1a"; ctx.font = "800 14pt sans-serif";
+          ctx.fillText(truncateToWidth(ctx, data.title, availW - 110), PDF_M, PDF_M + 14);
+          ctx.textAlign = "right"; ctx.font = "800 11pt sans-serif";
+          ctx.fillText((i + 1) + "／" + total + "ページ", geom.pdfW - PDF_M, PDF_M + 14);
+          var posLabel = pg.detailsOnly ? "（詳細）"
+            : (plan.cols > 1 || plan.rows > 1)
+              ? "（横 " + pg.col + "／" + plan.cols + "・縦 " + pg.row + "／" + plan.rows + "）" : "";
+          ctx.textAlign = "left"; ctx.fillStyle = "#6f6f68"; ctx.font = "9pt sans-serif";
+          ctx.fillText(truncateToWidth(ctx, data.meta + posLabel, availW), PDF_M, PDF_M + 30);
+          var chartY = PDF_M + 36;
+          var chartHpt = 0;
+          if (!pg.detailsOnly) {
+            // 図の該当範囲を切り出して、最低倍率の実寸（1px＝0.75pt）で置く
+            var destW = pg.w * plan.scale * 0.75;
+            chartHpt = pg.h * plan.scale * 0.75;
+            ctx.drawImage(chartCanvas,
+              pg.x0 * chartScale, pg.y0 * chartScale, pg.w * chartScale, pg.h * chartScale,
+              PDF_M + (availW - destW) / 2, chartY, destW, chartHpt);
+          }
+          // 詳細は最後のページに付ける
+          if (i === total - 1 && detailsCanvas) {
+            var detY = chartY + (pg.detailsOnly ? 0 : chartHpt + 10);
+            var detW = availW;
+            var detH = detailsCanvas.height * (detW / detailsCanvas.width);
+            var maxDetH = geom.pdfH - PDF_M - 22 - detY;
+            if (detH > maxDetH && maxDetH > 0) {
+              detW *= maxDetH / detH;
+              detH = maxDetH;
+            }
+            ctx.drawImage(detailsCanvas, PDF_M + (availW - detW) / 2, detY, detW, detH);
+          }
+          // フッター：シート名とページ番号
+          ctx.strokeStyle = "#e3e1d8"; ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(PDF_M, geom.pdfH - PDF_M - 14);
+          ctx.lineTo(geom.pdfW - PDF_M, geom.pdfH - PDF_M - 14);
+          ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillStyle = "#6f6f68"; ctx.font = "9pt sans-serif";
+          ctx.fillText(truncateToWidth(ctx, (data.sheetName || "") + " ・ " + (i + 1) + "／" + total + "ページ", availW),
+            geom.pdfW / 2, geom.pdfH - PDF_M - 2);
+          return { jpeg: jpegBytes(canvas.toDataURL("image/jpeg", 0.92)), w: canvas.width, h: canvas.height, pw: geom.pdfW, ph: geom.pdfH, x: 0, yTop: 0 };
+        });
+      }
       function assemblePdf(pages) {
         var geom = printPageGeom();
         var chunks = [], len = 0;
@@ -7423,8 +7711,12 @@
         data.layout.nodes.forEach(function (n) { if (n.member.photo) srcs.push(n.member.photo); });
         data.memos.forEach(function (mm) { if (mm.photo) srcs.push(mm.photo); });
         return loadPdfImages(srcs).then(function (imgMap) {
-          var chartCanvas = buildChartCanvasPdf(data, imgMap);
           var det = buildDetailsCanvasPdf(data, imgMap);
+          if (data.mode === "readable" && data.plan) {
+            var chartCanvasR = buildChartCanvasPdf(data, imgMap, true);
+            return assemblePdf(composePdfReadable(data, chartCanvasR, det));
+          }
+          var chartCanvas = buildChartCanvasPdf(data, imgMap);
           return assemblePdf(composePdfOnePage(chartCanvas, det));
         });
       }

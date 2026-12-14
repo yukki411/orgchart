@@ -130,22 +130,42 @@
       .team-nums b.left { color: var(--left); }
       .team-nums b.right { color: var(--right); }
 
-      /* ---------- 予備・控え（保存データ／ファイル） ---------- */
+      /* ---------- 配布・共有（シートのコピー／ファイル／合体／控え） ---------- */
       /* 普段の保存はサーバーへの自動保存なので、この欄はメニューの
-         「予備・控え」の中に入れる。控え・移行・受け渡しのときだけ使う */
-      .file-actions { margin-top: 6px; display: flex; gap: 6px; }
-      .file-actions button {
-        flex: 1 1 0; min-height: 38px; border-radius: 9px; padding: 5px 6px;
-        font-size: 15px; font-weight: 800; line-height: 1.3;
-        display: flex; align-items: center; justify-content: center; text-align: center;
+         「配布・共有」の中に入れる（v2.78.0）。項目が増えても迷わないよう、
+         「配布する」「受け取る・合体」「控え」のタブに分ける */
+      .share-tabs { margin-top: 8px; display: flex; gap: 6px; }
+      .share-tab {
+        flex: 1 1 0; min-height: 44px; border-radius: 10px; padding: 6px 4px;
+        font-size: 13px; font-weight: 800; line-height: 1.35;
+        border: 1px solid var(--border); background: var(--bg); color: var(--dim);
       }
-      .file-actions .save-file { background: var(--navy); color: #fff; border: 1.5px solid var(--navy); }
-      .file-actions .load-file { background: var(--surface); color: var(--text); border: 1.5px solid var(--navy); }
+      .share-tab.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+      .share-panel { margin-top: 10px; }
+      .share-panel[hidden] { display: none; }
+      .share-current {
+        border-radius: 10px; background: var(--bg); padding: 10px 12px;
+        font-size: 13px; line-height: 1.75;
+      }
+      .share-action {
+        display: block; width: 100%; min-height: 52px; margin-top: 8px;
+        border-radius: 11px; padding: 9px 12px; text-align: center;
+        font-size: 14.5px; font-weight: 800; line-height: 1.4;
+        border: 1.5px solid var(--navy); background: var(--surface); color: var(--text);
+      }
+      .share-action.primary { background: var(--navy); color: #fff; }
+      .share-action small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; line-height: 1.55; opacity: .85; }
+      .share-steps { margin: 10px 0 0; padding-left: 20px; font-size: 12.5px; line-height: 1.8; color: var(--dim); }
+      .share-steps b { color: var(--text); }
+      .share-subhead { margin: 16px 0 0; font-size: 14px; font-weight: 800; }
       /* ファイルに保存した直後、「戻すのはここ」と分かるよう「ファイルから戻す」を数秒だけ目立たせる */
-      .file-actions .load-file.attention { animation: load-attn 1s ease-in-out 4; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+      #btn-load-file.attention { animation: load-attn 1s ease-in-out 4; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
       @keyframes load-attn { 0%, 100% { box-shadow: 0 0 0 2px var(--accent-soft); } 50% { box-shadow: 0 0 0 6px var(--accent-soft); } }
-      @media (prefers-reduced-motion: reduce) { .file-actions .load-file.attention { animation: none; } }
-      .file-note { margin: 6px 2px 0; font-size: 12px; line-height: 1.65; color: var(--dim); }
+      @media (prefers-reduced-motion: reduce) { #btn-load-file.attention { animation: none; } }
+      .file-note { margin: 8px 2px 0; font-size: 12px; line-height: 1.65; color: var(--dim); }
+      /* 紹介者・付ける位置・合体の付け先の名前検索（v2.78.0）。
+         検索欄で下の選択欄の候補を絞り込む（選択自体は検索で変えない） */
+      .person-search-count { margin: 4px 2px 0; font-size: 12px; line-height: 1.6; color: var(--dim); }
       /* ---------- ファイル保存の別の方法（フォールバック） ---------- */
       /* アプリの中の画面（LINE・Museアプリ内など）で保存先ピッカーが
          出ない／失敗したとき、共有シート→ダウンロード→コピーの順に
@@ -224,7 +244,7 @@
       #btn-undo { flex: 0 1 auto; font-size: 13px; }
 
       /* ---------- メニュー ---------- */
-      /* 集計・凡例・ライン設定・合言葉・使い方・予備・控え・表示テーマ・
+      /* 集計・凡例・ライン設定・合言葉・使い方・配布・共有・表示テーマ・
          シート管理は、すべてこのメニューの中に入れる。項目はスマホで
          一覧しやすいよう文字と行間は詰めるが、タップ領域は48px以上を保つ */
       .menu-sheet { padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); }
@@ -279,10 +299,10 @@
       }
       .sheet-tab.active { background: var(--navy); border-color: var(--navy); color: #fff; }
       .sheet-row {
-        display: flex; align-items: center; gap: 8px; padding: 10px 0;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0;
         border-bottom: 1px solid var(--border);
       }
-      .sheet-row .info { min-width: 0; flex: 1; }
+      .sheet-row .info { min-width: 0; flex: 1 1 130px; }
       .sheet-row .nm { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .sheet-row .ct { font-size: 12px; color: var(--dim); }
       .sheet-row .row-btn {
@@ -1377,7 +1397,7 @@
 
         <div class="gate-migrate">
           <b>今の配布版から移行する方へ</b>
-          <p>配布版で「ファイルに保存」をしてファイルを残し、この連携版で合言葉を決めて開いたあと、「メニュー」の「予備・控え（保存データ／ファイル）」を開いて「ファイルから戻す」でそのファイルを選んでください。写真も一緒に移り、そのままサーバーに保存されます。アプリの中の画面（LINE・Museアプリ内など）で保存先を選ぶ画面が出ないときは、配布版の画面に出る案内（共有シートで「ファイル」「ドライブ」などへ保存／ダウンロード／コピー）を使ってください。</p>
+          <p>配布版で「ファイルに保存」をしてファイルを残し、この連携版で合言葉を決めて開いたあと、「メニュー」の「配布・共有」を開いて「受け取る・合体」タブの「ファイルから戻す」でそのファイルを選んでください。写真も一緒に移り、そのままサーバーに保存されます。アプリの中の画面（LINE・Museアプリ内など）で保存先を選ぶ画面が出ないときは、配布版の画面に出る案内（共有シートで「ファイル」「ドライブ」などへ保存／ダウンロード／コピー）を使ってください。</p>
         </div>
       </div>
     </div>
@@ -1444,7 +1464,7 @@
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.77.0</span>
+          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.78.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
         <nav class="path-nav" id="path-nav" aria-label="絞り込みの解除" style="display:none"></nav>
@@ -1473,7 +1493,7 @@
     </div>
 
     <!-- メニュー：印刷・PDF・集計・凡例・ライン設定・合言葉・使い方・
-         予備・控え・表示テーマ・シート管理をここに集約する -->
+         配布・共有・表示テーマ・シート管理をここに集約する -->
     <div class="overlay" id="menu-overlay" role="dialog" aria-modal="true" aria-label="メニュー">
       <div class="sheet menu-sheet" id="menu-sheet">
         <div class="grab"></div>
@@ -1524,17 +1544,49 @@
           <button type="button" class="menu-item" id="btn-help"><span>使い方・引き継ぎ・共有</span><span class="menu-chev" aria-hidden="true">›</span></button>
         </div>
 
-        <div class="menu-sec" id="menu-sec-reserve">
-          <button type="button" class="menu-item" data-menu-toggle="menu-sec-reserve" aria-expanded="false"><span>予備・控え（保存データ／ファイル）</span><span class="menu-chev" aria-hidden="true">›</span></button>
+        <div class="menu-sec" id="menu-sec-share">
+          <button type="button" class="menu-item" data-menu-toggle="menu-sec-share" aria-expanded="false"><span>配布・共有（コピー／ファイル／合体）</span><span class="menu-chev" aria-hidden="true">›</span></button>
           <div class="menu-body">
-            <div class="backup-bar" aria-label="保存データ（アプリ内のバックアップ）">
-              <button type="button" class="btn-backups-main" id="btn-backups">保存データ<span class="bk-count" id="backup-count-badge" style="display:none"></span></button>
+            <div class="share-tabs" role="tablist" aria-label="配布・共有の切り替え">
+              <button type="button" class="share-tab active" role="tab" aria-selected="true" data-share-tab="distribute">配布する</button>
+              <button type="button" class="share-tab" role="tab" aria-selected="false" data-share-tab="receive">受け取る・合体</button>
+              <button type="button" class="share-tab" role="tab" aria-selected="false" data-share-tab="backup">控え</button>
             </div>
-            <div class="file-actions" aria-label="ファイルへの保存と、ファイルからの復元">
-              <button type="button" class="save-file" id="btn-save-file">ファイルに保存</button>
-              <button type="button" class="load-file" id="btn-load-file">ファイルから戻す</button>
+
+            <div class="share-panel" data-share-panel="distribute" role="tabpanel" aria-label="シートをコピーして配布する">
+              <p class="share-current" id="share-current-sheet"></p>
+              <button type="button" class="share-action primary" id="btn-copy-sheet">このシートを別のシートにコピーする<small>元のシートは消えません。写真・ライン設定ごとコピーし、コピー側を表示します</small></button>
+              <button type="button" class="share-action" id="btn-save-file">ファイルに保存（このシートだけ・配布用）<small>表示中のシートだけを写真ごと1ファイルにして、LINEやメールで送れます</small></button>
+              <ol class="share-steps">
+                <li>配布用に分けたいときは、まず<b>「別のシートにコピー」</b>します（移設ではないので元の図はそのまま残ります）。コピー側で名前を変えたり、渡す相手に合わせて直したりできます。</li>
+                <li>コピー側を表示したまま<b>「ファイルに保存（このシートだけ・配布用）」</b>を押し、できたファイル（soshikizu-日時.json）をメンバーさん・リーダーさんへ送ります。</li>
+                <li>受け取った人は、<b>自分の合言葉</b>で開き、「メニュー」の「配布・共有」の<b>「受け取る・合体」タブ</b>から「ファイルから戻す」でそのファイルを選び、<b>「新しいシートとして追加する」</b>と、自分の図を消さずに取り込めます。</li>
+              </ol>
+              <p class="file-note">普段の保存は自動です。ファイルに入るのは表示中のシートだけです（他のシートは含まれません）。保存前に自動チェックして人数・写真件数・ファイルの大きさを表示します。アプリの中の画面（LINE・Museアプリ内など）で保存先を選ぶ画面が出ないときは、共有・ダウンロード・コピーの案内が出ます。自分の合言葉は相手に教えないでください。渡したコピーは自動では同期されません。</p>
             </div>
-            <p class="file-note">普段の保存は自動です。ここは控え・移行・受け渡し用です。「ファイルに保存」は表示中のシートを写真ごと保存し、保存前に自動チェックして人数・写真件数・ファイルの大きさを表示します。アプリの中の画面（LINE・Museアプリ内など）で保存先を選ぶ画面が出ないときは、共有・ダウンロード・コピーの案内が出ます。</p>
+
+            <div class="share-panel" data-share-panel="receive" role="tabpanel" aria-label="ファイルを受け取る・配下に合体する" hidden>
+              <p class="share-current">受け取ったファイルを自分の図に入れる方法は2つあります。<b>シートとして増やす</b>か、<b>選んだ人の配下に合体する</b>かです。</p>
+              <button type="button" class="share-action primary" id="btn-load-file">ファイルから戻す<small>「新しいシートとして追加する」を選べば、今のシートは消えません</small></button>
+              <ol class="share-steps">
+                <li>配布された図を受け取るときは、<b>自分の合言葉</b>で開いて上の「ファイルから戻す」でファイルを選んでください。</li>
+                <li>確認画面で<b>「新しいシートとして追加する」</b>を選ぶと、既存のシートを残したまま取り込めます（「今のシートを置き換える」は表示中のシートが置き換わります）。</li>
+              </ol>
+              <p class="share-subhead">リーダーが作った先の図を、自分の図の配下に合体する</p>
+              <label class="f-label" for="merge-target-search" style="margin-top:8px">付け先の人を名前で検索</label>
+              <input class="f-input" id="merge-target-search" type="search" placeholder="名前・肩書きで検索（例：山田）" aria-label="合体の付け先の人を名前で検索" />
+              <p class="person-search-count" id="merge-target-count" aria-live="polite"></p>
+              <select class="f-input" id="merge-target" aria-label="合体の付け先の人"></select>
+              <button type="button" class="share-action" id="btn-merge-from-share">選んだ人の配下にファイルを取り込む（合体）<small>相手の図のトップが、選んだ人の直下に付きます</small></button>
+              <p class="file-note">図で付けたい人をタップしたパネルの「この人の配下にファイルを取り込む（合体）」からも同じことができます。合体前に人数・写真件数・付け先・左／右チームの確認画面が出て、間違えたときは「↶ 元に戻す」で取り消せます。同じファイルをもう一度合体すると二重に入るのでご注意ください。</p>
+            </div>
+
+            <div class="share-panel" data-share-panel="backup" role="tabpanel" aria-label="控え（保存データ）" hidden>
+              <div class="backup-bar" aria-label="保存データ（アプリ内のバックアップ）" style="margin-top:0">
+                <button type="button" class="btn-backups-main" id="btn-backups">保存データ<span class="bk-count" id="backup-count-badge" style="display:none"></span></button>
+              </div>
+              <p class="file-note">「保存データ」は、この端末・この合言葉の中だけの控えで、全シート・全メンバーを残せます（他の端末には出ません）。大事な節目で1つ残しておくと安心です。ファイルで渡す・受け取るのは「配布する」「受け取る・合体」タブからどうぞ。</p>
+            </div>
           </div>
         </div>
 
@@ -1658,12 +1710,13 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.77.0";
+      var APP_VERSION = "2.78.0";
       var APP_UPDATED = "2026-12-14";
       var APP_UPDATED_LABEL = "2026年12月14日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.78.0", date: "2026年12月14日", note: "組織図をメンバーさん・リーダーさんへ配布しやすくしました。メニューの「予備・控え（保存データ／ファイル）」を「配布・共有（コピー／ファイル／合体）」に変え、「配布する」「受け取る・合体」「控え」のタブに整理しました。「配布する」タブでは、表示中のシートを別のシートにコピーできます（移設ではないので元のシートは消えず、写真・ライン設定・集計設定ごとコピーしてコピー側を表示します。シート管理の各シートの「コピー」からもできます）。コピー側を表示したまま「ファイルに保存（このシートだけ・配布用）」でそのシートだけを写真ごとファイルにして送れ、受け取った人は自分の合言葉で開いて「受け取る・合体」タブの「ファイルから戻す」から「新しいシートとして追加する」を選ぶと、自分の図を消さずに取り込めます（手順はタブの中に表示します）。逆に、リーダーが作った先の図を自分の図へ取り込む合体も、同じ「受け取る・合体」タブから、付け先の人を名前で検索して選んで行えるようにしました（人をタップしたパネルからの合体も従来どおり使えます）。「控え」タブには全シートの保存データをまとめました。あわせて、メンバー追加・編集画面の「紹介者」と「すぐ上の人（付ける位置）」を名前・肩書きで検索して候補を絞り込めるようにしました（検索しても今の選択は変わりません。カタカナ・ひらがなや空白の違いは吸収します）。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません（コピーしたシートは通常のシートとして保存され、間違えたときは「元に戻す」で取り消せます）" },
         { version: "2.77.0", date: "2026年12月14日", note: "印刷・PDFに「読みやすさ優先」を追加しました。人数が増えると、従来の「1枚に収める」方式では全体をA4 1枚に入れるために顔写真も名前・メモ・肩書きの文字も小さくなって見えなくなっていました。印刷プレビューで「1枚に収める（従来どおり）」と「読みやすさ優先（複数ページ）」を選べるようになり、選んだ方式は端末に覚えます。読みやすさ優先では、名前約11pt・メモ約7.4pt・肩書き約7.9pt・顔写真約23mm（PS・KSの写真も約12mm）より小さく縮小せず、収まらない分は段数の方向（縦）と横方向に分けて複数ページにします（人の途中で切れないよう、分割位置は人の切れ目に寄せます）。各ページにはシート名とページ番号（例：2／4ページ。横・縦の位置も表示）を入れ、詳細（メインの人の名前・左右の人数とポイント・太字の1:3有効ポイント・ライン表記）は最後のページに付けます。印刷プレビューには、選んだ方式・全ページ数・おおよその文字の大きさ（名前・メモのptと顔写真のmm）を表示し、「1枚に収める」で文字が小さくなるときは読みやすさ優先をおすすめとして知らせます。表示フィルタ（P・Kのみ表示など）や「この先だけ表示」と組み合わせた場合も、表示されている範囲のまま同じ方式で印刷・PDF保存できます。用紙の向き（横／縦）も従来どおり選べます。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません（印刷方式の選択は表示設定として端末にだけ覚えます）" },
         { version: "2.76.0", date: "2026年12月14日", note: "印刷・PDFの下部「詳細」を簡素化しました。載せるのは、メインの人の名前（名前のみ）・左の人数とポイント・右の人数とポイント・太字の「1:3有効ポイント」だけです（例：「○○○○ ・ 左 13人・11.5pt ・ 右 3人・2.5pt ・ 1:3有効ポイント 10pt」で、1:3有効ポイントの部分が太字になります）。配下人数の重複・メインライン人数・差・合計・内訳などの表示は外しました。優先ライン（第1〜第3ライン）の選択がある場合だけ、「赤線 第一ライン」「青線 第二ライン」「緑線 第三ライン」の表記を添えます（先端の人名やラインの意味は載せず、選択がないラインは載せません。ラインはメインの人ごとの設定で判定します）。手入力集計のときは人数を出さず、左・右ポイントと太字の1:3有効ポイントだけを出します。画面の集計表示は今までどおりです。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません" },
         { version: "2.75.0", date: "2026年12月14日", note: "集計の「1:3ポイント」が見当たらない問題を修正しました。画面の集計では、合計ポイントと1:3ポイントを必ず同じ行に並べて、内訳（少ない方＋多い方のうち少ない方の3倍まで）付きで表示します（例：左11.5pt・右2.5ptなら「合計 14pt ・ 1:3ポイント 10pt（2.5＋7.5）」、左1pt・右3.5ptなら「合計 4.5pt ・ 1:3ポイント 4pt（1＋3）」）。印刷・PDFの詳細でも合計と1:3ポイントを内訳付きで必ず表示し、手入力集計でも同じ式で算出します。あわせて、画面・印刷・PDFで名前・情報（メモ）・肩書き（タイトル）の文字と顔写真・アイコンを大きくしました。PS・KSは小さめに表示し、名前が空欄のPS・KSは名前欄の場所も取らないようにして、列幅・行間・余白を詰め、肩書きと段数は同じ行に並べることで、1画面・A4 1ページに表示できる段数を増やしています。あわせて、表示フィルタに「P・Kのみ表示」を追加しました。PS・KS（と失効）を隠して人に見せやすくでき、肩書き・ラインの絞り込みと組み合わせられます。隠した人の配下のP・Kの人は表示され続け、線は見えている一番近い上の人につながります。集計は今までどおり全体のデータで計算し、印刷・PDFにも反映されます（選択は端末に記憶します）。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません" },
@@ -3171,10 +3224,12 @@
       });
       applyTheme();
       // ================= メニュー =================
-      // 印刷・PDF・集計・凡例・ライン設定・合言葉・使い方・予備・控え・
+      // 印刷・PDF・集計・凡例・ライン設定・合言葉・使い方・配布・共有・
       // 表示テーマ・シート管理はメニューの中。項目をタップするとその場で開閉し、
       // 別の画面を開く項目はメニューを閉じてから開く
       function openMenu() {
+        // 配布・共有タブの表示中シート名と合体の付け先候補を最新にする
+        if (typeof paintSharePanel === "function") paintSharePanel();
         el("menu-overlay").classList.add("show");
         var b = el("btn-menu");
         if (b) b.setAttribute("aria-expanded", "true");
@@ -3680,7 +3735,7 @@
             '<button type="button" class="cta" id="empty-add">最初の1人を追加する</button>' +
             '<div class="empty-note"><b>配布版から移行する方へ</b>' +
             "入力は<b>サーバーに自動で保存されます</b>。LINE・ブラウザ・パソコン・機種変更後でも、同じ合言葉で開けば同じデータと写真が出ます。" +
-            "配布版で「ファイルに保存」したファイルを、「メニュー」の「予備・控え（保存データ／ファイル）」を開いて「ファイルから戻す」で選んでください。読み込んだ内容はそのままサーバーに保存されます。</div>" +
+            "配布版で「ファイルに保存」したファイルを、「メニュー」の「配布・共有」を開いて「受け取る・合体」タブの「ファイルから戻す」で選んでください。読み込んだ内容はそのままサーバーに保存されます。</div>" +
             '<div class="empty-note recovery"><b>前に入力したのに、空っぽに見えるとき</b>' +
             "合言葉が前回と違う可能性があります。設定画面（「メニュー」の「合言葉」）で今の合言葉を確認し、<b>いつもの合言葉</b>で開き直してください（「別の合言葉に切り替える」）。合言葉を忘れてしまったら、最初の画面の「合言葉を忘れた場合」から秘密の質問で復元するか、今まで使っていた端末の設定画面で確認するか、管理者（配布した人）に相談してください。バックアップのJSONファイルがある場合は、下のボタンから読み込めば復元できます。" +
             '<br/><label class="rec-btn" for="import-file">バックアップを読み込む</label></div>' +
@@ -3941,6 +3996,65 @@
       function searchFold(s) {
         return String(s == null ? "" : s).toLowerCase().replace(/[\s　]+/g, "")
           .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+      }
+      // 人を選ぶ欄（紹介者・付ける位置・合体の付け先）の名前検索（v2.78.0）。
+      // 一覧から探すのが大変なため、検索欄に入れた文字で下の選択欄の
+      // 候補だけを絞り込む。選択欄そのものが値の置き場所なので、
+      // 保存・積み上がり案内などの既存の読み取りはそのまま使える。
+      // 検索しても今の選択は変えない（合わない場合も選択中の人を
+      // 候補の先頭に残す）ため、検索しただけで紹介者などが
+      // 勝手に外れることはない
+      function personOptionLabel(m) {
+        return displayName(m) + (m.title ? "（" + m.title + "）" : "");
+      }
+      function personSearchHay(m) {
+        var parent = m.parent_id != null ? byId(m.parent_id) : null;
+        var introducer = m.introducer_id != null ? byId(m.introducer_id) : null;
+        return searchFold(displayName(m) + " " + (m.name || "") + " " + (m.title || "") + " " +
+          memberTypeLabel(m) + " " + (m.memo || "") + " " +
+          (parent ? displayName(parent) : "") + " " + (introducer ? displayName(introducer) : ""));
+      }
+      // 選択欄の候補を検索文字で絞り込んで作り直す。戻り値は合った人数
+      function fillPersonSelect(selectEl, options, emptyLabel, query, keepValue) {
+        if (!selectEl) return 0;
+        var current = keepValue != null ? String(keepValue) : String(selectEl.value || "");
+        var q = searchFold(query || "");
+        var matched = (options || []).filter(function (m) {
+          return !q || personSearchHay(m).indexOf(q) !== -1;
+        });
+        var list = matched.slice();
+        if (current !== "" && !list.some(function (m) { return String(m.id) === current; })) {
+          var cur = (options || []).filter(function (m) { return String(m.id) === current; })[0];
+          if (cur) list.unshift(cur);
+        }
+        selectEl.innerHTML = '<option value="">' + esc(emptyLabel) + "</option>" +
+          list.map(function (m) {
+            return '<option value="' + m.id + '">' + esc(personOptionLabel(m)) + "</option>";
+          }).join("");
+        selectEl.value = (current === "" || list.some(function (m) { return String(m.id) === current; })) ? current : "";
+        return matched.length;
+      }
+      // 検索欄と選択欄を結び付ける。options は配列でも、シート切り替えで
+      // 候補が変わる場合（合体の付け先）用に関数でもよい。
+      // 候補を作り直す関数を返すので、シートが変わったときに呼び直せる
+      function attachPersonSearch(searchEl, selectEl, options, emptyLabel, countEl) {
+        if (!searchEl || !selectEl) return null;
+        var getOptions = typeof options === "function" ? options : function () { return options || []; };
+        var update = function () {
+          var opts = getOptions();
+          var n = fillPersonSelect(selectEl, opts, emptyLabel, searchEl.value);
+          if (countEl) {
+            countEl.textContent = searchEl.value.trim()
+              ? (n > 0
+                ? n + "人が見つかりました。下の欄から選んでください。"
+                : "合う人がいません。文字を減らすか消してください（今の選択は変わっていません）。")
+              : "全" + opts.length + "人から選べます。名前を入れると絞り込めます。";
+          }
+          return n;
+        };
+        searchEl.addEventListener("input", update);
+        update();
+        return update;
       }
       function lineCandidateListHTML(slot, query) {
         var members = sheet().members;
@@ -4815,7 +4929,7 @@
         var isFirst = !editing && !aboveTarget && mode.kind === "add" && mode.parentId == null && sheet().members.length === 0;
         var title = editing ? "メンバーを編集" : aboveTarget ? "上に人を追加" : isFirst ? "最初のポジション（トップの人）を追加" : "メンバーを追加";
         var firstNote = isFirst
-          ? '<p class="info-box"><b>まず、組織図の一番上（トップ）の人を1人入れてください。</b>名前だけでも保存できます。写真・肩書き・情報は、あとからその人をタップして「編集する」でも入れられます。入力した内容はサーバーに自動で保存されます。<br/>配布版からファイルで移行する方は、「キャンセル」して「メニュー」の「予備・控え（保存データ／ファイル）」から「ファイルから戻す」を選んでください。</p>'
+          ? '<p class="info-box"><b>まず、組織図の一番上（トップ）の人を1人入れてください。</b>名前だけでも保存できます。写真・肩書き・情報は、あとからその人をタップして「編集する」でも入れられます。入力した内容はサーバーに自動で保存されます。<br/>配布版からファイルで移行する方は、「キャンセル」して「メニュー」の「配布・共有」の「受け取る・合体」タブから「ファイルから戻す」を選んでください。</p>'
           : "";
         var aboveNote = "";
         if (aboveTarget) {
@@ -4853,22 +4967,26 @@
             (aboveTarget
               ? '<span class="f-label">すぐ上の人（付ける位置）</span>' +
                 '<p class="info-box" style="margin-top:4px">' + (initParentId != null && byId(initParentId) ? esc(displayName(byId(initParentId))) + "さんの下" : "トップ（最上位）") + "に付き、" + esc(displayName(aboveTarget)) + "さんはこの新しい人の下につながります（" + esc(displayName(aboveTarget)) + "さんの紹介者は変わりません）。</p>"
-              : '<label class="f-label" for="f-parent">すぐ上の人（付ける位置）</label>' +
+              : '<label class="f-label" for="f-parent-search">すぐ上の人（付ける位置）— 名前で検索</label>' +
+                '<input class="f-input" id="f-parent-search" type="search" placeholder="名前・肩書きで検索（例：山田）" aria-label="すぐ上の人（付ける位置）を名前で検索" />' +
+                '<p class="person-search-count" id="f-parent-search-count" aria-live="polite"></p>' +
                 '<select class="f-input" id="f-parent" aria-label="すぐ上の人（付ける位置）">' +
                 '<option value="">トップ（最上位）</option>' +
                 parentOptions.map(function (m) {
                   var sel = initParentId === m.id;
-                  return '<option value="' + m.id + '"' + (sel ? " selected" : "") + ">" + esc(displayName(m)) + (m.title ? "（" + esc(m.title) + "）" : "") + "</option>";
+                  return '<option value="' + m.id + '"' + (sel ? " selected" : "") + ">" + esc(personOptionLabel(m)) + "</option>";
                 }).join("") + "</select>" +
                 (editing
                   ? '<p class="f-note">図の並び・左／右は、この「付ける位置」で決まります。変更すると、この人の配下全員も、つながりを保ったまま一緒に移動します（配下との関係は変わりません）。</p>'
                   : '<p class="f-note">図の並び・左／右は、この「付ける位置」で決まります。<b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b></p>')) +
-            '<label class="f-label" for="f-introducer">紹介者（段数はこの人から数えます）</label>' +
+            '<label class="f-label" for="f-introducer-search">紹介者（段数はこの人から数えます）— 名前で検索</label>' +
+            '<input class="f-input" id="f-introducer-search" type="search" placeholder="名前・肩書きで検索（例：山田）" aria-label="紹介者を名前で検索" />' +
+            '<p class="person-search-count" id="f-introducer-search-count" aria-live="polite"></p>' +
             '<select class="f-input" id="f-introducer" aria-label="紹介者">' +
             '<option value="">（未設定）</option>' +
             introducerOptions.map(function (m) {
               var sel = initIntroducerId === m.id;
-              return '<option value="' + m.id + '"' + (sel ? " selected" : "") + ">" + esc(displayName(m)) + (m.title ? "（" + esc(m.title) + "）" : "") + "</option>";
+              return '<option value="' + m.id + '"' + (sel ? " selected" : "") + ">" + esc(personOptionLabel(m)) + "</option>";
             }).join("") + "</select>" +
             '<p class="f-note">紹介者は図の並び・左／右・集計には影響しませんが、<b>段数は紹介者から数えます</b>（この人は紹介者からみて1段先になります。付ける位置が一つ下でも、段数は増えません）。直紹介が同じ側に複数いる場合は、紹介者はそのままにして「付ける位置」をその側の先端の人の下にすると、系列が分かれず1本のラインに順番に積み上がります（下に案内が出ます）。</p>'
           : "") +
@@ -4977,6 +5095,10 @@
         }
         var introducerSelEl = el("f-introducer");
         if (introducerSelEl) introducerSelEl.addEventListener("change", paintStackGuide);
+        // 紹介者・付ける位置は名前で検索して候補を絞り込める（v2.78.0）。
+        // 検索しても今の選択は変わらない（fillPersonSelect が保持する）
+        attachPersonSearch(el("f-parent-search"), el("f-parent"), parentOptions, "トップ（最上位）", el("f-parent-search-count"));
+        attachPersonSearch(el("f-introducer-search"), el("f-introducer"), introducerOptions, "（未設定）", el("f-introducer-search-count"));
         paintStackGuide();
         el("form-sheet").querySelectorAll("[data-team-desc]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -5091,6 +5213,13 @@
           '<button type="button" id="f-stack-tip">先端の' + esc(displayName(tip)) + "さんの下に付ける（おすすめ）</button>";
         var btn = el("f-stack-tip");
         if (btn) btn.addEventListener("click", function () {
+          // 検索で先端の人が候補から外れていると値を入れられないため、
+          // 先に検索を消して候補を全員に戻してから付ける位置を変える
+          var parentSearch = el("f-parent-search");
+          if (parentSearch && parentSearch.value) {
+            parentSearch.value = "";
+            parentSearch.dispatchEvent(new Event("input"));
+          }
           parentSel.value = String(tip.id);
           paintStackGuide();
         });
@@ -5352,6 +5481,49 @@
         switchSheet(s.id);
         openSheetManager(s.id);
       }
+      // シートを別のシートにコピーする（v2.78.0。配布用）。
+      // 移設ではないため元のシートはそのまま残り、メンバー・写真・
+      // ライン設定・集計設定ごと深くコピーして、コピー側を表示する。
+      // コピー側で直したり、そのまま「ファイルに保存（このシートだけ・
+      // 配布用）」でメンバーさん・リーダーさんへ渡したりできる。
+      // 保存形式は通常のシートと同じで、間違えたときは「元に戻す」で消せる
+      function uniqueSheetCopyName(baseName) {
+        var name = baseName + "のコピー";
+        var n = 2;
+        while (state.sheets.some(function (s) { return s.name === name; })) {
+          name = baseName + "のコピー" + n;
+          n++;
+        }
+        return name;
+      }
+      function copySheet(sourceId) {
+        var src = state.sheets.filter(function (s) { return s.id === sourceId; })[0] || sheet();
+        if (!src) return null;
+        var copy = null;
+        try {
+          copy = normalizeSheet(JSON.parse(JSON.stringify(src)));
+        } catch (e) { copy = null; }
+        if (!copy) {
+          showToast("シートをコピーできませんでした。もう一度お試しください。", 6000);
+          return null;
+        }
+        snapshot(); // 「元に戻す」でコピーを取り消せるようにする
+        copy.id = genSheetId();
+        copy.name = uniqueSheetCopyName(src.name);
+        state.sheets.push(copy);
+        state.activeSheetId = copy.id;
+        focusId = null; mainId = null; selectedId = null; confirmDelete = false;
+        saveState();
+        render();
+        fitZoom();
+        el("scroll").scrollTo({ left: 0, top: 0 });
+        if (typeof paintSharePanel === "function") paintSharePanel();
+        showToast("シート「" + src.name + "」をコピーして「" + copy.name + "」を作り、コピー側を表示しています（" +
+          copy.members.length + "人・写真" + photoCountInMembers(copy.members) + "件）。元のシートはそのまま残っています。" +
+          "配布するときは、このまま「ファイルに保存（このシートだけ・配布用）」を押してください。" +
+          "名前を変えたいときは「シート管理」で変更できます。間違えたときは「↶ 元に戻す」で取り消せます。", 11000);
+        return copy;
+      }
       var sheetRenameId = null;
       var sheetDeleteId = null;
       function openSheetManager(renameId) {
@@ -5368,7 +5540,7 @@
       function paintSheetManager() {
         var cur = sheet();
         var html = '<div class="grab"></div><h2>シートの管理</h2>' +
-          '<p class="lead">チームや組織ごとにシートを分けて管理できます。シートも合言葉ごとにサーバーに保存されます。</p>' +
+          '<p class="lead">チームや組織ごとにシートを分けて管理できます。シートも合言葉ごとにサーバーに保存されます。「コピー」を押すと、そのシートを別のシートにまるごとコピーできます（元のシートは消えません。配布用に分けてから「メニュー」の「配布・共有」でファイルに保存して渡せます）。</p>' +
           '<div class="sheet-settings"><h3>表示中のシート「' + esc(cur.name) + '」の設定</h3>' +
           '<span class="f-label">集計方法（シート全体）</span>' +
           '<div class="team-seg seg-2" role="group" aria-label="集計方法">' +
@@ -5405,6 +5577,7 @@
               '<button type="button" class="row-btn" data-delete-cancel="1">やめる</button>';
           } else {
             if (!active) html += '<button type="button" class="row-btn go" data-open="' + s.id + '">開く</button>';
+            html += '<button type="button" class="row-btn" data-copy-sheet="' + s.id + '">コピー</button>';
             html += '<button type="button" class="row-btn" data-rename="' + s.id + '">名前変更</button>';
             if (state.sheets.length > 1) html += '<button type="button" class="row-btn danger" data-delete="' + s.id + '">削除</button>';
           }
@@ -5446,6 +5619,9 @@
         });
         el("sheet-manager").querySelectorAll("[data-open]").forEach(function (b) {
           b.addEventListener("click", function () { closeSheetManager(); switchSheet(b.getAttribute("data-open")); });
+        });
+        el("sheet-manager").querySelectorAll("[data-copy-sheet]").forEach(function (b) {
+          b.addEventListener("click", function () { closeSheetManager(); copySheet(b.getAttribute("data-copy-sheet")); });
         });
         el("sheet-manager").querySelectorAll("[data-rename]").forEach(function (b) {
           b.addEventListener("click", function () { sheetRenameId = b.getAttribute("data-rename"); sheetDeleteId = null; paintSheetManager(); var i = el("sheet-rename-input"); if (i) { i.focus(); i.select(); } });
@@ -5621,11 +5797,11 @@
         function afterSaved(kind) {
           closeSaveFallback();
           if (kind === "picker") {
-            showToast("保存しました（" + exportCountLabel + "）。ファイル「" + fname + "」は、さっき選んだ保存先に入っています。戻すときは、「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルから戻す」を押して、選択画面で保存した場所と同じ場所を開いてください（ドライブに保存したらドライブ、ファイルに保存したらそのフォルダ）。出てこないときは、選択画面の右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
+            showToast("保存しました（" + exportCountLabel + "）。ファイル「" + fname + "」は、さっき選んだ保存先に入っています。戻すときは、「メニュー」の「配布・共有」の「受け取る・合体」タブの「ファイルから戻す」を押して、選択画面で保存した場所と同じ場所を開いてください（ドライブに保存したらドライブ、ファイルに保存したらそのフォルダ）。出てこないときは、選択画面の右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
           } else if (kind === "share") {
-            showToast("共有シートでファイルを渡しました（" + exportCountLabel + "）。保存先に「ファイル」「ドライブ」などを選んだ場合は、その場所に「" + fname + "」が入っています。入っているか確認してください。戻すときは、「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルから戻す」を押して、選択画面で保存した場所と同じ場所を開いてください。出てこないときは、選択画面の右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
+            showToast("共有シートでファイルを渡しました（" + exportCountLabel + "）。保存先に「ファイル」「ドライブ」などを選んだ場合は、その場所に「" + fname + "」が入っています。入っているか確認してください。戻すときは、「メニュー」の「配布・共有」の「受け取る・合体」タブの「ファイルから戻す」を押して、選択画面で保存した場所と同じ場所を開いてください。出てこないときは、選択画面の右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
           } else {
-            showToast("保存しました（" + exportCountLabel + "）。ファイルは端末の「ダウンロード」の中にあります（ファイル名：「" + fname + "」）。戻すときは、「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルから戻す」を押して、選択画面で左上の「≡」から「ダウンロード」を開いて「" + fname + "」を選んでください。出てこないときは、右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
+            showToast("保存しました（" + exportCountLabel + "）。ファイルは端末の「ダウンロード」の中にあります（ファイル名：「" + fname + "」）。戻すときは、「メニュー」の「配布・共有」の「受け取る・合体」タブの「ファイルから戻す」を押して、選択画面で左上の「≡」から「ダウンロード」を開いて「" + fname + "」を選んでください。出てこないときは、右上の虫めがね（検索）で「soshikizu」と入れて探してください。", 12000);
           }
           // 含まれなかったもの（対応外形式の写真・他のシート）は、
           // 保存できたあとにもう一度はっきり出す
@@ -5729,7 +5905,7 @@
         function copyExportText(fromFallback) {
           function done(ok) {
             if (ok) {
-              var msg = "コピーしました（" + exportCountLabel + "）。メモアプリやテキストファイルに貼り付けて、ファイル名を「" + fname + "」にして保存してください。戻すときは、そのファイルを「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルから戻す」で選んでください。写真も含まれているため長い文字ですが、書き換えないでください。";
+              var msg = "コピーしました（" + exportCountLabel + "）。メモアプリやテキストファイルに貼り付けて、ファイル名を「" + fname + "」にして保存してください。戻すときは、そのファイルを「メニュー」の「配布・共有」の「受け取る・合体」タブの「ファイルから戻す」で選んでください。写真も含まれているため長い文字ですが、書き換えないでください。";
               if (fromFallback) setFallbackStatus(msg, true);
               showToast(msg, 12000);
             } else if (fromFallback) {
@@ -6520,9 +6696,9 @@
         "</ul>" +
         "<p>「保存データ」は、戻したい時点の控えです（この端末・この合言葉の中だけの控えで、他の端末には出ません）。全シート・全メンバーを残せ、一覧から「このデータに戻す」で戻せます。戻すときは今の状態が保険として自動で1つ残り、戻した内容もサーバーに保存されます。</p>" +
         '<div class="data-btns"><button type="button" id="help-open-backups">保存データを開く（一覧を見る）</button></div>' +
-        '<p class="backup-note">ファイルへの保存・復元は表示中のシートが対象です（保存データは全シートが対象です）。</p>' +
+        '<p class="backup-note">ファイルへの保存・復元は表示中のシートが対象です（保存データは全シートが対象です）。配布・受け取り・合体・控えは「メニュー」の「配布・共有」のタブ（「配布する」「受け取る・合体」「控え」）にまとまっています。下のボタンからも同じことができます。</p>' +
         '<div class="data-btns">' +
-        '<button type="button" class="primary" id="help-export">ファイルに保存（データを書き出す）</button>' +
+        '<button type="button" class="primary" id="help-export">ファイルに保存（このシートだけ・配布用／控え用）</button>' +
         '<p class="backup-note" style="margin:0">表示中のシートが、写真も含めて1つのファイル（<b>soshikizu-日時.json</b>）に保存されます。保存する前にアプリ自身がファイルを読み戻して人数・写真件数・写真の中身を自動チェックし、保存のお知らせに人数・写真件数・ファイルの大きさ（約○KB）を出します。含まれないもの（他のシート・対応していない形式の写真）があるときは警告が出ます。保存したファイルを確認したいときは、下の「ファイルから戻す」でそのファイルを選んでください。確認画面に人数と写真件数が出るので、「やめる」を押せば何も変わりません。アプリの中の画面（LINE・Museアプリ内など）で保存先を選ぶ画面が出ないときは、共有シート（「ファイル」「ドライブ」などへ）→ダウンロード→データのコピーの順に案内が出ます。成功・失敗・キャンセルは必ず画面に出ます。</p>' +
         '<label class="file-btn" for="import-file">ファイルから戻す（データを読み込む）</label>' +
         '<p class="backup-note" style="margin:0">配布版・本体アプリ・連携版のどのファイルでも戻せ、メンバー・つながり・ライン設定・集計設定・写真まで引き継げます。保存時と読み込み時に写真の件数を表示し、引き継げないものがある場合は件数と理由を知らせます。読み込むときは「今のシートを置き換える」か「新しいシートとして追加する」かを選べ、読み込んだ内容は自動でサーバーに保存されます。選択画面でファイルが出てこないときは、①左上の「≡」から保存した場所を開く、②右上の虫めがね（検索）で「soshikizu」と入れて探す、のどちらかで見つかります。</p>' +
@@ -6531,7 +6707,7 @@
         '<div class="help-sec"><h3>基本の使い方</h3>' +
         "<ol>" +
         "<li>はじめて使う方は、合言葉を続けて2回入力して登録すると、そのまま「最初のポジション（トップの人）」の入力画面が開きます（作り方が分からないときは、登録画面の案内と「質問で合言葉を作る」を使ってください）。まだ誰もいないときは「最初の1人を追加する」でもトップの人を登録できます。人の追加は、場所を間違えないよう、人をタップしたときの「この人の下に追加」「この人の上に人を追加」から行います（写真・情報の編集も人をタップして行います）。<b>間に人を入れたいときは、下の人をタップして「この人の上に人を追加」する方が入れやすいです。</b>名前など未入力でも、会員種別にかかわらず保存できます。</li>" +
-        "<li><b>「紹介者」と「付ける位置（すぐ上の人）」は別々に記録できます。</b>図の並び・左／右・ライン・集計は「付ける位置」で決まり、「紹介者」は並びには影響しませんが、<b>段数は紹介者から数えます</b>。編集・追加画面で2つを分けて選べます。<b>直紹介が同じ側に複数いる場合は、紹介者はそのままにして、付ける位置をその側の先端の人の下にすると、系列が分かれず1本のラインに順番に積み上がります</b>（追加画面で先端の人を案内し、ボタン1つで先端の下に付けられます）。積み上がった順番は、その人をタップしたパネルの「直紹介の順番：1つ上へ／1つ下へ」で入れ替えられます。今までのデータは、従来の紹介者がそのまま「付ける位置」として残り、紹介者にも同じ人が入った状態で始まります（並びは変わりません）。</li>" +
+        "<li><b>「紹介者」と「付ける位置（すぐ上の人）」は別々に記録できます。</b>図の並び・左／右・ライン・集計は「付ける位置」で決まり、「紹介者」は並びには影響しませんが、<b>段数は紹介者から数えます</b>。編集・追加画面で2つを分けて選べ、どちらも<b>名前・肩書きで検索して候補を絞り込めます</b>（検索しても今の選択は変わりません）。<b>直紹介が同じ側に複数いる場合は、紹介者はそのままにして、付ける位置をその側の先端の人の下にすると、系列が分かれず1本のラインに順番に積み上がります</b>（追加画面で先端の人を案内し、ボタン1つで先端の下に付けられます）。積み上がった順番は、その人をタップしたパネルの「直紹介の順番：1つ上へ／1つ下へ」で入れ替えられます。今までのデータは、従来の紹介者がそのまま「付ける位置」として残り、紹介者にも同じ人が入った状態で始まります（並びは変わりません）。</li>" +
         "<li>「この先だけ表示」で、その人から先だけに図を絞れます（集計の基準＝メインの人とは別の操作です。戻るときは図の上の小さな「全体に戻す」をタップします）。</li>" +
         "<li>図の上の<b>表示フィルタ</b>（「表示フィルタ：全員」をタップして展開）はタブ式です。「肩書き」タブ（全員／One以上／GM以上／PM以上／ECM以上）と「ライン」タブ（メインの人からみた左／右のライン、第1〜第3ライン×左右の複数選択。メインラインのみ／左のラインのみ／右のラインのみの近道あり）を組み合わせて、見せる相手に合わせて表示を絞れます。あわせて<b>「P・Kのみ表示」</b>（PS・KS・失効を隠す）も肩書き・ラインと組み合わせられます。隠した人の配下のP・Kの人は表示され続け、線は見えている一番近い上の人につながります。印刷・PDFにも反映され、集計は全体のままです。</li>" +
         "<li>ラインは「ライン設定」で第1〜第3×左右の先端を選ぶと、トップまでの経路が自動でその色になります。<b>ラインはメインの人ごとに覚えます。</b>メインの人を変更すると、その人用に設定した第1〜第3ラインが表示されるので、人ごとに変えて説明できます（専用設定がまだ無いメインの人は従来のライン設定を表示し、そこで変更するとその人専用として覚えます）。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。人物の編集画面からも、その人をどのラインの先端にも設定できます。重なった区間は第1＞第2＞第3を優先します。</li>" +
@@ -6544,25 +6720,26 @@
         "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。合計ポイントとは別に<b>「1:3ポイント」</b>も表示します。左右のうち少ない方を基準（1）として、多い方は少ない方の3倍までを数えたもので、少ない方＋（多い方と少ない方×3のうち小さい方）です（例：左10pt・右40ptなら10＋30＝40pt）。画面の集計では合計と同じ行に内訳（少ない方＋多い方のうち少ない方の3倍まで）付きで出て、印刷・PDFの下部「詳細」では<b>「1:3有効ポイント」</b>として太字で出ます（詳細には合計・差・内訳は載せません）。手入力集計のときも、入力した左・右ポイントから同じ式で算出します（詳細では人数を出さず、左・右ポイントと太字の1:3有効ポイントだけを出します）。</li>" +
         "<li>集計方法（自動計算／手入力）はシート全体の設定で、「シート管理」で切り替えます。</li>" +
         "<li>ノードには顔・名前・肩書き・段数・情報（最大3行）が出ます。名前・情報・肩書きの文字と顔写真・アイコンは大きめに表示し、PS・KSは小さめにして、1画面にできるだけ多くの段数が入るよう詰めています（印刷・PDFは「1枚に収める」と、文字・顔写真の大きさを保って複数ページに分ける「読みやすさ優先」を選べます）（肩書きと段数は同じ行に並びます）。<b>段数は紹介者のつながりから自動で表示されます</b>（メインの人の直紹介が1段目、その人の直紹介が2段目…。直紹介が先端の下に積み上がっていても、付ける位置が一つ下だからといって段数は増えず、同じ紹介者の直紹介は全員同じ段数です。メイン未選択のときはトップの直紹介が1段目で、メインの人自身・トップ自身には表示されません。画面・印刷・PDF共通）。編集画面の「その他」で段数を手入力した人は、その数字をメインの人から数えるものとして最優先します（その人の直紹介は入力値＋1段目。メインの人に手入力があるときは従来どおり換算表示。自動に戻すときは空欄にします）。紹介者が未設定の人だけ、付ける位置から仮に数えます。<b>PS・KSの人は段数を表示しません</b>（自動でも手入力でも同じで、画面・印刷・PDF共通。入力済みの段数の値は保持されるので、種別をP・Kに戻すと表示も戻り、配下の人の段数計算は今までどおりです）。段数の表示自体は「シート管理」で表示／非表示を切り替えられます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
-        "<li>印刷・PDF・集計・凡例・ライン設定・合言葉・予備・控え（保存データ／ファイル）・表示テーマ・シート管理は、「メニュー」から開けます。</li>" +
+        "<li>印刷・PDF・集計・凡例・ライン設定・合言葉・配布・共有（コピー／ファイル／合体／控え）・表示テーマ・シート管理は、「メニュー」から開けます。</li>" +
         "</ol></div>" +
 
         '<div class="help-sec"><h3>シートを分ける</h3>' +
-        "<p>上のシートタブでシートを切り替えでき、「メニュー」の「＋ シート追加」で追加、「シート管理」で名前の変更・削除や集計方法などの設定ができます。シートも合言葉ごとにサーバーに保存され、ファイルの書き出し・読み込みは表示中のシートが対象です。</p></div>" +
+        "<p>上のシートタブでシートを切り替えでき、「メニュー」の「＋ シート追加」で追加、「シート管理」で名前の変更・削除や集計方法などの設定ができます。シートも合言葉ごとにサーバーに保存され、ファイルの書き出し・読み込みは表示中のシートが対象です。<b>シートを別のシートにコピー</b>することもできます（「メニュー」の「配布・共有」の「配布する」タブ、または「シート管理」の各シートの「コピー」）。移設ではないので元のシートは消えず、写真・ライン設定ごとコピーしてコピー側を表示します。配布用に分けて直したり、そのシートだけをファイルにして渡したりできます。</p></div>" +
 
         '<div class="help-sec"><h3>他の人に渡す・共有するには</h3>' +
         "<ol>" +
         "<li>このアプリのリンクをLINEやメールなどで渡します。</li>" +
         "<li>受け取った人は「はじめて使う」で、自分のお名前と合言葉を決めて開きます。秘密の質問も設定しておくと、合言葉を忘れたときに自分で復元できます。</li>" +
-        "<li>組織図そのものを渡したいときは、「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルに保存」でファイルを送り、受け取った人が「ファイルから戻す」で読み込むと写真ごとコピーになります。受け取った人が自分の図の配下に付けたいときは、次の「他の人の組織図を配下に合体する」の手順で合体できます。</li>" +
+        "<li>組織図そのものを配布したいときは、「メニュー」の「配布・共有」の<b>「配布する」タブ</b>を使います。まず<b>「このシートを別のシートにコピーする」</b>で配布用のシートを分け（元の図は消えません）、必要ならコピー側で名前を変えたり内容を直したりしてから、<b>「ファイルに保存（このシートだけ・配布用）」</b>でできたファイル（soshikizu-日時.json）をLINEやメールなどで送ります。</li>" +
+        "<li>受け取った人は、<b>自分の合言葉</b>で開き、「メニュー」の「配布・共有」の<b>「受け取る・合体」タブ</b>の「ファイルから戻す」でそのファイルを選び、確認画面で<b>「新しいシートとして追加する」</b>を選ぶと、自分の図を消さずに写真ごと取り込めます。自分の図の配下に付けたいときは、次の「他の人の組織図を配下に合体する」の手順で合体できます。</li>" +
         "</ol>" +
         "<p>※ 自分の合言葉を他の人に教えると、その人が自分の組織図を開けてしまうので、教えないでください。ファイルで渡したコピーは自動では同期されません。</p></div>" +
 
         '<div class="help-sec"><h3>他の人の組織図を配下に合体する</h3>' +
         "<p>他の人が作った組織図を、自分の図の選んだ人の配下にまるごと付けることができます（共同で図を作るときに使います）。</p>" +
         "<ol>" +
-        "<li><b>相手の人：</b>「メニュー」の「予備・控え（保存データ／ファイル）」の「ファイルに保存」でファイル（soshikizu-日時.json）を作り、LINEやメールなどで送ってもらいます（配布版・連携版・本体アプリのどのファイルでも合体できます）。</li>" +
-        "<li><b>自分の図で付けたい人をタップ</b>し、「この人の配下にファイルを取り込む（合体）」を押して、受け取ったファイルを選びます。</li>" +
+        "<li><b>相手の人：</b>「メニュー」の「配布・共有」の「配布する」タブで、必要ならシートをコピーしてから「ファイルに保存（このシートだけ・配布用）」でファイル（soshikizu-日時.json）を作り、LINEやメールなどで送ってもらいます（配布版・連携版・本体アプリのどのファイルでも合体できます）。</li>" +
+        "<li><b>自分の図で付け先を選ぶ：</b>「メニュー」の「配布・共有」の<b>「受け取る・合体」タブ</b>で、付け先の人を名前で検索して選び、「選んだ人の配下にファイルを取り込む（合体）」を押して、受け取ったファイルを選びます。図で付けたい人をタップし、パネルの「この人の配下にファイルを取り込む（合体）」からでも同じことができます。</li>" +
         "<li>確認画面で<b>取り込む人数・写真の件数・付け先の人</b>を確認し、<b>左チーム／右チーム</b>のどちら側の配下にするか選んで「合体する」を押します。</li>" +
         "</ol>" +
         "<p>ファイルのトップの人が付け先の人の直下に付き、配下全員の写真・情報・つながりはそのまま入ります（トップの人が複数いるファイルでは、全員が付け先の人の直下に付きます）。ライン設定・集計設定は今のシートのままで、紹介者の記録もファイルのまま入ります（紹介者が記録されていない古いファイルでは、付ける位置が紹介者の初期値になります）。段数は紹介者のつながりから自動で表示され、手入力の段数がある人はその値が入ります。必要なら「編集する」で直してください。合体した後は自分の組織図として編集でき、サーバーへ自動で保存されます。</p>" +
@@ -7772,7 +7949,7 @@
       }
       el("btn-print").addEventListener("click", function () { closeMenu(); openPrint(); });
 
-      // ================= ファイルに保存／ファイルから戻す（メニューの予備・控え） =================
+      // ================= ファイルに保存／ファイルから戻す（メニューの配布・共有） =================
       // 「ファイルに保存」は既存の書き出しと同じ処理を1タップで実行し、
       // 成功時は exportData 内で「ファイルに保存しました（人数入り）」の
       // お知らせを出す。「ファイルから戻す」はファイル選択を開くだけで、
@@ -7910,6 +8087,72 @@
       // 表示にはしない）。図を配下だけに絞るのは、操作パネルの
       // 「この先だけ表示」という別の操作（setFocus）で行う。
       // 解除は操作パネルの「メインを解除する」から行う
+
+      // ================= 配布・共有タブ（v2.78.0） =================
+      // 「配布する」（シートのコピー／このシートだけをファイルに保存）・
+      // 「受け取る・合体」（ファイルから戻す／付け先を選んで配下に合体）・
+      // 「控え」（保存データ）の3タブ。ファイル保存・読み込み・合体・
+      // 保存データの処理自体は従来のものをそのまま使う
+      var shareTab = "distribute";
+      var mergeTargetSheetId = null;
+      var mergeTargetSearchUpdate = null;
+      function paintSharePanel() {
+        var cur = sheet();
+        var label = el("share-current-sheet");
+        if (label && cur) {
+          label.innerHTML = "表示中のシート：<b>「" + esc(cur.name) + "」</b>（" + cur.members.length +
+            "人・写真" + photoCountInMembers(cur.members) + "件）<br />" +
+            "コピーもファイル保存も、このシートが対象です。別のシートを配布したいときは、先にメニューを閉じて上のシートタブで切り替えてください。";
+        }
+        // 合体の付け先は表示中のシートの人だけが候補。シートが変わったら
+        // 前のシートで選んだ人を残さない（メンバーIDはシートごとに
+        // 振られているため、同じ番号でも別の人になってしまう）
+        if (cur && mergeTargetSheetId !== cur.id) {
+          mergeTargetSheetId = cur.id;
+          var sel = el("merge-target");
+          var search = el("merge-target-search");
+          if (sel) sel.value = "";
+          if (search) search.value = "";
+        }
+        if (mergeTargetSearchUpdate) mergeTargetSearchUpdate();
+        document.querySelectorAll("[data-share-tab]").forEach(function (b) {
+          var on = b.getAttribute("data-share-tab") === shareTab;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.querySelectorAll("[data-share-panel]").forEach(function (panel) {
+          panel.hidden = panel.getAttribute("data-share-panel") !== shareTab;
+        });
+      }
+      document.querySelectorAll("[data-share-tab]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          shareTab = b.getAttribute("data-share-tab") || "distribute";
+          paintSharePanel();
+        });
+      });
+      mergeTargetSearchUpdate = attachPersonSearch(
+        el("merge-target-search"), el("merge-target"),
+        function () { return sheet() ? sheet().members : []; },
+        "付け先の人を選んでください", el("merge-target-count"));
+      var btnCopySheet = el("btn-copy-sheet");
+      if (btnCopySheet) btnCopySheet.addEventListener("click", function () {
+        // コピー後もメニューは開いたままにして、そのまま下の
+        // 「ファイルに保存（このシートだけ・配布用）」へ進めるようにする
+        copySheet(state.activeSheetId);
+      });
+      var btnMergeFromShare = el("btn-merge-from-share");
+      if (btnMergeFromShare) btnMergeFromShare.addEventListener("click", function () {
+        var sel = el("merge-target");
+        var targetId = sel && sel.value !== "" ? Number(sel.value) : null;
+        if (targetId == null || !byId(targetId)) {
+          showToast("先に付け先の人を選んでください。名前で検索すると絞り込めます。", 6000);
+          var search = el("merge-target-search");
+          if (search) search.focus();
+          return;
+        }
+        closeMenu();
+        startMergeImport(targetId);
+      });
 
       // ================= メニューの配線 =================
       el("btn-menu").addEventListener("click", openMenu);

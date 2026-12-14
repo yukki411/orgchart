@@ -1021,13 +1021,18 @@
       .print-node .badge { font-size: 15px; padding: 1px 9px; }
       .print-node .badge.title { max-width: 96px; }
       .print-node .node-memo { font-size: 14px; line-height: 1.3; max-width: 150px; }
-      /* 詳細（基準・集計）は図と同じ1ページ目に入れるため、余白と行間を詰める。
+      /* 詳細は図と同じ1ページ目に入れるため、余白と行間を詰める。
          印刷時の図の縮小率はこの詳細の高さ分を差し引いて決める
-         （fitPrintScaler）。凡例（ライン・会員種別・肩書きカラー）は
-         印刷・PDFには入れず、画面のメニューにだけ出す */
+         （fitPrintScaler）。載せるのは、メインの人の名前（名前のみ）・
+         左／右の人数とポイント・太字の1:3有効ポイントだけ。優先ラインの
+         選択があるときだけ「赤線 第一ライン」等の表記を添える（先端の
+         人名や意味は載せない。v2.76.0）。凡例（会員種別・肩書きカラー・
+         ラインの意味）は印刷・PDFには入れず、画面のメニューにだけ出す */
       .print-details { margin-top: 12px; border-top: 2px solid #1c1c1a; padding-top: 8px; }
       .print-details h2 { font-size: 14px; line-height: 1.35; margin: 0 0 3px; }
-      .print-details .print-stats { font-size: 12.5px; line-height: 1.65; color: #1c1c1a; margin: 0; }
+      .print-details .print-stats { font-size: 14px; line-height: 1.6; color: #1c1c1a; margin: 0; }
+      .print-details .print-ratio13 { font-weight: 800; font-size: 15px; }
+      .print-details .print-line-labels { font-size: 13px; line-height: 1.6; color: #1c1c1a; margin: 2px 0 0; }
       /* 用紙の向きは印刷プレビューで切り替えられ、選んだ向きに応じて
          JS がこの @page を上書きする（初期値は横向き） */
       @page { size: A4 landscape; margin: 6mm; }
@@ -1404,7 +1409,7 @@
           <button type="button" id="btn-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-overlay">☰ メニュー</button>
         </div>
         <div class="app-version" aria-label="アプリのバージョン情報">
-          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.75.0</span>
+          <span class="ver-badge" id="ver-badge">組織図アプリ（連携版） v2.76.0</span>
           <div id="save-status" aria-live="polite"></div>
         </div>
         <nav class="path-nav" id="path-nav" aria-label="絞り込みの解除" style="display:none"></nav>
@@ -1618,12 +1623,13 @@
       // 連携版は配布版と同じ進化の系統のため、バージョン番号は配布版と
       // 通し番号で統一する（旧連携版 v1.4.0 ＝ v2.45.0）。今後の更新も
       // 配布版と足並みをそろえた通し番号で上げること。
-      var APP_VERSION = "2.75.0";
+      var APP_VERSION = "2.76.0";
       var APP_UPDATED = "2026-12-14";
       var APP_UPDATED_LABEL = "2026年12月14日";
       // 更新履歴（「使い方・引き継ぎ・共有」の一番下にひっそり表示する用。
       // 新しい版を出すときは、APP_VERSION を上げて先頭に1行足す）
       var CHANGELOG = [
+        { version: "2.76.0", date: "2026年12月14日", note: "印刷・PDFの下部「詳細」を簡素化しました。載せるのは、メインの人の名前（名前のみ）・左の人数とポイント・右の人数とポイント・太字の「1:3有効ポイント」だけです（例：「○○○○ ・ 左 13人・11.5pt ・ 右 3人・2.5pt ・ 1:3有効ポイント 10pt」で、1:3有効ポイントの部分が太字になります）。配下人数の重複・メインライン人数・差・合計・内訳などの表示は外しました。優先ライン（第1〜第3ライン）の選択がある場合だけ、「赤線 第一ライン」「青線 第二ライン」「緑線 第三ライン」の表記を添えます（先端の人名やラインの意味は載せず、選択がないラインは載せません。ラインはメインの人ごとの設定で判定します）。手入力集計のときは人数を出さず、左・右ポイントと太字の1:3有効ポイントだけを出します。画面の集計表示は今までどおりです。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません" },
         { version: "2.75.0", date: "2026年12月14日", note: "集計の「1:3ポイント」が見当たらない問題を修正しました。画面の集計では、合計ポイントと1:3ポイントを必ず同じ行に並べて、内訳（少ない方＋多い方のうち少ない方の3倍まで）付きで表示します（例：左11.5pt・右2.5ptなら「合計 14pt ・ 1:3ポイント 10pt（2.5＋7.5）」、左1pt・右3.5ptなら「合計 4.5pt ・ 1:3ポイント 4pt（1＋3）」）。印刷・PDFの詳細でも合計と1:3ポイントを内訳付きで必ず表示し、手入力集計でも同じ式で算出します。あわせて、画面・印刷・PDFで名前・情報（メモ）・肩書き（タイトル）の文字と顔写真・アイコンを大きくしました。PS・KSは小さめに表示し、名前が空欄のPS・KSは名前欄の場所も取らないようにして、列幅・行間・余白を詰め、肩書きと段数は同じ行に並べることで、1画面・A4 1ページに表示できる段数を増やしています。あわせて、表示フィルタに「P・Kのみ表示」を追加しました。PS・KS（と失効）を隠して人に見せやすくでき、肩書き・ラインの絞り込みと組み合わせられます。隠した人の配下のP・Kの人は表示され続け、線は見えている一番近い上の人につながります。集計は今までどおり全体のデータで計算し、印刷・PDFにも反映されます（選択は端末に記憶します）。既存の皆さんのデータ・写真・保存キー・サーバー側の形式は一切変えていません" },
         { version: "2.74.0", date: "2026年12月14日", note: "集計に「1:3ポイント」を追加しました。合計ポイントとは別に、左右のうち少ない方を基準（1）として、多い方は少ない方の3倍までを数えます（1:3ポイント＝少ない方＋少ない方×3と多い方のうち小さい方。例：左10pt・右40ptなら10＋30＝40pt、左10pt・右25ptなら10＋25＝35pt）。画面の集計と印刷・PDFの詳細に、左・右・合計と並べて表示し、手入力集計のときも入力された左・右ポイントから同じ式で算出します。あわせて、PS・KSの人は段数を表示しないようにしました（紹介しているわけではないため。自動段数でも手入力の段数でも、PS・KSの間は画面・印刷・PDFとも表示しません）。入力済みの段数の値は消さずに保持するので、種別をP・Kに戻すと段数表示も戻ります。配下の人の段数計算（紹介者のつながり）は今までどおりで、既存データ・写真・保存キー・サーバー側の形式は一切変えていません" },
         { version: "2.73.0", date: "2026年12月13日", note: "ホーム画面に追加したショートカットが古い版のまま更新されない問題を改善しました。原因は、ホーム画面から開く画面には再読み込みの操作が無く、ブラウザのキャッシュにある古いページがそのまま表示され続けていたことです。この版からは、起動時と画面に戻ってきたときにアプリ自身が新しい版が出ていないか確認し、新しい版があれば画面上部に「新しい版があります」と表示します。「今すぐ更新する」を押すと、未送信の変更を保存してから新しい版を読み直します（組織図のデータ・写真・合言葉はそのまま残ります。更新は勝手には行わず、押したときだけ読み直します）。「あとで」で閉じた場合は、次に開いたときにまたお知らせします。「使い方・引き継ぎ・共有」の「ホーム画面に追加する」から「最新版を確認する」でもいつでも確認できます。なお、この仕組みはこの版（v2.73.0）から効くため、それより古い版のままの端末は、一度ブラウザ（Chrome／Safari）で開き直して再読み込みするか、ホーム画面のアイコンを削除して追加し直すとこの版になり、以後は自動でお知らせが出るようになります（既存データ・写真・保存キー・サーバー側の形式は一切変えていません）" },
@@ -6488,13 +6494,13 @@
         "<li>「この先だけ表示」で、その人から先だけに図を絞れます（集計の基準＝メインの人とは別の操作です。戻るときは図の上の小さな「全体に戻す」をタップします）。</li>" +
         "<li>図の上の<b>表示フィルタ</b>（「表示フィルタ：全員」をタップして展開）はタブ式です。「肩書き」タブ（全員／One以上／GM以上／PM以上／ECM以上）と「ライン」タブ（メインの人からみた左／右のライン、第1〜第3ライン×左右の複数選択。メインラインのみ／左のラインのみ／右のラインのみの近道あり）を組み合わせて、見せる相手に合わせて表示を絞れます。あわせて<b>「P・Kのみ表示」</b>（PS・KS・失効を隠す）も肩書き・ラインと組み合わせられます。隠した人の配下のP・Kの人は表示され続け、線は見えている一番近い上の人につながります。印刷・PDFにも反映され、集計は全体のままです。</li>" +
         "<li>ラインは「ライン設定」で第1〜第3×左右の先端を選ぶと、トップまでの経路が自動でその色になります。<b>ラインはメインの人ごとに覚えます。</b>メインの人を変更すると、その人用に設定した第1〜第3ラインが表示されるので、人ごとに変えて説明できます（専用設定がまだ無いメインの人は従来のライン設定を表示し、そこで変更するとその人専用として覚えます）。候補はメインの人から見てその側の枝の全員と中央・メインより上の人で、名前で検索できます。人物の編集画面からも、その人をどのラインの先端にも設定できます。重なった区間は第1＞第2＞第3を優先します。</li>" +
-        "<li>「メニュー」の「凡例」の「ラインの凡例」で各ラインの意味を編集できます（設定中のラインだけ表示されます。凡例は画面のメニューにだけ表示され、印刷・PDFには入りません）。</li>" +
-        "<li>印刷・PDFは「メニュー」の「印刷・PDF」→<b>「PDFで保存」</b>が確実です。図と詳細（基準・集計）を合わせてA4 1ページに自動で収め、用紙の向き（横／縦）も選べます。</li>" +
+        "<li>「メニュー」の「凡例」の「ラインの凡例」で各ラインの意味を編集できます（設定中のラインだけ表示されます。凡例（ラインの意味・先端の人名）は画面のメニューにだけ表示され、印刷・PDFの下部「詳細」には、選択があるラインだけ「赤線 第一ライン」「青線 第二ライン」「緑線 第三ライン」の表記のみが入ります）。</li>" +
+        "<li>印刷・PDFは「メニュー」の「印刷・PDF」→<b>「PDFで保存」</b>が確実です。図と詳細を合わせてA4 1ページに自動で収め、用紙の向き（横／縦）も選べます。下部の「詳細」に載るのは、メインの人の名前（名前のみ）・左の人数とポイント・右の人数とポイント・太字の<b>「1:3有効ポイント」</b>だけです。優先ライン（第1〜第3ライン）の選択がある場合だけ「赤線 第一ライン」「青線 第二ライン」「緑線 第三ライン」の表記を添え、先端の人名やラインの意味は載せません（選択がないラインは載せません）。</li>" +
         "<li>チームは必ず左チームか右チームのどちらか（2系列）です（「未設定」はありません）。追加時はすぐ上の人のチームが初期選択され、既存の未設定の人は編集・保存のときに左右どちらか選ぶよう案内されます。変更時の配下の扱い（「配下もまとめて移行」か「この人だけ変更」）は編集画面の「その他」で選べ、付ける位置の変更では配下ごと移動します（紹介者の変更では並びは変わりません）。</li>" +
         "<li>表示テーマは「メニュー」の「表示テーマ」でライト／ダーク／自動を切り替えられます（印刷・PDFは常に白背景です）。</li>" +
         "<li>間違えたときは「↶ 元に戻す」で直前の操作を取り消せます（最大20回）。</li>" +
         "<li>会員種別はP・PS＝丸○で1pt、K・KS＝三角△で0.5pt、失効＝グレーの丸「失」で0pt（人数にも数えません）。名前など未入力でも、どの会員種別でも保存できます（名前が空の人は、図形の中にPS＝「PS」、KS＝「KS」、失効＝「＊」と表示され、図形の下の名前欄は空欄になります。P・Kは図形の中が「？」、下は「（名前なし）」です。画面・印刷・PDF共通で、パネルや選択欄では「PS」「KS」「＊」と表示されます）。編集画面の入力順は「名前 → すぐ上の人（付ける位置）→ 紹介者 → チーム → 情報 → 会員種別」で、肩書き・ポイント・段数（手入力の上書き）・ライン先端などは「その他」を開いて入力します。</li>" +
-        "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。合計ポイントとは別に<b>「1:3ポイント」</b>も表示します。左右のうち少ない方を基準（1）として、多い方は少ない方の3倍までを数えたもので、少ない方＋（多い方と少ない方×3のうち小さい方）です（例：左10pt・右40ptなら10＋30＝40pt）。画面の集計では合計と同じ行に内訳（少ない方＋多い方のうち少ない方の3倍まで）付きで出て、印刷・PDFの詳細にも合計と並べて出ます。手入力集計のときも、入力した左・右ポイントから同じ式で算出します。</li>" +
+        "<li>集計はメインの人の配下だけを、図の左の枝／右の枝で数えます（メインを選んでも図は全体表示のままです）。合計ポイントとは別に<b>「1:3ポイント」</b>も表示します。左右のうち少ない方を基準（1）として、多い方は少ない方の3倍までを数えたもので、少ない方＋（多い方と少ない方×3のうち小さい方）です（例：左10pt・右40ptなら10＋30＝40pt）。画面の集計では合計と同じ行に内訳（少ない方＋多い方のうち少ない方の3倍まで）付きで出て、印刷・PDFの下部「詳細」では<b>「1:3有効ポイント」</b>として太字で出ます（詳細には合計・差・内訳は載せません）。手入力集計のときも、入力した左・右ポイントから同じ式で算出します（詳細では人数を出さず、左・右ポイントと太字の1:3有効ポイントだけを出します）。</li>" +
         "<li>集計方法（自動計算／手入力）はシート全体の設定で、「シート管理」で切り替えます。</li>" +
         "<li>ノードには顔・名前・肩書き・段数・情報（最大3行）が出ます。名前・情報・肩書きの文字と顔写真・アイコンは大きめに表示し、PS・KSは小さめにして、1画面・A4 1ページにできるだけ多くの段数が入るよう詰めています（肩書きと段数は同じ行に並びます）。<b>段数は紹介者のつながりから自動で表示されます</b>（メインの人の直紹介が1段目、その人の直紹介が2段目…。直紹介が先端の下に積み上がっていても、付ける位置が一つ下だからといって段数は増えず、同じ紹介者の直紹介は全員同じ段数です。メイン未選択のときはトップの直紹介が1段目で、メインの人自身・トップ自身には表示されません。画面・印刷・PDF共通）。編集画面の「その他」で段数を手入力した人は、その数字をメインの人から数えるものとして最優先します（その人の直紹介は入力値＋1段目。メインの人に手入力があるときは従来どおり換算表示。自動に戻すときは空欄にします）。紹介者が未設定の人だけ、付ける位置から仮に数えます。<b>PS・KSの人は段数を表示しません</b>（自動でも手入力でも同じで、画面・印刷・PDF共通。入力済みの段数の値は保持されるので、種別をP・Kに戻すと表示も戻り、配下の人の段数計算は今までどおりです）。段数の表示自体は「シート管理」で表示／非表示を切り替えられます。肩書きの枠色は「メニュー」の「凡例」で確認できます。</li>" +
         "<li>印刷・PDF・集計・凡例・ライン設定・合言葉・予備・控え（保存データ／ファイル）・表示テーマ・シート管理は、「メニュー」から開けます。</li>" +
@@ -6661,7 +6667,7 @@
       // 選んだ向きは端末に記憶する（UI_KEY の printOrient）。
       // pdfW/pdfH はPDFのページサイズ（pt）、printAvailW/H はブラウザ印刷時に
       // 図を収める範囲（CSS px。タイトル・日付行の分を高さから引いてある）、
-      // detailsW はPDFの詳細（基準・集計）を描く幅（向きに合わせる）
+      // detailsW はPDFの詳細を描く幅（向きに合わせる）
       function printPageGeom() {
         if (printOrientation === "portrait") {
           // A4縦 210×297mm・余白6mm → 印字範囲 198×285mm（高さはタイトル・日付行の分を引く）
@@ -6709,7 +6715,6 @@
         var counts = descendantCounts(members);
         var today = new Date();
         var dateLabel = today.getFullYear() + "年" + (today.getMonth() + 1) + "月" + today.getDate() + "日";
-        var mainCount = bs.mainCount;
         var lc = bs.left.count;
         var rc = bs.right.count;
         var filterMeta = !isFilterActive() ? "" : " ・ 表示フィルタ：" + filterLabelOf() + "（表示" + layout.nodes.length + "人）";
@@ -6722,29 +6727,71 @@
           chartHTML(layout, counts, layout.width, 0, { print: true }) +
           "</div></div></div>";
 
-        var printStatsText = "";
+        var printPaths = computeLinePaths(members, sheet());
+        // 印刷・PDFの下部「詳細」は簡素化する（v2.76.0）。載せるのは
+        // メインの人の名前（名前のみ。メイン未選択のときは基準になる
+        // トップの人の名前のみ）・左／右の人数とポイント・太字の
+        // 1:3有効ポイントだけ。配下人数の重複・メインライン人数・差・
+        // 合計・内訳は載せない。優先ライン（第1〜第3ライン）の選択が
+        // ある場合だけ「赤線 第一ライン」等の表記を添え、先端の人名や
+        // ラインの意味は載せない（選択がないラインは載せない。判定は
+        // いまのメインの人用のライン設定から計算した経路で行う）。
+        // 手入力集計のときは人数を出さず、左／右ポイントだけを出す。
+        // 画面の集計表示は従来どおりで、ここは印刷・PDF専用。
+        // プレビュー（HTML）とPDF（canvas）で同じ内容になるよう、
+        // 太字・色付きの区間を持つ行データとして作って両方で使う
+        var printDetailsLines = [];
         if (base) {
-          var baseLabel = (mainId != null && base.id === mainId) ? "基準（メインの人）：" : "基準（トップ・メイン未選択）：";
-          if (bs.isManual) {
-            printStatsText = baseLabel + esc(displayName(base)) + "さんの配下（手入力） ・ 左 " + fmtPt(bs.left.points) + "pt ・ 右 " + fmtPt(bs.right.points) + "pt ・ 差 " + fmtPt(Math.abs(bs.left.points - bs.right.points)) + "pt ・ 配下合計 " + fmtPt(bs.totalPoints) + "pt ・ 1:3ポイント " + fmtPt(bs.ratio13Points) + "pt（" + fmtPt(bs.ratio13Base) + "＋" + fmtPt(bs.ratio13Capped) + "）";
-          } else {
-            printStatsText = baseLabel + esc(displayName(base)) + "さんの配下（本人は含めない） ・ 配下 " + bs.count + "人 ・ メインライン " + mainCount + "人" +
-              " ・ 左（メインから左の枝） " + lc + "人・" + fmtPt(bs.left.points) + "pt ・ 右（メインから右の枝） " + rc + "人・" + fmtPt(bs.right.points) + "pt ・ 差 " + Math.abs(lc - rc) + "人・" + fmtPt(Math.abs(bs.left.points - bs.right.points)) + "pt" +
-              " ・ 配下合計 " + fmtPt(bs.totalPoints) + "pt" +
-              " ・ 1:3ポイント " + fmtPt(bs.ratio13Points) + "pt（" + fmtPt(bs.ratio13Base) + "＋" + fmtPt(bs.ratio13Capped) + "）";
+          var leftText = bs.isManual
+            ? "左 " + fmtPt(bs.left.points) + "pt"
+            : "左 " + lc + "人・" + fmtPt(bs.left.points) + "pt";
+          var rightText = bs.isManual
+            ? "右 " + fmtPt(bs.right.points) + "pt"
+            : "右 " + rc + "人・" + fmtPt(bs.right.points) + "pt";
+          printDetailsLines.push({
+            kind: "stats",
+            segments: [
+              { text: displayName(base) + " ・ " + leftText + " ・ " + rightText + " ・ " },
+              { text: "1:3有効ポイント " + fmtPt(bs.ratio13Points) + "pt", bold: true }
+            ]
+          });
+          var lineDefs = [
+            { p: 1, colorWord: "赤線", label: "第一ライン" },
+            { p: 2, colorWord: "青線", label: "第二ライン" },
+            { p: 3, colorWord: "緑線", label: "第三ライン" }
+          ];
+          var selectedLines = lineDefs.filter(function (d) {
+            return !!(printPaths[d.p] && printPaths[d.p].size);
+          });
+          if (selectedLines.length) {
+            var lineSegments = [];
+            selectedLines.forEach(function (d, i) {
+              if (i) lineSegments.push({ text: " ・ " });
+              lineSegments.push({ text: d.colorWord, color: lineColor(d.p, true) });
+              lineSegments.push({ text: " " + d.label });
+            });
+            printDetailsLines.push({ kind: "lines", segments: lineSegments });
           }
         }
-        var printPaths = computeLinePaths(members, sheet());
-        // 凡例（ライン・会員種別・肩書きカラー）は印刷・PDFには入れない
-        // （画面のメニューのみ）。詳細（基準・集計）は図の下に記載し、
-        // 図と合わせてA4 1ページに収める（fitPrintScaler / PDF生成側）。
+        // 凡例（会員種別・肩書きカラー・ラインの意味）は印刷・PDFには
+        // 入れない（画面のメニューのみ）。詳細は図の下に記載し、図と
+        // 合わせてA4 1ページに収める（fitPrintScaler / PDF生成側）。
         // メモは一覧を作らず、各メンバーのノード（ポジション）のところに記載する
-        var detailsHtml = printStatsText
+        var detailsHtml = printDetailsLines.length
           ? '<section class="print-details"><h2>詳細</h2>' +
-            '<p class="print-stats">' + printStatsText + "</p></section>"
+            printDetailsLines.map(function (line) {
+              var inner = line.segments.map(function (seg) {
+                var t = esc(seg.text);
+                if (seg.bold) return '<strong class="print-ratio13">' + t + "</strong>";
+                if (seg.color) return '<span style="color:' + seg.color + '">' + t + "</span>";
+                return t;
+              }).join("");
+              return '<p class="' + (line.kind === "lines" ? "print-line-labels" : "print-stats") + '">' + inner + "</p>";
+            }).join("") +
+            "</section>"
           : "";
         el("print-view").innerHTML =
-          '<div class="print-bar"><p>印刷プレビューです（現在：<span id=\"pv-orient-label\">A4横</span>）。図と詳細（基準・集計）を合わせて、選んだ向きのA4 1ページに自動で収めます。<b>「PDFで保存」が一番確実です。</b>プレビューは＋／−やピンチで拡大でき、印刷結果には影響しません。</p>' +
+          '<div class="print-bar"><p>印刷プレビューです（現在：<span id=\"pv-orient-label\">A4横</span>）。図と詳細を合わせて、選んだ向きのA4 1ページに自動で収めます。<b>「PDFで保存」が一番確実です。</b>プレビューは＋／−やピンチで拡大でき、印刷結果には影響しません。</p>' +
           '<div class="print-orient" role="group" aria-label="用紙の向き">' +
           '<span class="po-label">用紙の向き</span>' +
           '<button type="button" id="pv-orient-landscape" aria-pressed="true">横向き</button>' +
@@ -6768,13 +6815,13 @@
         el("print-view").classList.add("show");
         window.scrollTo(0, 0);
         openPrint._layout = layout;
-        // PDF生成用に、プレビューと同じ内容（図・詳細の集計）を保持する
+        // PDF生成用に、プレビューと同じ内容（図・詳細）を保持する
         // （メモは一覧ではなく、図の各ノードに描画する）
         openPrint._pdf = {
           layout: layout, counts: counts, members: members, paths: printPaths,
           title: "組織図 ― " + sheet().name,
           meta: dateLabel + "時点 ・ シート全体 " + members.length + "人" + filterMeta,
-          statsText: printStatsText,
+          statsLines: printDetailsLines,
           depths: depthMap(members),
           showDepth: sheet().show_depth !== false,
           memos: []
@@ -6798,7 +6845,7 @@
           });
         }
       }
-      // 詳細（基準・集計）の高さ（上余白込み）を、印刷時の用紙幅で
+      // 詳細の高さ（上余白込み）を、印刷時の用紙幅で
       // 折り返した場合の高さとして測る。プレビューの幅のままだと
       // 折り返し行数が変わるため、一時的に用紙幅にして測って戻す
       function printDetailsHeight(printWidth) {
@@ -6814,7 +6861,7 @@
       // 印刷図を、選んだ向きのA4 1ページに収まるよう自動で縮小する。
       // forPrint=true のときは、その向きの印字範囲（printPageGeom の
       // printAvailW/H。タイトル・日付行の分は高さから引いてある）から、
-      // さらに詳細（基準・集計）の高さと安全余白を差し引いた範囲に、
+      // さらに詳細の高さと安全余白を差し引いた範囲に、
       // 幅と高さの両方を見て図全体が収まる倍率を選ぶ（拡大はしない）。
       // これで図と詳細が合わせて1ページ目に入り、詳細が2ページ目に
       // あふれない
@@ -6937,7 +6984,7 @@
       // アプリ内ブラウザではブラウザの印刷機能や印刷メニューが使えない
       // ことがあるため、プレビューと同じ内容をこの場で描画して本物のPDFファイル
       // を作り、保存（対応端末では共有シート）できるようにする。PDFは
-      // 選んだ向きのA4 1ページで、図の下に詳細（基準・集計）を入れる
+      // 選んだ向きのA4 1ページで、図の下に詳細を入れる
       // （凡例は入れない）。
       // メモは一覧ではなく、図の各ノード（ポジション）に描く。
       function roundRectPath(ctx, x, y, w, h, r) {
@@ -7187,10 +7234,12 @@
         return canvas;
       }
       function buildDetailsCanvasPdf(data, imgMap) {
-        var hasStats = !!data.statsText;
+        var hasStats = !!(data.statsLines && data.statsLines.length);
         var hasMemo = !!(data.memos && data.memos.length);
-        // 凡例（ライン・会員種別・肩書きカラー）はPDFにも入れない
-        // （画面のメニューのみ）。詳細は基準・集計だけを描く
+        // 凡例（会員種別・肩書きカラー・ラインの意味）はPDFにも入れない
+        // （画面のメニューのみ）。詳細は、メインの人の名前（名前のみ）・
+        // 左／右の人数とポイント・太字の1:3有効ポイントと、選択がある
+        // 優先ラインの「赤線 第一ライン」等の表記だけを描く（v2.76.0）
         if (!hasStats && !hasMemo) return null;
         // 詳細の幅は用紙の向きに合わせる（横向きは広く、縦向きは縦の用紙幅で
         // 折り返す）。図の大きさには引きずられないので、文字が極端に小さくならない
@@ -7206,8 +7255,27 @@
         ctx.fillStyle = "#1c1c1a"; ctx.fillRect(0, y, W, 2); y += 10;
         ctx.font = "800 14px sans-serif"; ctx.fillText("詳細", 0, y); y += 22;
         if (hasStats) {
-          ctx.font = "12.5px sans-serif"; ctx.fillStyle = "#1c1c1a";
-          wrapLines(ctx, data.statsText, W).forEach(function (ln) { ctx.fillText(ln, 0, y); y += 20; });
+          // プレビューと同じ行データ（太字・色付きの区間）を、区間の
+          // 書式を保ったまま用紙幅で折り返して描く
+          data.statsLines.forEach(function (line) {
+            if (line.kind === "lines") y += 2;
+            var lh = line.kind === "lines" ? 21 : 22;
+            var x = 0;
+            line.segments.forEach(function (seg) {
+              ctx.font = seg.bold ? "800 15px sans-serif"
+                : line.kind === "lines" ? "13px sans-serif" : "14px sans-serif";
+              ctx.fillStyle = seg.color || "#1c1c1a";
+              Array.from(seg.text).forEach(function (ch) {
+                var cw = ctx.measureText(ch).width;
+                if (x > 0 && x + cw > W) { x = 0; y += lh; }
+                if (x === 0 && ch === " ") return;
+                ctx.fillText(ch, x, y);
+                x += cw;
+              });
+            });
+            y += lh;
+          });
+          ctx.fillStyle = "#1c1c1a";
         }
         if (hasMemo) {
           y += 22;
@@ -7283,7 +7351,7 @@
         return arr;
       }
       var PDF_M = 17; // PDFの余白（pt。約6mm）。ページサイズは向きで変わる（printPageGeom）
-      // 図と詳細（基準・集計）を、選んだ向きのA4 1ページに合成する。
+      // 図と詳細を、選んだ向きのA4 1ページに合成する。
       // 詳細は用紙幅いっぱいに読みやすい大きさで図の下に置き、その高さと
       // 図との間隔を差し引いた残りの範囲に図全体が収まるよう、図を
       // 幅・高さ両方に合わせて自動縮小する。これで詳細が2ページ目に
